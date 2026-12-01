@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -80,6 +81,221 @@ public class AdminService : IAdminService
         }
     }
 
+    private sealed class ProfessorStorageStats
+    {
+        public long DatabaseBytes { get; set; }
+        public long MediaBytes { get; set; }
+        public long ContentBytes { get; set; }
+        public long DiskBytes { get; set; }
+        public long TotalBytes => DatabaseBytes + DiskBytes;
+    }
+
+    private async Task<(long DatabaseTotalBytes, long SchemaTotalBytes, long UploadsDiskBytes, Dictionary<Guid, ProfessorStorageStats> ByProfessor)> MeasureStorageUsageAsync(
+        List<Professor> professors)
+    {
+        long dbTotalBytes = 0;
+        long schemaTotalBytes = 0;
+        long uploadsDiskBytes = 0;
+        var byProf = new Dictionary<Guid, ProfessorStorageStats>();
+
+        try
+        {
+            var conn = _context.Database.GetDbConnection();
+            var shouldClose = conn.State != ConnectionState.Open;
+            if (shouldClose) await conn.OpenAsync();
+
+            try
+            {
+                // 1. Tamanho real total do banco PostgreSQL e do schema aura (tabelas + índices + TOAST)
+                await using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = @"
+                        SELECT
+                            pg_database_size(current_database()) AS db_size,
+                            COALESCE((
+                                SELECT SUM(pg_total_relation_size(format('%I.%I', schemaname, tablename)::regclass))
+                                FROM pg_tables
+                                WHERE schemaname = 'aura'
+                            ), 0) AS schema_size;";
+                    await using var reader = await cmd.ExecuteReaderAsync();
+                    if (await reader.ReadAsync())
+                    {
+                        dbTotalBytes = reader.IsDBNull(0) ? 0L : reader.GetInt64(0);
+                        schemaTotalBytes = reader.IsDBNull(1) ? 0L : reader.GetInt64(1);
+                    }
+                }
+
+                // 2. Tamanho real ocupado por cada professor somando todas as tabelas do schema aura
+                await using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = @"
+                        SELECT
+                            professor_id,
+                            COALESCE(SUM(total_bytes), 0)::bigint AS db_bytes,
+                            COALESCE(SUM(media_bytes), 0)::bigint AS media_bytes,
+                            COALESCE(SUM(content_bytes), 0)::bigint AS content_bytes
+                        FROM (
+                            SELECT p.""Id"" AS professor_id, pg_column_size(p.*)::bigint AS total_bytes, COALESCE(octet_length(p.""PhotoUrl""), 0)::bigint AS media_bytes, 0::bigint AS content_bytes
+                            FROM aura.""Professors"" p
+                            UNION ALL
+                            SELECT s.""ProfessorId"", pg_column_size(s.*)::bigint, COALESCE(octet_length(s.""PhotoUrl""), 0)::bigint, 0::bigint
+                            FROM aura.""Students"" s
+                            UNION ALL
+                            SELECT sub.""ProfessorId"", pg_column_size(sub.*)::bigint, 0::bigint, 0::bigint
+                            FROM aura.""Subjects"" sub
+                            UNION ALL
+                            SELECT sub.""ProfessorId"", pg_column_size(lv.*)::bigint, 0::bigint, 0::bigint
+                            FROM aura.""Levels"" lv
+                            INNER JOIN aura.""Subjects"" sub ON sub.""Id"" = lv.""SubjectId""
+                            UNION ALL
+                            SELECT sub.""ProfessorId"", pg_column_size(cs.*)::bigint, 0::bigint, pg_column_size(cs.*)::bigint
+                            FROM aura.""ClassSheets"" cs
+                            INNER JOIN aura.""Levels"" lv ON lv.""Id"" = cs.""LevelId""
+                            INNER JOIN aura.""Subjects"" sub ON sub.""Id"" = lv.""SubjectId""
+                            UNION ALL
+                            SELECT st.""ProfessorId"", pg_column_size(css.*)::bigint, 0::bigint, 0::bigint
+                            FROM aura.""ClassSheetStudents"" css
+                            INNER JOIN aura.""Students"" st ON st.""Id"" = css.""StudentId""
+                            UNION ALL
+                            SELECT l.""ProfessorId"", pg_column_size(l.*)::bigint, 0::bigint, pg_column_size(l.*)::bigint
+                            FROM aura.""Lessons"" l
+                            UNION ALL
+                            SELECT st.""ProfessorId"", pg_column_size(mp.*)::bigint, 0::bigint, 0::bigint
+                            FROM aura.""MonthlyPayments"" mp
+                            INNER JOIN aura.""Students"" st ON st.""Id"" = mp.""StudentId""
+                            UNION ALL
+                            SELECT mf.""ProfessorId"", pg_column_size(mf.*)::bigint, 0::bigint, 0::bigint
+                            FROM aura.""ManualFinanceEntries"" mf
+                            UNION ALL
+                            SELECT st.""ProfessorId"", pg_column_size(ex.*)::bigint, 0::bigint, pg_column_size(ex.*)::bigint
+                            FROM aura.""Exams"" ex
+                            INNER JOIN aura.""Students"" st ON st.""Id"" = ex.""StudentId""
+                            UNION ALL
+                            SELECT st.""ProfessorId"", pg_column_size(exr.*)::bigint, 0::bigint, pg_column_size(exr.*)::bigint
+                            FROM aura.""Exercises"" exr
+                            INNER JOIN aura.""Students"" st ON st.""Id"" = exr.""StudentId""
+                            UNION ALL
+                            SELECT sc.""ProfessorId"", pg_column_size(sc.*)::bigint, 0::bigint, 0::bigint
+                            FROM aura.""Schedules"" sc
+                            UNION ALL
+                            SELECT h.""ProfessorId"", pg_column_size(h.*)::bigint, 0::bigint, 0::bigint
+                            FROM aura.""Holidays"" h
+                            UNION ALL
+                            SELECT sub.""ProfessorId"", pg_column_size(sub.*)::bigint, 0::bigint, 0::bigint
+                            FROM aura.""Subscriptions"" sub
+                            UNION ALL
+                            SELECT ta.""ProfessorId"", pg_column_size(ta.*)::bigint, 0::bigint, pg_column_size(ta.*)::bigint
+                            FROM aura.""TemplateActivities"" ta
+                            UNION ALL
+                            SELECT ta.""ProfessorId"", pg_column_size(tq.*)::bigint, 0::bigint, pg_column_size(tq.*)::bigint
+                            FROM aura.""TemplateQuestions"" tq
+                            INNER JOIN aura.""TemplateActivities"" ta ON ta.""Id"" = tq.""TemplateActivityId""
+                            UNION ALL
+                            SELECT st.""ProfessorId"", pg_column_size(sa.*)::bigint, 0::bigint, pg_column_size(sa.*)::bigint
+                            FROM aura.""StudentActivities"" sa
+                            INNER JOIN aura.""Students"" st ON st.""Id"" = sa.""StudentId""
+                            UNION ALL
+                            SELECT st.""ProfessorId"", pg_column_size(ans.*)::bigint, 0::bigint, pg_column_size(ans.*)::bigint
+                            FROM aura.""StudentAnswers"" ans
+                            INNER JOIN aura.""StudentActivities"" sa ON sa.""Id"" = ans.""StudentActivityId""
+                            INNER JOIN aura.""Students"" st ON st.""Id"" = sa.""StudentId""
+                            UNION ALL
+                            SELECT c.""ProfessorId"", pg_column_size(c.*)::bigint, COALESCE(octet_length(c.""FileUrl""), 0)::bigint, 0::bigint
+                            FROM aura.""Certificates"" c
+                            UNION ALL
+                            SELECT cm.""ProfessorId"", pg_column_size(cm.*)::bigint, 0::bigint, pg_column_size(cm.*)::bigint
+                            FROM aura.""ChatMessages"" cm
+                        ) t
+                        GROUP BY professor_id;";
+
+                    await using var reader = await cmd.ExecuteReaderAsync();
+                    while (await reader.ReadAsync())
+                    {
+                        var profId = reader.GetGuid(0);
+                        byProf[profId] = new ProfessorStorageStats
+                        {
+                            DatabaseBytes = reader.IsDBNull(1) ? 0L : reader.GetInt64(1),
+                            MediaBytes = reader.IsDBNull(2) ? 0L : reader.GetInt64(2),
+                            ContentBytes = reader.IsDBNull(3) ? 0L : reader.GetInt64(3)
+                        };
+                    }
+                }
+            }
+            finally
+            {
+                if (shouldClose) await conn.CloseAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Falha ao medir espaço do banco PostgreSQL no Painel Administrativo.");
+        }
+
+        // 3. Medição de arquivos físicos em disco (wwwroot/uploads)
+        try
+        {
+            var wwwrootPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+            var uploadsRoot = Path.Combine(wwwrootPath, "uploads");
+            if (Directory.Exists(uploadsRoot))
+            {
+                foreach (var filePath in Directory.EnumerateFiles(uploadsRoot, "*", SearchOption.AllDirectories))
+                {
+                    try { uploadsDiskBytes += new FileInfo(filePath).Length; } catch { }
+                }
+
+                long ResolveLocalFileSize(string? url)
+                {
+                    if (string.IsNullOrWhiteSpace(url) || !url.Contains("/uploads/", StringComparison.OrdinalIgnoreCase))
+                        return 0L;
+                    var cleanRel = url.Split('?')[0].TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+                    var fullPath = Path.Combine(wwwrootPath, cleanRel);
+                    if (File.Exists(fullPath))
+                    {
+                        try { return new FileInfo(fullPath).Length; } catch { }
+                    }
+                    return 0L;
+                }
+
+                void AddDiskBytes(Guid profId, long bytes)
+                {
+                    if (bytes <= 0) return;
+                    if (!byProf.TryGetValue(profId, out var stat))
+                    {
+                        stat = new ProfessorStorageStats();
+                        byProf[profId] = stat;
+                    }
+                    stat.DiskBytes += bytes;
+                    stat.MediaBytes += bytes;
+                }
+
+                foreach (var prof in professors)
+                    AddDiskBytes(prof.Id, ResolveLocalFileSize(prof.PhotoUrl));
+
+                var studentPhotos = await _context.Students
+                    .IgnoreQueryFilters()
+                    .Where(s => s.PhotoUrl != null && s.PhotoUrl.Contains("/uploads/"))
+                    .Select(s => new { s.ProfessorId, s.PhotoUrl })
+                    .ToListAsync();
+                foreach (var sp in studentPhotos)
+                    AddDiskBytes(sp.ProfessorId, ResolveLocalFileSize(sp.PhotoUrl));
+
+                var certFiles = await _context.Certificates
+                    .IgnoreQueryFilters()
+                    .Where(c => c.FileUrl != null && c.FileUrl.Contains("/uploads/"))
+                    .Select(c => new { c.ProfessorId, c.FileUrl })
+                    .ToListAsync();
+                foreach (var cf in certFiles)
+                    AddDiskBytes(cf.ProfessorId, ResolveLocalFileSize(cf.FileUrl));
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Falha ao medir espaço de arquivos em disco no Painel Administrativo.");
+        }
+
+        return (dbTotalBytes, schemaTotalBytes, uploadsDiskBytes, byProf);
+    }
+
     public async Task<AdminDashboardDto> GetAdminDashboardAsync(Guid requesterProfessorId)
     {
         await EnsureRequesterIsAdminAsync(requesterProfessorId);
@@ -117,6 +333,8 @@ public class AdminService : IAdminService
             .Where(s => s.Status == "active")
             .GroupBy(s => s.ProfessorId)
             .ToDictionary(g => g.Key, g => g.Sum(s => s.Price));
+
+        var storageReport = await MeasureStorageUsageAsync(professors);
 
         var profItems = new List<AdminProfessorItemDto>(professors.Count);
         int activeSubscribers = 0;
@@ -162,6 +380,7 @@ public class AdminService : IAdminService
             lessonCountsByProf.TryGetValue(prof.Id, out var lCount);
             activityCountsByProf.TryGetValue(prof.Id, out var aCount);
             paidSumsByProf.TryGetValue(prof.Id, out var totalPaid);
+            storageReport.ByProfessor.TryGetValue(prof.Id, out var profStorage);
 
             profItems.Add(new AdminProfessorItemDto
             {
@@ -182,6 +401,10 @@ public class AdminService : IAdminService
                 LessonsCount = lCount,
                 ActivitiesCount = aCount,
                 TotalPaidAmount = totalPaid,
+                StorageTotalBytes = profStorage?.TotalBytes ?? 0,
+                StorageDatabaseBytes = profStorage?.DatabaseBytes ?? 0,
+                StorageMediaBytes = profStorage?.MediaBytes ?? 0,
+                StorageContentBytes = profStorage?.ContentBytes ?? 0,
                 CreatedAt = prof.CreatedAt
             });
         }
@@ -212,6 +435,10 @@ public class AdminService : IAdminService
             TotalPlatformStudents = studentStatsByProf.Values.Sum(v => v.Total),
             TotalPlatformLessons = lessonCountsByProf.Values.Sum(),
             TotalPlatformActivities = activityCountsByProf.Values.Sum(),
+            DatabaseTotalSizeBytes = storageReport.DatabaseTotalBytes,
+            SchemaTotalSizeBytes = storageReport.SchemaTotalBytes,
+            UploadsDiskSizeBytes = storageReport.UploadsDiskBytes,
+            TotalProfessorsStorageBytes = storageReport.ByProfessor.Values.Sum(v => v.TotalBytes),
             GatewayConfigured = gatewayConfigured,
             GatewayEnvironment = gatewayEnv,
             MaskedGatewayKey = MaskKey(gatewayKey),

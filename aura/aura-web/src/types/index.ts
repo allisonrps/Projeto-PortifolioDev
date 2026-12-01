@@ -36,6 +36,10 @@ export interface AdminProfessorItem {
   lessonsCount: number;
   activitiesCount: number;
   totalPaidAmount: number;
+  storageTotalBytes?: number;
+  storageDatabaseBytes?: number;
+  storageMediaBytes?: number;
+  storageContentBytes?: number;
   createdAt: string;
 }
 
@@ -69,6 +73,10 @@ export interface AdminDashboardData {
   totalPlatformStudents: number;
   totalPlatformLessons: number;
   totalPlatformActivities: number;
+  databaseTotalSizeBytes?: number;
+  schemaTotalSizeBytes?: number;
+  uploadsDiskSizeBytes?: number;
+  totalProfessorsStorageBytes?: number;
   gatewayConfigured?: boolean;
   gatewayEnvironment?: 'production' | 'sandbox' | 'none' | string;
   maskedGatewayKey?: string | null;

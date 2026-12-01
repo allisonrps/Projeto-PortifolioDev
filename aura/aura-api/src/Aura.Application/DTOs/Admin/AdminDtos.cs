@@ -17,6 +17,10 @@ public class AdminDashboardDto
     public int TotalPlatformStudents { get; set; }
     public int TotalPlatformLessons { get; set; }
     public int TotalPlatformActivities { get; set; }
+    public long DatabaseTotalSizeBytes { get; set; }
+    public long SchemaTotalSizeBytes { get; set; }
+    public long UploadsDiskSizeBytes { get; set; }
+    public long TotalProfessorsStorageBytes { get; set; }
     public bool GatewayConfigured { get; set; }
     public string GatewayEnvironment { get; set; } = "none";
     public string? MaskedGatewayKey { get; set; }
@@ -43,6 +47,10 @@ public class AdminProfessorItemDto
     public int LessonsCount { get; set; }
     public int ActivitiesCount { get; set; }
     public decimal TotalPaidAmount { get; set; }
+    public long StorageTotalBytes { get; set; }
+    public long StorageDatabaseBytes { get; set; }
+    public long StorageMediaBytes { get; set; }
+    public long StorageContentBytes { get; set; }
     public DateTime CreatedAt { get; set; }
 }
 

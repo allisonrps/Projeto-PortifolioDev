@@ -4,7 +4,7 @@ import {
   MdSchool, MdAssignmentTurnedIn, MdMenuBook, MdVisibility,
   MdDateRange, MdNotes, MdAccessTime, MdOpenInNew, MdExpandMore, MdExpandLess,
   MdCameraAlt, MdZoomIn, MdZoomOut, MdCheck, MdEventAvailable, MdEmojiEvents,
-  MdCardMembership, MdDownload, MdChat
+  MdCardMembership, MdDownload, MdChat, MdLightMode, MdDarkMode
 } from 'react-icons/md';
 import { publicStudentService } from '../../services/dataServices';
 import type { ClassSheet, Certificate, ChatMessage } from '../../types';
@@ -52,6 +52,29 @@ export default function StudentPortalPage() {
   const [activeTab, setActiveTab] = useState<'sheets' | 'assessments' | 'certificates' | 'messages'>('sheets');
   const [assessmentFilter, setAssessmentFilter] = useState<'all' | 'exam' | 'exercise'>('all');
   const [selectedCertificate, setSelectedCertificate] = useState<Certificate | null>(null);
+
+  // Tema independente do Portal do Aluno (Claro / Escuro)
+  const [portalTheme, setPortalTheme] = useState<'light' | 'dark'>(() => {
+    const saved = localStorage.getItem('aura_student_portal_theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+    return (document.documentElement.getAttribute('data-theme') as 'light' | 'dark') || 'dark';
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', portalTheme);
+    localStorage.setItem('aura_student_portal_theme', portalTheme);
+  }, [portalTheme]);
+
+  useEffect(() => {
+    return () => {
+      const savedTeacherTheme = (localStorage.getItem('aura_theme') as 'light' | 'dark') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTeacherTheme);
+    };
+  }, []);
+
+  const togglePortalTheme = () => {
+    setPortalTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   // Chat states
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
@@ -473,10 +496,30 @@ export default function StudentPortalPage() {
           : 'Desempenho crítico';
 
   return (
-    <div className="student-portal-wrapper">
+    <div className="student-portal-wrapper" data-theme={portalTheme}>
       {/* Perfil do Aluno */}
       <section className="portal-hero">
         <div className="portal-hero-container">
+          <div className="portal-top-utility-bar">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={portalTheme === 'light'}
+              aria-label={portalTheme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'}
+              title={portalTheme === 'dark' ? 'Alternar para tema claro' : 'Alternar para tema escuro'}
+              className={`portal-theme-switch ${portalTheme === 'light' ? 'is-light' : 'is-dark'}`}
+              onClick={togglePortalTheme}
+            >
+              <span className="portal-theme-switch-track">
+                <span className="portal-theme-icon icon-moon"><MdDarkMode /></span>
+                <span className="portal-theme-icon icon-sun"><MdLightMode /></span>
+                <span className="portal-theme-thumb" />
+              </span>
+              <span className="portal-theme-switch-label">
+                {portalTheme === 'dark' ? 'Escuro' : 'Claro'}
+              </span>
+            </button>
+          </div>
           <Card variant="elevated" className="portal-profile-card animate-slideUp">
             <div className="portal-profile-header">
               <div className="portal-profile-info">

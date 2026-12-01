@@ -18,7 +18,8 @@ import {
   MdCalendarMonth,
   MdAssignmentTurnedIn,
   MdPaid,
-  MdAllInclusive
+  MdAllInclusive,
+  MdStorage
 } from 'react-icons/md';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -180,6 +181,15 @@ export default function AdminPage() {
   const formatCurrency = (val: number) =>
     val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
+  const formatBytes = (bytes?: number) => {
+    const val = bytes ?? 0;
+    if (val <= 0) return '0 B';
+    if (val < 1024) return `${val} B`;
+    if (val < 1024 * 1024) return `${(val / 1024).toFixed(1).replace('.', ',')} KB`;
+    if (val < 1024 * 1024 * 1024) return `${(val / (1024 * 1024)).toFixed(2).replace('.', ',')} MB`;
+    return `${(val / (1024 * 1024 * 1024)).toFixed(2).replace('.', ',')} GB`;
+  };
+
   const getPlanBadge = (prof: AdminProfessorItem) => {
     if (prof.subscriptionStatus === 'blocked') {
       return <span className="admin-status-badge blocked">Bloqueado</span>;
@@ -300,6 +310,22 @@ export default function AdminPage() {
           <div className="admin-usage-pill">
             <MdAssignment />
             <span><strong>{data.totalPlatformActivities}</strong> Modelos de Provas/Atividades</span>
+          </div>
+          <div
+            className="admin-usage-pill admin-usage-pill-storage"
+            title={`Banco PostgreSQL total: ${formatBytes(data.databaseTotalSizeBytes)} | Schema Aura (tabelas + índices): ${formatBytes(data.schemaTotalSizeBytes)} | Dados dos professores: ${formatBytes(data.totalProfessorsStorageBytes)} | Arquivos em disco: ${formatBytes(data.uploadsDiskSizeBytes)}`}
+          >
+            <MdStorage />
+            <span>
+              Banco de Dados:{' '}
+              <strong>{formatBytes(data.schemaTotalSizeBytes || data.databaseTotalSizeBytes)}</strong>
+              {(data.databaseTotalSizeBytes ?? 0) > 0 && (
+                <small style={{ opacity: 0.75, marginLeft: '5px', fontWeight: 500 }}>
+                  (PG Total: {formatBytes(data.databaseTotalSizeBytes)}
+                  {(data.uploadsDiskSizeBytes ?? 0) > 0 ? ` • Disco: ${formatBytes(data.uploadsDiskSizeBytes)}` : ''})
+                </small>
+              )}
+            </span>
           </div>
           <div className="admin-usage-pill" onClick={() => setGatewayModalOpen(true)} style={{ cursor: 'pointer' }}>
             <MdVpnKey />
@@ -458,6 +484,17 @@ export default function AdminPage() {
                           <div className="admin-stat-tooltip">
                             <strong>Total Pago à Plataforma</strong>
                             <span>{formatCurrency(prof.totalPaidAmount)} em assinaturas/renovações</span>
+                          </div>
+                        </div>
+
+                        <div className="admin-stat-pill admin-pill-storage">
+                          <MdStorage className="admin-stat-icon" />
+                          <span className="admin-stat-num">{formatBytes(prof.storageTotalBytes)}</span>
+                          <div className="admin-stat-tooltip">
+                            <strong>Espaço Ocupado no Banco</strong>
+                            <span>
+                              Total: {formatBytes(prof.storageTotalBytes)} • Fotos/Mídia: {formatBytes(prof.storageMediaBytes)} • Aulas/Fichas: {formatBytes(prof.storageContentBytes)}
+                            </span>
                           </div>
                         </div>
                       </div>

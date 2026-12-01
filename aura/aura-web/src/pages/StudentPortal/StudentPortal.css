@@ -20,6 +20,104 @@
   box-sizing: border-box;
 }
 
+.portal-top-utility-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.portal-theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+  user-select: none;
+}
+
+.portal-theme-switch:hover {
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+.portal-theme-switch-track {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  box-sizing: border-box;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.portal-theme-switch.is-light .portal-theme-switch-track {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.portal-theme-switch.is-dark .portal-theme-switch-track {
+  background: rgba(124, 58, 237, 0.22);
+  border-color: rgba(124, 58, 237, 0.45);
+}
+
+.portal-theme-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  z-index: 1;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.portal-theme-icon.icon-moon {
+  color: #a78bfa;
+}
+
+.portal-theme-icon.icon-sun {
+  color: #f59e0b;
+}
+
+.portal-theme-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+  z-index: 2;
+}
+
+.portal-theme-switch.is-light .portal-theme-thumb {
+  transform: translateX(22px);
+  background: #f59e0b;
+}
+
+.portal-theme-switch-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+[data-theme="light"] .portal-avatar-wrapper .avatar-lg {
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+
 .portal-profile-card {
   padding: var(--space-xl) !important;
 }
