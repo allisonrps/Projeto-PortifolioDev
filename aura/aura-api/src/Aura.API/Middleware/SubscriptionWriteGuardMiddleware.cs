@@ -29,7 +29,7 @@ public class SubscriptionWriteGuardMiddleware
         // Sempre liberar rotas de autenticação, perfil, assinatura, administração e rotas públicas de atividades
         if (path.StartsWith("/api/auth") ||
             path.StartsWith("/api/subscriptions") ||
-            path.StartsWith("/api/admin") ||
+            path.StartsWith("/api/ops/aura-vault-7x") ||
             path.Contains("/public/") ||
             path.StartsWith("/api/activities/student/"))
         {

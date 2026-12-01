@@ -1,8 +1,10 @@
 import api from './api';
 import type { AdminDashboardData } from '../types';
 
+const ADMIN_BASE = '/ops/aura-vault-7x';
+
 export const adminService = {
-  getDashboard: () => api.get<AdminDashboardData>('/admin/dashboard'),
+  getDashboard: () => api.get<AdminDashboardData>(`${ADMIN_BASE}/dashboard`),
 
   updateProfessorLicense: (
     targetProfessorId: string,
@@ -17,15 +19,15 @@ export const adminService = {
       customDays?: number;
       recordRevenue?: boolean;
     }
-  ) => api.post<AdminDashboardData>(`/admin/professors/${targetProfessorId}/license`, data),
+  ) => api.post<AdminDashboardData>(`${ADMIN_BASE}/professors/${targetProfessorId}/license`, data),
 
   preActivateEmail: (data: {
     email: string;
     name?: string;
     planType: 'monthly' | 'annual' | 'lifetime';
     initialPassword?: string;
-  }) => api.post<AdminDashboardData>('/admin/pre-activate-email', data),
+  }) => api.post<AdminDashboardData>(`${ADMIN_BASE}/pre-activate-email`, data),
 
   updateGatewayConfig: (apiKey: string) =>
-    api.post<AdminDashboardData>('/admin/gateway-config', { apiKey }),
+    api.post<AdminDashboardData>(`${ADMIN_BASE}/gateway-config`, { apiKey }),
 };

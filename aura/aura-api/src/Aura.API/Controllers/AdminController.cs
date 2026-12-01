@@ -4,7 +4,7 @@ using Aura.Application.Services;
 
 namespace Aura.API.Controllers;
 
-[Route("api/admin")]
+[Route("api/ops/aura-vault-7x")]
 public class AdminController : BaseApiController
 {
     private readonly IAdminService _adminService;

@@ -15,7 +15,7 @@ const pageTitles: Record<string, string> = {
   '/statistics': 'Estatísticas',
   '/finance': 'Financeiro',
   '/activities': 'Atividades Online',
-  '/admin': 'Painel Administrativo',
+  '/ops/aura-vault-7x': 'Painel Administrativo',
 };
 
 export default function AppLayout() {

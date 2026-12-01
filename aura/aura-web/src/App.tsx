@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
-import { AuthProvider } from './contexts/AuthContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import AppLayout from './components/layout/AppLayout';
 import LoginPage from './pages/Login/Login';
@@ -19,6 +19,14 @@ import PublicSheetPage from './pages/PublicSheet/PublicSheet';
 import StudentPortalPage from './pages/StudentPortal/StudentPortal';
 import AdminPage from './pages/Admin/Admin';
 import './styles/global.css';
+
+function AdminRoute() {
+  const { professor } = useAuth();
+  if (!professor?.isAdmin) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <AdminPage />;
+}
 
 export default function App() {
   return (
@@ -41,7 +49,7 @@ export default function App() {
               <Route path="/finance" element={<FinancePage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/activities" element={<ActivityTemplatesPage />} />
-              <Route path="/admin" element={<AdminPage />} />
+              <Route path="/ops/aura-vault-7x" element={<AdminRoute />} />
             </Route>
             <Route path="/quiz/:activityId" element={<PublicQuizPage />} />
             <Route path="/sheet/:id" element={<PublicSheetPage />} />

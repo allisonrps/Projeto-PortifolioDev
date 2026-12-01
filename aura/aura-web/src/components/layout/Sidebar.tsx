@@ -1,8 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   MdDashboard, MdPeople, MdMenuBook, MdCalendarMonth, MdSettings,
-  MdLogout, MdAttachMoney, MdClose, MdAssignment, MdPieChart,
-  MdAdminPanelSettings
+  MdLogout, MdAttachMoney, MdClose, MdAssignment, MdPieChart
 } from 'react-icons/md';
 import { useAuth } from '../../contexts/AuthContext';
 import Avatar from '../ui/Avatar';
@@ -46,17 +45,6 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               <span className="nav-label">{item.label}</span>
             </NavLink>
           ))}
-          {professor?.isAdmin && (
-            <NavLink
-              to="/admin"
-              className={({ isActive }) => `nav-item ${isActive ? 'nav-active' : ''}`}
-              onClick={onClose}
-              style={{ marginTop: '4px', borderTop: '1px dashed var(--border-color)', paddingTop: '12px' }}
-            >
-              <span className="nav-icon"><MdAdminPanelSettings /></span>
-              <span className="nav-label">Painel Admin</span>
-            </NavLink>
-          )}
         </nav>
         <div className="sidebar-footer">
           <div className="sidebar-user">
