@@ -66,7 +66,7 @@ const SHOWCASE_TABS: ShowcaseTab[] = [
     title: 'Compartilhe materiais ricos com um clique',
     description:
       'Libere fichas de estudo formatadas para o Portal Público do Aluno sem exigir cadastro ou senha para visualização.',
-    image: '/prints/ficha_publica.png',
+    image: '/prints/aluno_fichas.png',
     accent: '#D97706'
   },
   {
@@ -509,26 +509,26 @@ export default function LandingPage() {
           <div className="lp-themes-grid lp-themes-grid-two">
             <div className="lp-theme-card reveal-on-scroll">
               <div className="lp-theme-img-holder">
-                <img src="/prints/dashboard.png" alt="Tema Clássico" />
-                <span className="lp-theme-chip">Suave & Glass</span>
+                <img src="/prints/dashboard.png" alt="Tema Clássico no Modo Claro" />
+                <span className="lp-theme-chip">Modo Claro • Suave &amp; Glass</span>
               </div>
               <div className="lp-theme-card-content">
                 <h4>1. Classic Theme</h4>
                 <p>
-                  Bordas arredondadas, efeitos sutis de vidro translúcido e brilhos radiais suaves para uma experiência acolhedora e contemporânea.
+                  Bordas arredondadas, efeitos sutis de vidro translúcido e brilhos radiais suaves para uma experiência acolhedora e contemporânea — disponível no modo Claro ou Escuro.
                 </p>
               </div>
             </div>
 
             <div className="lp-theme-card reveal-on-scroll">
               <div className="lp-theme-img-holder">
-                <img src="/prints/tema_vibrantsquare.png" alt="Tema Vibrant Square" />
-                <span className="lp-theme-chip chip-square">Retangular & Marcante</span>
+                <img src="/prints/tema_vibrantsquare.png" alt="Tema Vibrant Square no Modo Escuro" />
+                <span className="lp-theme-chip chip-square">Modo Escuro • Retangular &amp; Marcante</span>
               </div>
               <div className="lp-theme-card-content">
                 <h4>2. Vibrant Square</h4>
                 <p>
-                  Geometria 100% reta, contornos definidos de 2px, base destacada na cor primária e sombras sólidas com alta definição visual.
+                  Geometria 100% reta, contornos definidos de 2px, base destacada na cor primária e sombras sólidas com alta definição visual — disponível no modo Claro ou Escuro.
                 </p>
               </div>
             </div>
