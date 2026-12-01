@@ -1135,7 +1135,14 @@ export default function StudentPortalPage() {
       {/* Rodapé do Portal */}
       <footer className="portal-footer animate-fadeIn">
         <div className="portal-footer-content">
-          <p className="portal-footer-copy" style={{ fontWeight: 600 }}>Aura</p>
+          <a
+            href="/"
+            className="portal-footer-brand-link"
+            title="Conhecer a plataforma Aura"
+          >
+            <span className="portal-footer-logo-mark" aria-hidden="true" />
+            <span className="portal-footer-brand-text">AURA</span>
+          </a>
         </div>
       </footer>
     </div>

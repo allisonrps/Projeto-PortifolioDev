@@ -969,15 +969,54 @@
   align-items: center;
 }
 
-.portal-footer-copy {
-  font-size: 14px;
+.portal-footer-brand-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: transform var(--transition-fast), opacity var(--transition-fast), background-color var(--transition-fast);
+}
+
+.portal-footer-brand-link:hover {
+  transform: translateY(-1px) scale(1.03);
+  background: rgba(var(--accent-primary-rgb), 0.08);
+}
+
+.portal-footer-logo-mark {
+  width: 30px;
+  height: 30px;
+  display: inline-block;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+  -webkit-mask-image: url('/logo-icon.png');
+  mask-image: url('/logo-icon.png');
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  filter: contrast(250%) drop-shadow(0 0 4px rgba(var(--accent-primary-rgb), 0.45));
+  transition: filter var(--transition-fast);
+}
+
+.portal-footer-brand-link:hover .portal-footer-logo-mark {
+  filter: contrast(250%) drop-shadow(0 0 10px rgba(var(--accent-primary-rgb), 0.75));
+}
+
+.portal-footer-brand-text {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: 20px;
   font-weight: 700;
-  margin: 0;
+  line-height: 1;
+  letter-spacing: 3.5px;
+  text-transform: uppercase;
   background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
 }
 
 /* Responsive adjustment */
