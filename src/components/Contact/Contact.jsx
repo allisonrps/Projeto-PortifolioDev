@@ -216,7 +216,7 @@ export default function Contact({ lang }) {
           <div className={styles.footerCol}>
             <h4>{t.footerColLinks}</h4>
             <a href="#hero">{t.navHome}</a>
-            <a href="#hero">{t.navAbout}</a>
+            <a href="#about">{t.navAbout}</a>
             <a href="#services">{t.navServices}</a>
             <a href="#projects">{t.navProjects}</a>
           </div>

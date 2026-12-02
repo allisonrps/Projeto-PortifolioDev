@@ -17,7 +17,7 @@ export default function HeroAbout({ lang }) {
   const t = translations[lang] || translations.pt;
 
   return (
-    <section className={styles.heroAbout} id="hero">
+    <section className={styles.heroAbout} id="about">
       <motion.div
         className={styles.inner}
         variants={containerVariants}

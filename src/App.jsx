@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 import Header from './components/Header/Header'
+import PixelHero from './components/PixelHero/PixelHero'
 import HeroAbout from './components/HeroAbout/HeroAbout'
 import Services from './components/Services/Services'
 import TechStack from './components/TechStack/TechStack'
@@ -32,6 +33,7 @@ function App() {
       <TechBackground />
       <Header lang={lang} setLang={setLang} />
       <main style={{ position: 'relative', zIndex: 1 }}>
+        <PixelHero lang={lang} />
         <HeroAbout lang={lang} />
         <Services lang={lang} />
         <TechStack lang={lang} />
