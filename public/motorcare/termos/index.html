@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Termos de Serviço — MotorCare | Allison Rodrigues</title>
+    <meta
+      name="description"
+      content="Termos de Serviço oficiais do aplicativo MotorCare (com.allisonrodrigues.motorcare), desenvolvido por Allison Rodrigues."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="icon" type="image/png" href="/motorcare/icon.png" />
+    <style>
+      :root {
+        --bg: #eff3f8;
+        --card: #ffffff;
+        --muted-bg: #f1f5f9;
+        --text: #0f172a;
+        --text-sec: #475569;
+        --text-muted: #64748b;
+        --accent: #111111;
+        --border: rgba(15, 23, 42, 0.08);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #090f1d;
+          --card: #162033;
+          --muted-bg: #1e2b42;
+          --text: #f8fafc;
+          --text-sec: #cbd5e1;
+          --text-muted: #94a3b8;
+          --accent: #f8fafc;
+          --border: rgba(148, 163, 184, 0.14);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .wrap {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 32px 18px 64px;
+      }
+
+      .hero {
+        background: var(--card);
+        border-radius: 22px;
+        padding: 28px;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 20px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .brand img {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        display: block;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 1.5rem;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+
+      .brand p {
+        margin: 4px 0 0;
+        color: var(--text-sec);
+        font-size: 0.92rem;
+      }
+
+      .lang-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .pill {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: var(--muted-bg);
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      .pill:hover {
+        opacity: 0.85;
+      }
+
+      .card {
+        background: var(--card);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+        margin-bottom: 20px;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 20px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: var(--muted-bg);
+        font-size: 0.88rem;
+        color: var(--text-sec);
+        margin-bottom: 22px;
+      }
+
+      .meta strong {
+        color: var(--text);
+      }
+
+      h2 {
+        margin: 0 0 14px;
+        font-size: 1.35rem;
+        letter-spacing: -0.015em;
+      }
+
+      h3 {
+        margin: 22px 0 8px;
+        font-size: 1.04rem;
+        color: var(--text);
+      }
+
+      p {
+        margin: 0 0 12px;
+        color: var(--text-sec);
+      }
+
+      ul {
+        margin: 6px 0 14px;
+        padding-left: 20px;
+        color: var(--text-sec);
+      }
+
+      li {
+        margin-bottom: 6px;
+      }
+
+      a {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      code {
+        background: var(--muted-bg);
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 0.88em;
+      }
+
+      .footer {
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.86rem;
+        margin-top: 28px;
+      }
+
+      @media (max-width: 600px) {
+        .hero,
+        .card {
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="hero">
+        <div class="brand">
+          <img src="/motorcare/icon.png" alt="Ícone do MotorCare" width="64" height="64" />
+          <div>
+            <h1>MotorCare — Termos de Serviço</h1>
+            <p>Terms of Service • Aplicativo de Gestão Automotiva</p>
+          </div>
+        </div>
+        <nav class="lang-nav" aria-label="Idioma / Language">
+          <a class="pill" href="#pt-br">Português (BR)</a>
+          <a class="pill" href="#en-us">English</a>
+          <a class="pill" href="/motorcare/privacidade/">Privacidade</a>
+        </nav>
+      </header>
+
+      <!-- PORTUGUÊS (BRASIL) -->
+      <section class="card" id="pt-br" lang="pt-BR">
+        <h2>Termos de Serviço — MotorCare</h2>
+        <div class="meta">
+          <span><strong>Aplicativo:</strong> MotorCare (<code>com.allisonrodrigues.motorcare</code>)</span>
+          <span><strong>Desenvolvedor:</strong> Allison Rodrigues</span>
+          <span><strong>Última atualização:</strong> Dezembro de 2026</span>
+        </div>
+
+        <p>
+          Ao baixar, instalar ou utilizar o aplicativo <strong>MotorCare</strong>, você concorda com
+          estes Termos de Serviço. Caso não concorde com qualquer parte destes termos, por favor não
+          utilize o aplicativo.
+        </p>
+
+        <h3>1. Descrição do Aplicativo</h3>
+        <p>
+          O <strong>MotorCare</strong> é um aplicativo de gestão automotiva pessoal (carros, motos e
+          caminhões) para controle de abastecimentos, prontuário de manutenções, upgrades, impostos
+          e taxas, anexos de notas fiscais/comprovantes, calculadora flex e de custo de viagem, e
+          acompanhamento de valores de referência da Tabela FIPE.
+        </p>
+
+        <h3>2. Licença de Uso</h3>
+        <p>
+          Concedemos a você uma licença pessoal, limitada, não exclusiva, intransferível e revogável
+          para usar o MotorCare em seus dispositivos compatíveis apenas para fins lícitos e pessoais.
+          É proibido copiar, modificar, distribuir, realizar engenharia reversa ou comercializar o
+          código ou a marca do aplicativo sem autorização prévia por escrito.
+        </p>
+
+        <h3>3. Armazenamento Local e Responsabilidade por Backups</h3>
+        <ul>
+          <li>
+            O MotorCare opera com armazenamento <strong>100% local e offline</strong> no seu
+            dispositivo. Não mantemos cópia dos seus dados em nuvem própria.
+          </li>
+          <li>
+            O aplicativo disponibiliza uma ferramenta integrada de <strong>Backup e Restauração
+            (.ZIP)</strong>. Você é o único responsável por gerar e guardar periodicamente seus
+            backups antes de desinstalar o app, trocar de aparelho ou restaurar as configurações de
+            fábrica do celular.
+          </li>
+        </ul>
+
+        <h3>4. Tabela FIPE e Calculadoras (Caráter Informativo)</h3>
+        <ul>
+          <li>
+            Os valores exibidos na aba <strong>Tabela FIPE</strong> são consultados em fontes
+            públicas externas sob demanda e possuem caráter exclusivamente informativo e de
+            referência, podendo sofrer atrasos, indisponibilidades temporárias ou divergências em
+            relação a negociações reais de mercado.
+          </li>
+          <li>
+            Os cálculos de consumo médio, custo por quilômetro, calculadora flex e custo de viagem
+            dependem exclusivamente dos dados inseridos pelo usuário.
+          </li>
+        </ul>
+
+        <h3>5. Teste Grátis, Assinaturas e Pagamentos (MotorCare PRO)</h3>
+        <ul>
+          <li>
+            <strong>Período de teste grátis:</strong> novos usuários podem usufruir de acesso
+            gratuito inicial de 30 dias conforme exibido no aplicativo.
+          </li>
+          <li>
+            <strong>Planos e cobrança:</strong> assinaturas (mensal ou anual) e compras únicas
+            (acesso vitalício), quando disponíveis, são processadas exclusivamente pela
+            <strong>Google Play Store</strong> (e/ou Apple App Store).
+          </li>
+          <li>
+            <strong>Renovação e cancelamento:</strong> assinaturas recorrentes renovam-se
+            automaticamente ao final de cada ciclo, salvo cancelamento prévio feito diretamente nas
+            configurações de assinaturas da sua conta Google Play.
+          </li>
+          <li>
+            <strong>Reembolsos:</strong> solicitações de reembolso seguem integralmente as políticas
+            oficiais de reembolso da Google Play Store.
+          </li>
+        </ul>
+
+        <h3>6. Isenção e Limitação de Responsabilidade</h3>
+        <p>
+          O MotorCare é fornecido "no estado em que se encontra" (<em>as is</em>) como ferramenta de
+          organização pessoal e não substitui inspeções mecânicas profissionais, manuais do
+          fabricante ou orientações fiscais/contábeis. Na máxima extensão permitida pela lei
+          aplicável, o desenvolvedor não se responsabiliza por danos indiretos, perda de dados
+          locais por ausência de backup ou decisões financeiras tomadas com base nas estimativas do
+          aplicativo.
+        </p>
+
+        <h3>7. Privacidade</h3>
+        <p>
+          O tratamento de dados e permissões do dispositivo é regido pela nossa
+          <a href="/motorcare/privacidade/">Política de Privacidade</a>, que faz parte integrante
+          destes Termos de Serviço.
+        </p>
+
+        <h3>8. Alterações nos Termos</h3>
+        <p>
+          Estes Termos podem ser atualizados periodicamente para refletir novos recursos ou
+          exigências legais. A continuidade do uso do aplicativo após a publicação de atualizações
+          indica a sua concordância com a versão vigente.
+        </p>
+
+        <h3>9. Contato</h3>
+        <ul>
+          <li><strong>Desenvolvedor:</strong> Allison Rodrigues</li>
+          <li>
+            <strong>E-mail:</strong>
+            <a href="mailto:allison_rps@hotmail.com">allison_rps@hotmail.com</a>
+          </li>
+          <li>
+            <strong>Site:</strong>
+            <a href="https://www.allisonrodrigues.dev">https://www.allisonrodrigues.dev</a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ENGLISH -->
+      <section class="card" id="en-us" lang="en">
+        <h2>Terms of Service — MotorCare</h2>
+        <div class="meta">
+          <span><strong>Application:</strong> MotorCare (<code>com.allisonrodrigues.motorcare</code>)</span>
+          <span><strong>Developer:</strong> Allison Rodrigues</span>
+          <span><strong>Last Updated:</strong> December 2026</span>
+        </div>
+
+        <p>
+          By downloading, installing, or using the <strong>MotorCare</strong> mobile application,
+          you agree to be bound by these Terms of Service. If you do not agree to these terms,
+          please do not use the application.
+        </p>
+
+        <h3>1. Description of Service</h3>
+        <p>
+          <strong>MotorCare</strong> is a personal automotive management app (cars, motorcycles, and
+          trucks) for tracking refuelings, maintenance logbooks, upgrades, taxes and fees, receipt
+          attachments, fuel/trip cost calculations, and vehicle market valuation charts.
+        </p>
+
+        <h3>2. License</h3>
+        <p>
+          We grant you a limited, non-exclusive, non-transferable, revocable license to use
+          MotorCare on compatible devices for personal, lawful purposes. You may not copy, modify,
+          distribute, reverse-engineer, or resell the app or its brand without prior written
+          permission.
+        </p>
+
+        <h3>3. Local Storage &amp; Backup Responsibility</h3>
+        <ul>
+          <li>
+            MotorCare stores all records <strong>100% locally and offline</strong> on your device.
+            We do not host a cloud copy of your personal records.
+          </li>
+          <li>
+            The app provides a built-in <strong>.ZIP Backup &amp; Restore</strong> tool. You are
+            solely responsible for exporting and safeguarding your backups prior to uninstalling the
+            app, switching devices, or performing a factory reset.
+          </li>
+        </ul>
+
+        <h3>4. Market Valuations &amp; Calculators (Informational Only)</h3>
+        <ul>
+          <li>
+            Vehicle valuation figures (FIPE Table) are fetched on demand from public external
+            sources for informational reference only and may be subject to temporary unavailability
+            or market variations.
+          </li>
+          <li>
+            Fuel economy, cost-per-km, flex-fuel, and trip cost calculations rely strictly on the
+            values entered by the user.
+          </li>
+        </ul>
+
+        <h3>5. Free Trial, Subscriptions &amp; Payments (MotorCare PRO)</h3>
+        <ul>
+          <li>
+            <strong>Free Trial:</strong> eligible users may receive an initial 30-day free trial as
+            displayed inside the app.
+          </li>
+          <li>
+            <strong>Billing:</strong> recurring subscriptions (monthly/annual) and one-time purchases
+            (lifetime access), when available, are billed and managed exclusively by the
+            <strong>Google Play Store</strong> (and/or Apple App Store).
+          </li>
+          <li>
+            <strong>Auto-Renewal &amp; Cancellation:</strong> subscriptions automatically renew at
+            the end of each billing cycle unless canceled beforehand in your Google Play
+            subscription settings.
+          </li>
+          <li>
+            <strong>Refunds:</strong> refund requests are governed exclusively by Google Play Store
+            refund policies.
+          </li>
+        </ul>
+
+        <h3>6. Disclaimer &amp; Limitation of Liability</h3>
+        <p>
+          MotorCare is provided "as is" as a personal organization tool and does not replace
+          certified mechanical inspections, manufacturer maintenance manuals, or professional
+          financial advice. To the fullest extent permitted by law, the developer shall not be
+          liable for indirect damages, local data loss resulting from lack of backups, or financial
+          decisions based on app estimates.
+        </p>
+
+        <h3>7. Privacy</h3>
+        <p>
+          Device permissions and data handling are governed by our
+          <a href="/motorcare/privacidade/">Privacy Policy</a>, which is incorporated by reference
+          into these Terms of Service.
+        </p>
+
+        <h3>8. Changes to These Terms</h3>
+        <p>
+          We may update these Terms from time to time to reflect new features or legal requirements.
+          Continued use of the app after updates take effect constitutes acceptance of the revised
+          Terms.
+        </p>
+
+        <h3>9. Contact</h3>
+        <ul>
+          <li><strong>Developer:</strong> Allison Rodrigues</li>
+          <li>
+            <strong>Email:</strong>
+            <a href="mailto:allison_rps@hotmail.com">allison_rps@hotmail.com</a>
+          </li>
+          <li>
+            <strong>Website:</strong>
+            <a href="https://www.allisonrodrigues.dev">https://www.allisonrodrigues.dev</a>
+          </li>
+        </ul>
+      </section>
+
+      <footer class="footer">
+        <p>
+          © 2026 MotorCare • Desenvolvido por
+          <a href="https://www.allisonrodrigues.dev">Allison Rodrigues</a>
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
