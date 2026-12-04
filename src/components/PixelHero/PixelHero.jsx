@@ -1,64 +1,78 @@
-import { useEffect, useRef } from 'react';
-import { drawScene, BASE_H } from './pixelScene';
+import { useMemo } from 'react';
 import styles from './PixelHero.module.css';
 
 const labels = {
-  pt: { scroll: 'role para conhecer', status: 'debugando…' },
-  en: { scroll: 'scroll to explore', status: 'debugging…' },
+  pt: { scroll: 'role para conhecer' },
+  en: { scroll: 'scroll to explore' },
 };
 
+function rng(seed) {
+  let a = seed;
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 /**
- * Full-screen (edge-to-edge) pixel-art hero.
- * Renders a low-res canvas scene and upscales it with crisp pixels.
+ * Full-screen hero: painted pixel-art illustration + code-driven life on top.
+ * All overlay positions are % of the 16:9 art stage, so they stay glued to the art.
  */
 export default function PixelHero({ lang = 'pt' }) {
-  const wrapRef = useRef(null);
-  const canvasRef = useRef(null);
   const l = labels[lang] || labels.pt;
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const wrap = wrapRef.current;
-    const ctx = canvas.getContext('2d');
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let W = 384, H = BASE_H, oy = 0, raf = 0, last = 0, visible = true;
-    const start = performance.now();
+  const stars = useMemo(() => {
+    const r = rng(7);
+    return Array.from({ length: 34 }, () => ({
+      x: 8 + r() * 45, y: 9 + r() * 38, d: 2 + r() * 4, s: r() < 0.25 ? 2 : 1, delay: r() * 6,
+    }));
+  }, []);
 
-    const resize = () => {
-      const r = wrap.getBoundingClientRect();
-      const aspect = r.width / Math.max(1, r.height);
-      if (aspect >= 16 / 9) { H = BASE_H; W = Math.ceil(BASE_H * aspect); }
-      else { W = aspect < 1 ? 330 : 384; H = Math.ceil(W / aspect); }
-      oy = Math.round((H - BASE_H) * 0.62);
-      canvas.width = W;
-      canvas.height = H;
-      drawScene(ctx, W, H, oy, reduce ? 3 : (performance.now() - start) / 1000);
-    };
-
-    const loop = (now) => {
-      raf = requestAnimationFrame(loop);
-      if (!visible || now - last < 1000 / 30) return; // ~30fps is plenty for pixel art
-      last = now;
-      drawScene(ctx, W, H, oy, (now - start) / 1000);
-    };
-
-    const ro = new ResizeObserver(resize);
-    ro.observe(wrap);
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
-    io.observe(wrap);
-    resize();
-    if (!reduce) raf = requestAnimationFrame(loop);
-
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
+  const flies = useMemo(() => {
+    const r = rng(21);
+    return Array.from({ length: 26 }, () => ({
+      x: r() * 100, y: 12 + r() * 80, d: 7 + r() * 9, delay: -r() * 12,
+      dx: (r() - 0.5) * 40, dy: (r() - 0.5) * 40, warm: r() > 0.45,
+    }));
   }, []);
 
   return (
-    <section id="hero" className={styles.pixelHero} ref={wrapRef} aria-label="Allison Rodrigues — pixel art">
-      <canvas ref={canvasRef} className={styles.canvas} role="img"
+    <section id="hero" className={styles.pixelHero} aria-label="Allison Rodrigues — pixel art">
+      <div className={styles.stage} role="img"
         aria-label={lang === 'en'
-          ? 'Pixel art animation of Allison at his desk with two monitors, an RGB keyboard and a modern PC, thinking and solving a problem'
-          : 'Animação pixel art do Allison na mesa com duas telas, teclado RGB e PC moderno, pensativo resolvendo um problema'} />
-      <div className={styles.scanlines} aria-hidden="true" />
+          ? 'Pixel art of Allison at his desk with two monitors, an RGB keyboard and a modern PC, thoughtfully solving a problem at night'
+          : 'Pixel art do Allison na mesa com duas telas, teclado RGB e PC moderno, pensativo resolvendo um problema à noite'}>
+        <img className={styles.art} src="/hero-pixel-art.jpg" alt="" draggable="false" />
+
+        {stars.map((s, i) => (
+          <span key={`s${i}`} className={styles.star}
+            style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.s * 0.18 + 'vmin', height: s.s * 0.18 + 'vmin',
+              animationDuration: `${s.d}s`, animationDelay: `${s.delay}s` }} />
+        ))}
+
+        <span className={styles.cloudGlow} />
+        <span className={`${styles.glow} ${styles.monitorGlow}`} />
+        <span className={`${styles.glow} ${styles.pcGlow}`} />
+        <span className={`${styles.glow} ${styles.lampGlow}`} />
+        <span className={styles.scan} />
+        <span className={styles.cursor} />
+
+        {[0, 1, 2].map((i) => (
+          <span key={`st${i}`} className={styles.steam} style={{ animationDelay: `${i * 0.9}s`, left: `${53.6 + i * 0.5}%` }} />
+        ))}
+
+        {flies.map((f, i) => (
+          <span key={`f${i}`} className={`${styles.fly} ${f.warm ? styles.flyWarm : styles.flyCool}`}
+            style={{ left: `${f.x}%`, top: `${f.y}%`, animationDuration: `${f.d}s`, animationDelay: `${f.delay}s`,
+              '--dx': `${f.dx}px`, '--dy': `${f.dy}px` }} />
+        ))}
+
+        <span className={styles.bubble}><i /><i /><i /></span>
+      </div>
+
+      <div className={styles.vignette} aria-hidden="true" />
       <div className={styles.fade} aria-hidden="true" />
 
       <a href="#about" className={styles.scrollCue}>
