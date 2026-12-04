@@ -4,28 +4,147 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Aura - Plataforma de gestão de alunos e atividades online para professores particulares" />
-    <title>Aura - Gestão de Alunos</title>
 
-    <!-- Open Graph / WhatsApp / Facebook -->
+    <!-- SEO Principal -->
+    <title>Aura — Sistema de Gestão para Professores Particulares | Alunos, Agenda e Mensalidades</title>
+    <meta
+      name="description"
+      content="Plataforma completa de gestão para professores particulares: controle de alunos, agenda de aulas, mensalidades, portal do aluno, provas online e relatórios em PDF. Teste grátis 14 dias."
+    />
+    <meta
+      name="keywords"
+      content="sistema para professor particular, gestão professor particular, controle de alunos particulares, agenda de aulas particulares, controle de mensalidades professor, portal do aluno, professor de inglês particular, professor de música, reforço escolar, plataforma pedagógica, Aura"
+    />
+    <meta name="author" content="Aura Educação — Allison Rodrigues" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://aura-teacher.vercel.app/" />
+
+    <!-- Open Graph / WhatsApp / Facebook / LinkedIn -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content="https://aura-teacher.vercel.app/" />
     <meta property="og:site_name" content="Aura" />
-    <meta property="og:title" content="Aura - Atividade Online" />
-    <meta property="og:description" content="Acesse e realize sua atividade na plataforma pedagógica Aura." />
-    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:title" content="Aura — Gestão Pedagógica e Financeira para Professores Particulares" />
+    <meta
+      property="og:description"
+      content="Organize alunos, agenda recorrente, mensalidades, fichas de estudo, provas online, relatórios em PDF e um Portal exclusivo do Aluno em um só lugar. Teste grátis por 14 dias."
+    />
+    <meta property="og:image" content="https://aura-teacher.vercel.app/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Aura - Plataforma de Gestão Pedagógica" />
+    <meta property="og:image:alt" content="Aura — Plataforma de Gestão para Professores Particulares" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Aura - Atividade Online" />
-    <meta name="twitter:description" content="Acesse e realize sua atividade na plataforma pedagógica Aura." />
-    <meta name="twitter:image" content="/og-image.png" />
-    
+    <meta name="twitter:title" content="Aura — Sistema de Gestão para Professores Particulares" />
+    <meta
+      name="twitter:description"
+      content="Controle alunos, agenda, mensalidades, provas online e ofereça um Portal do Aluno exclusivo. Teste grátis por 14 dias."
+    />
+    <meta name="twitter:image" content="https://aura-teacher.vercel.app/og-image.png" />
+
     <!-- Theme color for mobile browsers & link previews -->
     <meta name="theme-color" content="#0a0a0f" />
+
+    <!-- Dados Estruturados JSON-LD (Google Rich Results) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Aura",
+            "alternateName": "Aura Gestão Pedagógica e Financeira",
+            "url": "https://aura-teacher.vercel.app/",
+            "image": "https://aura-teacher.vercel.app/og-image.png",
+            "screenshot": "https://aura-teacher.vercel.app/prints/dashboard.png",
+            "applicationCategory": "EducationalApplication, BusinessApplication",
+            "operatingSystem": "Web, Android, iOS, Windows, macOS",
+            "inLanguage": "pt-BR",
+            "description": "Sistema completo de gestão para professores particulares de idiomas, música, reforço escolar e mentorias. Reúne gestão de alunos, agenda recorrente, controle de mensalidades, provas online, fichas pedagógicas, chat, relatórios em PDF/Word e Portal do Aluno.",
+            "featureList": [
+              "Gestão completa de carteira de alunos ativos e arquivados",
+              "Agenda inteligente com horários recorrentes e controle de feriados",
+              "Controle financeiro de mensalidades e receitas",
+              "Portal Público exclusivo do Aluno com tema claro e escuro",
+              "Criação de provas e exercícios online com correção",
+              "Emissão de certificados e fichas pedagógicas",
+              "Exportação de relatórios de desempenho e frequência em PDF e Word",
+              "Chat integrado entre professor e aluno"
+            ],
+            "offers": [
+              {
+                "@type": "Offer",
+                "name": "Teste Grátis 14 Dias",
+                "price": "0",
+                "priceCurrency": "BRL",
+                "availability": "https://schema.org/InStock"
+              },
+              {
+                "@type": "Offer",
+                "name": "Aura Pro Mensal",
+                "price": "29.90",
+                "priceCurrency": "BRL",
+                "availability": "https://schema.org/InStock"
+              },
+              {
+                "@type": "Offer",
+                "name": "Aura Pro Anual",
+                "price": "299.00",
+                "priceCurrency": "BRL",
+                "availability": "https://schema.org/InStock"
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Para quais professores particulares o Aura foi feito?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "O Aura foi desenvolvido para qualquer professor particular ou educador autônomo: professores de inglês e outros idiomas, professores de música (violão, piano, canto), reforço escolar, matemática, redação, preparatórios para concursos/vestibulares e mentores individuais."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "O aluno precisa criar conta ou senha para acessar o Portal do Aluno?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Não. Cada aluno possui um link exclusivo do Portal do Aluno para acessar diretamente pelo celular ou computador suas fichas de estudo, atividades online, notas, certificados e chat com o professor — inclusive podendo escolher entre tema claro ou escuro."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Consigo controlar mensalidades, faltas e gerar relatórios em PDF para os pais?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sim. O Aura controla mensalidades pagas e pendentes mês a mês, calcula automaticamente a taxa de presença, carga horária e média de notas, e permite gerar relatórios profissionais em PDF ou Word (.doc) com um clique, filtrando por mês, ano ou período personalizado."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Preciso cadastrar cartão de crédito para testar o Aura grátis?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Não. Você cria sua conta em segundos e ganha 14 dias grátis com todos os recursos Pro liberados, sem precisar informar cartão de crédito. Depois do período de teste, pode escolher o plano mensal (R$ 29,90/mês) ou anual (R$ 299/ano)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "O Aura funciona no celular e no computador?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sim. O Aura é uma plataforma web moderna e responsiva que funciona direto no navegador do computador, tablet ou celular (Android e iPhone), com sincronização em tempo real na nuvem e modo Claro ou Escuro."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

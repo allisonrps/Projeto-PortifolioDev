@@ -81,6 +81,34 @@ const SHOWCASE_TABS: ShowcaseTab[] = [
   }
 ];
 
+const FAQ_ITEMS = [
+  {
+    question: 'Para quais professores particulares o Aura foi feito?',
+    answer:
+      'O Aura foi desenvolvido para qualquer professor particular ou educador autônomo: professores de inglês e outros idiomas, professores de música (violão, piano, canto), reforço escolar, matemática, redação, preparatórios para concursos/vestibulares e mentores individuais.'
+  },
+  {
+    question: 'O aluno precisa criar conta ou senha para acessar o Portal do Aluno?',
+    answer:
+      'Não. Cada aluno possui um link exclusivo do Portal do Aluno para acessar diretamente pelo celular ou computador suas fichas de estudo, atividades online, notas, certificados e chat com o professor — inclusive podendo escolher entre tema claro ou escuro.'
+  },
+  {
+    question: 'Consigo controlar mensalidades, faltas e gerar relatórios em PDF para os pais?',
+    answer:
+      'Sim. O Aura controla mensalidades pagas e pendentes mês a mês, calcula automaticamente a taxa de presença, carga horária e média de notas, e permite gerar relatórios profissionais em PDF ou Word (.doc) com um clique, filtrando por mês, ano ou período personalizado.'
+  },
+  {
+    question: 'Preciso cadastrar cartão de crédito para testar o Aura grátis?',
+    answer:
+      'Não. Você cria sua conta em segundos e ganha 14 dias grátis com todos os recursos Pro liberados, sem precisar informar cartão de crédito. Depois do período de teste, pode escolher o plano mensal (R$ 29,90/mês) ou anual (R$ 299/ano).'
+  },
+  {
+    question: 'O Aura funciona no celular e no computador?',
+    answer:
+      'Sim. O Aura é uma plataforma web moderna e responsiva que funciona direto no navegador do computador, tablet ou celular (Android e iPhone), com sincronização em tempo real na nuvem e modo Claro ou Escuro.'
+  }
+];
+
 export default function LandingPage() {
   const navigate = useNavigate();
   const { professor } = useAuth();
@@ -153,6 +181,7 @@ export default function LandingPage() {
             <a href="#temas">Identidades Visuais</a>
             <a href="#como-funciona">Como Funciona</a>
             <a href="#planos">Planos</a>
+            <a href="#faq">Dúvidas</a>
           </nav>
 
           <div className="landing-header-actions">
@@ -656,6 +685,31 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ==================== FAIXA 6.5: PERGUNTAS FREQUENTES (SEO & CONFIANÇA) ==================== */}
+      <section id="faq" className="lp-band lp-band-faq">
+        <div className="landing-container">
+          <div className="lp-section-header reveal-on-scroll">
+            <span className="lp-eyebrow eyebrow-purple">Dúvidas Frequentes</span>
+            <h2>Tudo sobre a gestão de aulas particulares no Aura</h2>
+            <p>
+              Respostas diretas para professores de idiomas, música, reforço escolar e mentoria que buscam organizar sua rotina.
+            </p>
+          </div>
+
+          <div className="lp-faq-list reveal-on-scroll">
+            {FAQ_ITEMS.map((item, idx) => (
+              <details key={idx} className="lp-faq-item" open={idx === 0}>
+                <summary className="lp-faq-question">
+                  <span>{item.question}</span>
+                  <span className="lp-faq-chevron" aria-hidden="true">+</span>
+                </summary>
+                <p className="lp-faq-answer">{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ==================== FAIXA 7: CTA FINAL VIBRANTE ==================== */}
       <section className="lp-band lp-band-cta">
         <div className="landing-container">
@@ -698,6 +752,7 @@ export default function LandingPage() {
             <a href="#recursos">Funcionalidades</a>
             <a href="#temas">Temas Visuais</a>
             <a href="#planos">Planos e Preços</a>
+            <a href="#faq">Perguntas Frequentes</a>
           </div>
 
           <div className="footer-credits-col">

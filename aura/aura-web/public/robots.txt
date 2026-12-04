@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /students
+Disallow: /subjects
+Disallow: /schedule
+Disallow: /finance
+Disallow: /statistics
+Disallow: /settings
+Disallow: /activities
+Disallow: /ops/
+Disallow: /student-portal/
+Disallow: /quiz/
+Disallow: /sheet/
+
+Sitemap: https://aura-teacher.vercel.app/sitemap.xml
