@@ -1,10 +1,19 @@
-import { useMemo } from 'react';
+﻿import { useMemo } from 'react';
+import { FaGithub, FaLinkedinIn, FaFileDownload } from 'react-icons/fa';
+import { translations } from '../../data/translations';
 import styles from './PixelHero.module.css';
 
 const labels = {
-  pt: { scroll: 'role para conhecer' },
-  en: { scroll: 'scroll to explore' },
+  pt: { scroll: 'role para conhecer', github: 'Veja meu código no GitHub', linkedin: 'Vamos nos conectar no LinkedIn', cv: 'Baixe meu currículo em PDF' },
+  en: { scroll: 'scroll to explore', github: 'Check out my code on GitHub', linkedin: 'Let\'s connect on LinkedIn', cv: 'Download my resume (PDF)' },
 };
+
+// Wall frames: % of the art stage (matches the picture frames painted in the art)
+const FRAMES = [
+  { key: 'github', left: 59.0, href: 'https://github.com/allisonrps', Icon: FaGithub, external: true },
+  { key: 'linkedin', left: 66.4, href: 'https://linkedin.com/in/allisonrps', Icon: FaLinkedinIn, external: true },
+  { key: 'cv', left: 73.8, href: '/Curriculum-Allison-Rodrigues.pdf', Icon: FaFileDownload, download: 'Curriculum-Allison-Rodrigues.pdf' },
+];
 
 function rng(seed) {
   let a = seed;
@@ -22,6 +31,7 @@ function rng(seed) {
  */
 export default function PixelHero({ lang = 'pt' }) {
   const l = labels[lang] || labels.pt;
+  const t = translations[lang] || translations.pt;
 
   const stars = useMemo(() => {
     const r = rng(7);
@@ -70,9 +80,49 @@ export default function PixelHero({ lang = 'pt' }) {
         ))}
 
         <span className={styles.bubble}><i /><i /><i /></span>
+
+        {/* Clickable wall frames */}
+        {FRAMES.map(({ key, left, href, Icon, external, download }) => (
+          <a key={key} href={href} className={styles.frame} style={{ left: `${left}%` }}
+            aria-label={l[key]} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            {...(download ? { download } : {})}>
+            <Icon className={styles.frameIcon} />
+            <span className={styles.tip} role="tooltip">{l[key]}</span>
+          </a>
+        ))}
       </div>
 
       <div className={styles.vignette} aria-hidden="true" />
+
+      {/* Presentation text over the art (bottom-left) */}
+      <div className={styles.intro}>
+        <p className={styles.role}>{t.heroRole}</p>
+        <h1 className={styles.name}>Allison Rodrigues<span>.</span></h1>
+        <p className={styles.bio}>
+          {lang === 'pt' ? (
+            <>
+              Desenvolvedor de software graduado pela <b>FATEC Franca</b> e pós-graduando em{' '}
+              <b>Arquitetura Avançada em Nuvem Azure</b>. Construo aplicações robustas e seguras com{' '}
+              <b>C# .NET Core</b> e <b>Node.js</b>, e interfaces de alta performance com <b>React</b> e <b>TypeScript</b>.
+            </>
+          ) : (
+            <>
+              Software developer graduated from <b>FATEC Franca</b> and postgraduate in{' '}
+              <b>Advanced Azure Cloud Architecture</b>. I build robust, secure applications with{' '}
+              <b>C# .NET Core</b> and <b>Node.js</b>, and high-performance interfaces with <b>React</b> and <b>TypeScript</b>.
+            </>
+          )}
+        </p>
+        <p className={styles.bio}>
+          {lang === 'pt'
+            ? 'Minha motivação é resolver problemas e eliminar papéis e planilhas, criando soluções inteligentes que automatizam processos.'
+            : 'My motivation is solving real problems and eliminating paperwork and spreadsheets, crafting smart solutions that automate workflows.'}
+        </p>
+        <div className={styles.cta}>
+          <a href="#projects" className={styles.ctaPrimary}>{t.heroCtaProjects}</a>
+          <a href="#contact" className={styles.ctaSecondary}>{t.heroCtaContact}</a>
+        </div>
+      </div>
       <div className={styles.fade} aria-hidden="true" />
 
       <a href="#about" className={styles.scrollCue}>
@@ -83,3 +133,4 @@ export default function PixelHero({ lang = 'pt' }) {
     </section>
   );
 }
+

@@ -1,152 +1,128 @@
 import { motion } from 'framer-motion';
-import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
+import { FaGraduationCap, FaCloud, FaAward } from 'react-icons/fa';
+import { studies, certificates } from '../../data/studies';
 import { translations } from '../../data/translations';
+import SectionTitle from '../common/SectionTitle';
 import styles from './HeroAbout.module.css';
 
 const containerVariants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } },
+  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.05 } },
+};
+const itemVariants = {
+  hidden: { opacity: 0, x: 24 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.5, ease: 'easeOut' } },
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 25 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
-};
+const byYear = (year, cat) => certificates.filter((c) => c.year === year && (!cat || c.category === cat));
 
 export default function HeroAbout({ lang }) {
   const t = translations[lang] || translations.pt;
+  const L = (o) => (typeof o === 'string' ? o : o[lang] || o.pt);
+
+  const post = studies.find((s) => s.type === 'postgrad');
+  const grad = studies.find((s) => s.type === 'graduation');
+
+  // Vertical timeline, newest first
+  const items = [
+    { kind: 'study', icon: FaCloud, year: '2026 →', data: post },
+    { kind: 'certs', icon: FaAward, year: '2026', title: lang === 'pt' ? 'Certificação Microsoft' : 'Microsoft Certification', list: byYear(2026) },
+    { kind: 'study', icon: FaGraduationCap, year: '2023 – 2025', data: grad },
+    {
+      kind: 'certs', icon: FaAward, year: '2025',
+      title: lang === 'pt' ? 'Segurança, Agilidade, Dados & Inglês' : 'Security, Agile, Data & English',
+      list: byYear(2025),
+    },
+    {
+      kind: 'certs', icon: FaAward, year: '2024',
+      title: lang === 'pt' ? 'Trilhas FATEC / Centro Paula Souza' : 'FATEC / Centro Paula Souza Tracks',
+      list: byYear(2024),
+    },
+    { kind: 'certs', icon: FaAward, year: '2023', title: 'LGPD', list: byYear(2023) },
+  ];
 
   return (
     <section className={styles.heroAbout} id="about">
-      <motion.div
-        className={styles.inner}
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        {/* Upper Grid (Photo left, Bio right) */}
+      <div className={styles.inner}>
+        <SectionTitle label={t.studiesLabel} title={t.studiesTitle} highlightText={t.studiesHighlight} />
+
         <div className={styles.upperGrid}>
-          {/* Photo with advanced Tech HUD effects */}
-          <motion.div className={styles.photoCol} variants={itemVariants}>
-            {/* Rotating Tech Ring Background */}
-            <div className={styles.techRing}>
-              <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" style={{ width: '100%', height: '100%' }}>
-                <circle cx="50" cy="50" r="46" strokeWidth="0.5" strokeDasharray="3, 3" opacity="0.3" />
-                <circle cx="50" cy="50" r="42" strokeWidth="1" strokeDasharray="30, 15, 5, 10" opacity="0.5" />
-                <circle cx="50" cy="50" r="38" strokeWidth="0.5" strokeDasharray="1, 6" opacity="0.4" />
-              </svg>
+          {/* Photo with HUD effects */}
+          <div className={styles.photoSticky}>
+            <div className={styles.photoCol}>
+              <div className={styles.techRing}>
+                <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" style={{ width: '100%', height: '100%' }}>
+                  <circle cx="50" cy="50" r="46" strokeWidth="0.5" strokeDasharray="3, 3" opacity="0.3" />
+                  <circle cx="50" cy="50" r="42" strokeWidth="1" strokeDasharray="30, 15, 5, 10" opacity="0.5" />
+                  <circle cx="50" cy="50" r="38" strokeWidth="0.5" strokeDasharray="1, 6" opacity="0.4" />
+                </svg>
+              </div>
+              <div className={`${styles.hudCorner} ${styles.topLeft}`} />
+              <div className={`${styles.hudCorner} ${styles.topRight}`} />
+              <div className={`${styles.hudCorner} ${styles.bottomLeft}`} />
+              <div className={`${styles.hudCorner} ${styles.bottomRight}`} />
+
+              <div className={styles.photoWrapper}>
+                <img src="/profile-photo.jpg" alt="Allison Rodrigues" />
+                <div className={styles.hudOverlayGrid} />
+                <div className={styles.scannerLine} />
+              </div>
+
+              <div className={styles.hudCoords}>
+                <span>SYS.LOC // 20.26</span>
+                <span>STATUS.ACTIVE // 100%</span>
+              </div>
             </div>
-
-            {/* Corner Brackets */}
-            <div className={`${styles.hudCorner} ${styles.topLeft}`} />
-            <div className={`${styles.hudCorner} ${styles.topRight}`} />
-            <div className={`${styles.hudCorner} ${styles.bottomLeft}`} />
-            <div className={`${styles.hudCorner} ${styles.bottomRight}`} />
-
-            {/* Main Photo Wrapper */}
-            <div className={styles.photoWrapper}>
-              <img src="/profile-photo.jpg" alt="Allison Rodrigues" />
-              
-              {/* Scan Overlays */}
-              <div className={styles.hudOverlayGrid} />
-              <div className={styles.scannerLine} />
-            </div>
-
-            {/* Symmetrical Floating Coords */}
-            <div className={styles.hudCoords}>
-              <span>SYS.LOC // 20.26</span>
-              <span>STATUS.ACTIVE // 100%</span>
-            </div>
-          </motion.div>
-
-          {/* Bio Info */}
-          <div className={styles.infoCol}>
-            <div className={styles.nameAndSocialRow}>
-              <motion.div className={styles.nameBox} variants={itemVariants}>
-                <h1 className={styles.name}>
-                  Allison Rodrigues<span>.</span>
-                </h1>
-              </motion.div>
-
-              {/* Social Quick Links */}
-              <motion.div className={styles.socialQuickLinks} variants={itemVariants}>
-                <a
-                  href="https://github.com/allisonrps"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.socialQuickLink}
-                  aria-label="GitHub"
-                >
-                  <FaGithub />
-                </a>
-                <a
-                  href="https://linkedin.com/in/allisonrps"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.socialQuickLink}
-                  aria-label="LinkedIn"
-                >
-                  <FaLinkedinIn />
-                </a>
-              </motion.div>
-            </div>
-
-            <motion.p className={styles.role} variants={itemVariants}>
-              {t.heroRole}
-            </motion.p>
-
-            <motion.p className={styles.bioText} variants={itemVariants}>
-              {lang === 'pt' ? (
-                <>
-                  Sou desenvolvedor de software graduado pela{' '}
-                  <span className={styles.highlight}>FATEC Franca</span> e pós-graduando em{' '}
-                  <span className={styles.highlight}>Arquitetura Avançada em Nuvem Azure</span> na Faculdade Anhanguera. 
-                  Especializado na construção de aplicações robustas e seguras usando{' '}
-                  <span className={styles.highlight}>C# .NET Core</span> e{' '}
-                  <span className={styles.highlight}>Node.js (Express)</span> no ecossistema de APIs, 
-                  e interfaces de alta performance com <span className={styles.highlight}>React</span> e{' '}
-                  <span className={styles.highlight}>TypeScript</span>.
-                </>
-              ) : (
-                <>
-                  I am a software developer graduated from{' '}
-                  <span className={styles.highlight}>FATEC Franca</span> and postgraduate in{' '}
-                  <span className={styles.highlight}>Advanced Azure Cloud Architecture</span> at Faculdade Anhanguera.
-                  Specialized in building robust and secure applications using{' '}
-                  <span className={styles.highlight}>C# .NET Core</span> and{' '}
-                  <span className={styles.highlight}>Node.js (Express)</span> in the API ecosystem,
-                  and high-performance interfaces with <span className={styles.highlight}>React</span> and{' '}
-                  <span className={styles.highlight}>TypeScript</span>.
-                </>
-              )}
-            </motion.p>
-
-            <motion.p className={styles.bioText} variants={itemVariants}>
-              {lang === 'pt' ? (
-                <>
-                  Minha maior motivação é resolver problemas e eliminar a necessidade de papéis e planilhas, 
-                  criando soluções inteligentes que automatizam processos e facilitam a vida das pessoas.
-                </>
-              ) : (
-                <>
-                  My greatest motivation is solving real-world problems and eliminating the reliance on manual paperwork and spreadsheets, 
-                  crafting smart solutions that automate workflows and make people&apos;s lives easier.
-                </>
-              )}
-            </motion.p>
-
-            <motion.div className={styles.ctaRow} variants={itemVariants}>
-              <a href="#projects" className={styles.ctaBtnPrimary}>
-                {t.heroCtaProjects}
-              </a>
-              <a href="#contact" className={styles.ctaBtnSecondary}>
-                {t.heroCtaContact}
-              </a>
-            </motion.div>
           </div>
-        </div>
 
-      </motion.div>
+          {/* Vertical timeline */}
+          <motion.ol
+            className={styles.timeline}
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-80px' }}
+          >
+            {items.map((it, i) => {
+              const Icon = it.icon;
+              const ongoing = it.kind === 'study' && it.data.status === 'em-andamento';
+              return (
+                <motion.li key={i} className={styles.tlItem} variants={itemVariants}>
+                  <span className={`${styles.tlNode} ${ongoing ? styles.tlNodeLive : ''}`}>
+                    <Icon />
+                  </span>
+                  <div className={`${styles.tlCard} ${it.kind === 'study' ? styles.tlCardStudy : ''}`}>
+                    <span className={styles.tlYear}>{it.year}</span>
+
+                    {it.kind === 'study' ? (
+                      <>
+                        <h3 className={styles.tlInstitution}>{it.data.institution}</h3>
+                        <p className={styles.tlCourse}>{L(it.data.course)}</p>
+                        <span className={`${styles.tlBadge} ${ongoing ? styles.tlBadgeLive : ''}`}>
+                          {ongoing ? t.studiesStatusAndamento : t.studiesStatusConcluido}
+                        </span>
+                        <p className={styles.tlDesc}>{L(it.data.description)}</p>
+                      </>
+                    ) : (
+                      <>
+                        <h3 className={styles.tlTitle}>{it.title}</h3>
+                        <ul className={styles.tlList}>
+                          {it.list.map((c) => (
+                            <li key={c.id}>
+                              <span>{c.name}</span>
+                              <em>{c.issuer}</em>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </div>
+                </motion.li>
+              );
+            })}
+          </motion.ol>
+        </div>
+      </div>
     </section>
   );
 }

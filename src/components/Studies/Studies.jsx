@@ -1,20 +1,14 @@
 import { useRef, useState } from 'react';
 import AnimatedSection from '../common/AnimatedSection';
 import SectionTitle from '../common/SectionTitle';
-import Badge from '../common/Badge';
 import CertificateCard from './CertificateCard';
-import { studies, certificates } from '../../data/studies';
+import { certificates } from '../../data/studies';
 import { translations } from '../../data/translations';
 import { FiChevronLeft, FiChevronRight, FiX, FiExternalLink, FiZoomIn } from 'react-icons/fi';
-import { FaLaptopCode, FaCloud, FaShieldAlt, FaLanguage, FaMicrosoft } from 'react-icons/fa';
+import { FaShieldAlt, FaLanguage, FaMicrosoft } from 'react-icons/fa';
 import { SiMongodb } from 'react-icons/si';
 import { AnimatePresence, motion } from 'framer-motion';
 import styles from './Studies.module.css';
-
-const educationIcons = {
-  1: FaCloud,
-  2: FaLaptopCode,
-};
 
 const certDescriptions = {
   0: {
@@ -92,45 +86,10 @@ export default function Studies({ lang }) {
     <AnimatedSection id="studies" className={styles.studies}>
       <div className={styles.studiesInner}>
         <SectionTitle
-          label={t.studiesLabel}
-          title={t.studiesTitle}
-          highlightText={t.studiesHighlight}
+          label={lang === 'pt' ? 'Certificações' : 'Certifications'}
+          title={lang === 'pt' ? 'Certificados' : 'Certificates'}
+          highlightText={lang === 'pt' ? '& Badges.' : '& Badges.'}
         />
-
-        {/* ── Education Grid ── */}
-        <div className={styles.educationGrid}>
-          {studies.map((item) => {
-            const badgeText = item.status === 'em-andamento' ? t.studiesStatusAndamento : t.studiesStatusConcluido;
-            const badgeVariant = item.status === 'em-andamento' ? 'warning' : 'success';
-            const Icon = educationIcons[item.id] || FaLaptopCode;
-            const courseName = item.course[lang] || item.course.pt;
-            const periodText = item.period[lang] || item.period.pt;
-            const descText = item.description[lang] || item.description.pt;
-
-            return (
-              <div key={item.id} className={styles.educationCard}>
-                <div className={styles.cardIconWrapper}>
-                  <Icon />
-                </div>
-
-                <div>
-                  <h3 className={styles.institution}>{item.institution}</h3>
-                  <p className={styles.course}>{courseName}</p>
-                  <span className={styles.period}>{periodText}</span>
-                </div>
-
-                <div>
-                  <div style={{ marginTop: 12, marginBottom: 12 }}>
-                    <Badge text={badgeText} variant={badgeVariant} />
-                  </div>
-                  {descText && (
-                    <p className={styles.description}>{descText}</p>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
 
         {/* ── 1. Principais Certificações Carousel ── */}
         <div className={styles.sectionHeader}>
