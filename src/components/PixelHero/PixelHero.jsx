@@ -1,4 +1,4 @@
-﻿import { useMemo } from 'react';
+import { useMemo } from 'react';
 import { FaGithub, FaLinkedinIn, FaFileDownload } from 'react-icons/fa';
 import { translations } from '../../data/translations';
 import styles from './PixelHero.module.css';
@@ -10,9 +10,9 @@ const labels = {
 
 // Wall frames: % of the art stage (matches the picture frames painted in the art)
 const FRAMES = [
-  { key: 'github', left: 59.0, href: 'https://github.com/allisonrps', Icon: FaGithub, external: true },
-  { key: 'linkedin', left: 66.4, href: 'https://linkedin.com/in/allisonrps', Icon: FaLinkedinIn, external: true },
-  { key: 'cv', left: 73.8, href: '/Curriculum-Allison-Rodrigues.pdf', Icon: FaFileDownload, download: 'Curriculum-Allison-Rodrigues.pdf' },
+  { key: 'github', left: 58.6, href: 'https://github.com/allisonrps', Icon: FaGithub, external: true },
+  { key: 'linkedin', left: 66.0, href: 'https://linkedin.com/in/allisonrps', Icon: FaLinkedinIn, external: true },
+  { key: 'cv', left: 73.4, href: '/Curriculum-Allison-Rodrigues.pdf', Icon: FaFileDownload, download: 'Curriculum-Allison-Rodrigues.pdf' },
 ];
 
 function rng(seed) {

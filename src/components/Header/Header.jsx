@@ -68,6 +68,12 @@ export default function Header({ lang, setLang }) {
   return (
     <header className={styles.header}>
       <div className={styles.headerInner}>
+        <svg className={styles.glowRing} aria-hidden="true">
+          {['glowBlur', 'glowTail', 'glowHead'].map((c) => (
+            <rect key={c} className={styles[c]} x="1" y="1" rx="17" ry="17" pathLength="100"
+              style={{ width: 'calc(100% - 2px)', height: 'calc(100% - 2px)' }} />
+          ))}
+        </svg>
         <Logo />
 
         <nav className={styles.nav} aria-label="Navegação principal">
