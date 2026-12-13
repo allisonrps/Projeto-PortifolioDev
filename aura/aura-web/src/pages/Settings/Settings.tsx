@@ -3,7 +3,7 @@ import {
   MdPalette, MdCheck, MdLock, MdOutlineWorkspacePremium,
   MdContentCopy, MdOpenInNew, MdRefresh, MdQrCode2, MdVerified,
   MdExpandMore, MdDescription, MdCloudUpload, MdSupportAgent, MdEmail,
-  MdPerson, MdCameraAlt, MdDelete
+  MdPerson, MdCameraAlt, MdDelete, MdZoomIn, MdZoomOut
 } from 'react-icons/md';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -41,6 +41,16 @@ export default function SettingsPage() {
   const [savingProfile, setSavingProfile] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
+
+  // Interactive photo crop modal state
+  const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
+  const [cropZoom, setCropZoom] = useState(1);
+  const [cropFitScale, setCropFitScale] = useState(1);
+  const [cropOffset, setCropOffset] = useState({ x: 0, y: 0 });
+  const [isDraggingCrop, setIsDraggingCrop] = useState(false);
+  const cropDragStartRef = useRef({ x: 0, y: 0 });
+  const cropImgRef = useRef<HTMLImageElement | null>(null);
 
   // All expandable cards collapsed by default
   const [expandedSections, setExpandedSections] = useState<Record<SettingsSectionKey, boolean>>({
@@ -227,48 +237,130 @@ export default function SettingsPage() {
   };
 
   const handleSelectProfessorPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    let file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
 
-    setUploadingPhoto(true);
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error('A imagem deve ter menos de 20MB.');
+      return;
+    }
+
+    const toastId = toast.loading('Carregando foto...');
     try {
-      let sourceBlob: Blob = file;
       const lowerName = file.name.toLowerCase();
-      if (lowerName.endsWith('.heic') || lowerName.endsWith('.heif') || file.type === 'image/heic' || file.type === 'image/heif') {
-        const heic2any = (await import('heic2any')).default;
-        const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
-        sourceBlob = Array.isArray(converted) ? converted[0] : converted;
+      const isHeic =
+        lowerName.endsWith('.heic') ||
+        lowerName.endsWith('.heif') ||
+        file.type.includes('heic') ||
+        file.type.includes('heif');
+
+      if (isHeic) {
+        try {
+          const heic2anyModule = await import('heic2any');
+          const heic2any = (heic2anyModule as any).default || heic2anyModule;
+          const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+          const singleBlob = Array.isArray(converted) ? converted[0] : converted;
+          file = new File([singleBlob], 'photo.jpg', { type: 'image/jpeg' });
+        } catch {
+          // Segue tentativa de leitura direta
+        }
       }
 
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = reject;
-        reader.readAsDataURL(sourceBlob);
-      });
+      const reader = new FileReader();
+      reader.onerror = () => {
+        toast.dismiss(toastId);
+        toast.error('Não foi possível ler o arquivo selecionado.');
+      };
+      reader.onload = () => {
+        const result = String(reader.result);
+        const img = new Image();
+        img.onerror = () => {
+          toast.dismiss(toastId);
+          toast.error('Formato de imagem inválido. Experimente JPEG ou PNG.');
+        };
+        img.onload = () => {
+          toast.dismiss(toastId);
+          cropImgRef.current = img;
+          setCropImageSrc(result);
+          const baseFit = Math.max(260 / (img.naturalWidth || 260), 260 / (img.naturalHeight || 260));
+          setCropFitScale(baseFit);
+          setCropZoom(1);
+          setCropOffset({ x: 0, y: 0 });
+          setCropModalOpen(true);
+        };
+        img.src = result;
+      };
+      reader.readAsDataURL(file);
+    } catch {
+      toast.dismiss(toastId);
+      toast.error('Não foi possível carregar a foto.');
+    }
+  };
 
-      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = reject;
-        image.src = dataUrl;
-      });
+  const handleCropMouseDown = (e: React.MouseEvent) => {
+    setIsDraggingCrop(true);
+    cropDragStartRef.current = { x: e.clientX - cropOffset.x, y: e.clientY - cropOffset.y };
+  };
 
-      // Recorte central quadrado 400x400 para foto de perfil nítida e leve
-      const size = Math.min(img.width, img.height);
-      const sx = (img.width - size) / 2;
-      const sy = (img.height - size) / 2;
+  const handleCropMouseMove = (e: React.MouseEvent) => {
+    if (!isDraggingCrop) return;
+    setCropOffset({
+      x: e.clientX - cropDragStartRef.current.x,
+      y: e.clientY - cropDragStartRef.current.y,
+    });
+  };
+
+  const handleCropMouseUp = () => setIsDraggingCrop(false);
+
+  const handleCropTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length === 1) {
+      setIsDraggingCrop(true);
+      cropDragStartRef.current = {
+        x: e.touches[0].clientX - cropOffset.x,
+        y: e.touches[0].clientY - cropOffset.y,
+      };
+    }
+  };
+
+  const handleCropTouchMove = (e: React.TouchEvent) => {
+    if (!isDraggingCrop || e.touches.length !== 1) return;
+    setCropOffset({
+      x: e.touches[0].clientX - cropDragStartRef.current.x,
+      y: e.touches[0].clientY - cropDragStartRef.current.y,
+    });
+  };
+
+  const handleCropTouchEnd = () => setIsDraggingCrop(false);
+
+  const handleSaveCroppedProfessorPhoto = async () => {
+    if (!cropImgRef.current) return;
+    setUploadingPhoto(true);
+    try {
+      const img = cropImgRef.current;
+      const targetSize = 400;
+      const cropBoxSize = 260;
+      const scaleRatio = targetSize / cropBoxSize;
+      const effectiveScale = cropFitScale * cropZoom * scaleRatio;
+
       const canvas = document.createElement('canvas');
-      canvas.width = 400;
-      canvas.height = 400;
+      canvas.width = targetSize;
+      canvas.height = targetSize;
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error('Canvas indisponível');
-      ctx.drawImage(img, sx, sy, size, size, 0, 0, 400, 400);
-      const jpegBase64 = canvas.toDataURL('image/jpeg', 0.88);
 
+      ctx.save();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, targetSize, targetSize);
+      ctx.translate(targetSize / 2 + cropOffset.x * scaleRatio, targetSize / 2 + cropOffset.y * scaleRatio);
+      ctx.scale(effectiveScale, effectiveScale);
+      ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+      ctx.restore();
+
+      const jpegBase64 = canvas.toDataURL('image/jpeg', 0.9);
       const res = await authService.uploadPhoto(jpegBase64);
       setProfessor(res.data);
+      setCropModalOpen(false);
       toast.success('Foto de perfil atualizada!');
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Não foi possível enviar a foto.');
@@ -426,7 +518,7 @@ export default function SettingsPage() {
             <div className="settings-accordion-headings">
               <span className="settings-accordion-title">Meu Perfil</span>
               <span className="settings-accordion-subtitle">
-                {professor?.name || 'Professor'} • Nome e foto exibidos no chat com alunos
+                {professor?.name || 'Professor'}
               </span>
             </div>
           </div>
@@ -479,19 +571,16 @@ export default function SettingsPage() {
 
               <form className="professor-profile-form-col" onSubmit={handleSaveProfessorProfile}>
                 <Input
-                  label="Nome do Professor"
-                  placeholder="Como você deseja aparecer para seus alunos"
+                  label="Nome"
+                  placeholder="Seu nome"
                   value={profileName}
                   onChange={e => setProfileName(e.target.value)}
                   maxLength={150}
                   required
                 />
-                <p className="professor-profile-hint">
-                  Este nome e sua foto aparecem no topo do chat no Portal do Aluno e na barra lateral do seu painel.
-                </p>
                 <div className="professor-profile-save-row">
                   <Button type="submit" isLoading={savingProfile} icon={<MdCheck />}>
-                    Salvar Nome
+                    Salvar
                   </Button>
                 </div>
               </form>
@@ -1144,6 +1233,89 @@ export default function SettingsPage() {
           </div>
         )}
       </Modal>
+
+      {/* Modal de Recorte da Foto do Professor */}
+      {cropModalOpen && (
+        <Modal
+          isOpen={cropModalOpen}
+          onClose={() => !uploadingPhoto && setCropModalOpen(false)}
+          title="Recortar Foto"
+          size="md"
+          footer={
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', width: '100%' }}>
+              <Button
+                variant="ghost"
+                onClick={() => setCropModalOpen(false)}
+                disabled={uploadingPhoto}
+              >
+                Cancelar
+              </Button>
+              <Button
+                variant="primary"
+                onClick={handleSaveCroppedProfessorPhoto}
+                isLoading={uploadingPhoto}
+                icon={<MdCheck />}
+              >
+                Salvar Foto
+              </Button>
+            </div>
+          }
+        >
+          <div className="crop-modal-content">
+            <div
+              className="crop-container"
+              onMouseDown={handleCropMouseDown}
+              onMouseMove={handleCropMouseMove}
+              onMouseUp={handleCropMouseUp}
+              onMouseLeave={handleCropMouseUp}
+              onTouchStart={handleCropTouchStart}
+              onTouchMove={handleCropTouchMove}
+              onTouchEnd={handleCropTouchEnd}
+            >
+              {cropImageSrc && (
+                <img
+                  src={cropImageSrc}
+                  alt="Recorte da foto"
+                  className="crop-preview-image"
+                  draggable={false}
+                  style={{
+                    transform: `translate(${cropOffset.x}px, ${cropOffset.y}px) scale(${cropFitScale * cropZoom})`,
+                  }}
+                />
+              )}
+              <div className="crop-circle-mask" />
+            </div>
+
+            <div className="crop-controls-row">
+              <button
+                type="button"
+                className="crop-zoom-btn"
+                onClick={() => setCropZoom(prev => Math.max(0.4, +(prev - 0.1).toFixed(2)))}
+                title="Diminuir zoom"
+              >
+                <MdZoomOut />
+              </button>
+              <input
+                type="range"
+                min="0.4"
+                max="3"
+                step="0.05"
+                value={cropZoom}
+                onChange={e => setCropZoom(parseFloat(e.target.value))}
+                className="crop-zoom-slider"
+              />
+              <button
+                type="button"
+                className="crop-zoom-btn"
+                onClick={() => setCropZoom(prev => Math.min(3, +(prev + 0.1).toFixed(2)))}
+                title="Aumentar zoom"
+              >
+                <MdZoomIn />
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
