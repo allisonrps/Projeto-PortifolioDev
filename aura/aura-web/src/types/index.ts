@@ -143,6 +143,7 @@ export interface Student {
   firstClassDate?: string | null;
   lastClassDate?: string | null;
   attendanceRate: number;
+  averageGrade?: number | null;
   photoUrl?: string;
   subjectName?: string;
   levelName?: string;

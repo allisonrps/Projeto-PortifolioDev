@@ -4,6 +4,7 @@ using Aura.Application.DTOs.Students;
 using Aura.Application.Services;
 using Aura.Domain.Entities;
 using Aura.Domain.Interfaces;
+using Aura.Infrastructure.Data;
 using SkiaSharp;
 
 namespace Aura.Infrastructure.Services;
@@ -17,6 +18,7 @@ public class StudentService : IStudentService
     private readonly IScheduleRepository _scheduleRepo;
     private readonly IMapper _mapper;
     private readonly IFileStorageService _fileStorage;
+    private readonly AuraDbContext _context;
 
     public StudentService(
         IStudentRepository studentRepo,
@@ -25,7 +27,8 @@ public class StudentService : IStudentService
         ILessonRepository lessonRepo,
         IScheduleRepository scheduleRepo,
         IMapper mapper,
-        IFileStorageService fileStorage)
+        IFileStorageService fileStorage,
+        AuraDbContext context)
     {
         _studentRepo = studentRepo;
         _subjectRepo = subjectRepo;
@@ -34,6 +37,7 @@ public class StudentService : IStudentService
         _scheduleRepo = scheduleRepo;
         _mapper = mapper;
         _fileStorage = fileStorage;
+        _context = context;
     }
 
     private async Task PurgeFutureLessonsAfterLastClassAsync(Student student)
@@ -70,7 +74,56 @@ public class StudentService : IStudentService
     public async Task<IEnumerable<StudentResponseDto>> GetByProfessorIdAsync(Guid professorId)
     {
         var students = await _studentRepo.GetByProfessorIdAsync(professorId);
-        return _mapper.Map<IEnumerable<StudentResponseDto>>(students);
+        var dtos = _mapper.Map<List<StudentResponseDto>>(students);
+
+        if (dtos.Count > 0)
+        {
+            var studentIds = dtos.Select(d => d.Id).ToList();
+
+            var onlineGrades = await _context.StudentActivities
+                .AsNoTracking()
+                .Where(a => studentIds.Contains(a.StudentId) && a.Status == "completed" && a.Grade != null)
+                .Select(a => new { a.StudentId, Grade = a.Grade!.Value, a.MaxGrade })
+                .ToListAsync();
+
+            var examGrades = await _context.Exams
+                .AsNoTracking()
+                .Where(e => studentIds.Contains(e.StudentId) && e.Grade != null)
+                .Select(e => new { e.StudentId, Grade = e.Grade!.Value, e.MaxGrade })
+                .ToListAsync();
+
+            var exerciseGrades = await _context.Exercises
+                .AsNoTracking()
+                .Where(e => studentIds.Contains(e.StudentId) && e.Grade != null)
+                .Select(e => new { e.StudentId, Grade = e.Grade!.Value, e.MaxGrade })
+                .ToListAsync();
+
+            var gradesByStudent = onlineGrades
+                .Concat(examGrades)
+                .Concat(exerciseGrades)
+                .GroupBy(x => x.StudentId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => Math.Round(
+                        g.Average(x =>
+                        {
+                            var max = x.MaxGrade > 0 ? (double)x.MaxGrade : 10.0;
+                            return ((double)x.Grade / max) * 10.0;
+                        }),
+                        1
+                    )
+                );
+
+            foreach (var dto in dtos)
+            {
+                if (gradesByStudent.TryGetValue(dto.Id, out var avg))
+                {
+                    dto.AverageGrade = avg;
+                }
+            }
+        }
+
+        return dtos;
     }
 
     public async Task<StudentDetailDto> GetDetailAsync(Guid id, Guid professorId)

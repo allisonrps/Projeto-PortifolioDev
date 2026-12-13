@@ -184,43 +184,109 @@
 .student-row-content {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
+  gap: 18px;
   width: 100%;
 }
 
-.student-row-info {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
+.student-row-main {
   flex: 1;
   min-width: 0;
-  flex-wrap: wrap;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.student-row-top-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
 }
 
 .student-row-name {
-  font-size: 24px;
+  font-size: 25px;
   font-weight: 800;
   color: var(--text-primary);
   margin: 0;
   letter-spacing: -0.02em;
-  white-space: nowrap;
   line-height: 1.2;
+  min-width: 0;
+  word-break: break-word;
 }
 
-.student-row-header-part {
+.student-row-metrics {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
-  flex: 1;
-  min-width: 0;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.student-metric-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.student-metric-icon {
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.student-metric-chip.metric-none {
+  color: var(--text-muted);
+  border-style: dashed;
+  background: var(--bg-tertiary);
+}
+
+.student-metric-chip.metric-green {
+  color: #10b981;
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.student-metric-chip.metric-yellow {
+  color: #eab308;
+  border-color: rgba(234, 179, 8, 0.48);
+  background: rgba(234, 179, 8, 0.13);
+}
+
+[data-theme="light"] .student-metric-chip.metric-yellow {
+  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.45);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.student-metric-chip.metric-orange {
+  color: #f97316;
+  border-color: rgba(249, 115, 22, 0.48);
+  background: rgba(249, 115, 22, 0.13);
+}
+
+.student-metric-chip.metric-red {
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.48);
+  background: rgba(239, 68, 68, 0.13);
 }
 
 .student-row-details-part {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-md);
-  flex-shrink: 0;
+  width: 100%;
+  flex-wrap: wrap;
 }
 
 .row-details-btn {
@@ -276,57 +342,35 @@
 .modal-form { display: flex; flex-direction: column; gap: var(--space-md); }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
 
-/* Tablet: Nome na primeira linha; pílulas e botões de ação na segunda linha */
+/* Tablet: Nome ~50% maior na 1ª linha com presença/média à direita; pílulas e botões na 2ª linha */
 @media (max-width: 1180px) and (min-width: 641px) {
   .students-list {
     padding-left: 48px;
   }
   .student-row-card {
-    padding: 14px 20px 14px 18px !important;
+    padding: 16px 20px 16px 18px !important;
   }
   .student-row-content {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto;
-    column-gap: 16px;
-    row-gap: 10px;
-    align-items: center;
-  }
-  .student-row-header-part {
-    display: contents;
+    gap: 16px;
   }
   .student-row-avatar-wrap {
-    grid-column: 1;
-    grid-row: 1 / 3;
-    align-self: center;
     margin-left: -52px;
   }
   .student-row-avatar-wrap .avatar {
-    width: 92px !important;
-    height: 92px !important;
-    min-width: 92px !important;
+    width: 96px !important;
+    height: 96px !important;
+    min-width: 96px !important;
   }
   .student-row-avatar-wrap .avatar-initials {
-    font-size: 28px !important;
+    font-size: 30px !important;
   }
   .student-row-name {
-    grid-column: 2;
-    grid-row: 1;
-    font-size: 21px;
-    white-space: normal;
-    word-break: break-word;
-    line-height: 1.25;
+    font-size: 31px;
+    line-height: 1.18;
   }
-  .student-row-details-part {
-    grid-column: 2;
-    grid-row: 2;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    width: 100%;
+  .student-metric-chip {
+    padding: 5px 10px;
+    font-size: 13px;
   }
   .student-tags {
     gap: 6px;
@@ -353,9 +397,22 @@
     gap: var(--space-md);
   }
   .student-row-card {
-    padding: 14px 16px 14px 16px !important;
+    padding: 14px 14px 14px 14px !important;
+  }
+  .student-row-content {
+    display: grid !important;
+    grid-template-columns: auto 1fr !important;
+    column-gap: 12px !important;
+    row-gap: 10px !important;
+    align-items: center !important;
+    width: 100% !important;
+  }
+  .student-row-main {
+    display: contents !important;
   }
   .student-row-avatar-wrap {
+    grid-column: 1;
+    grid-row: 1;
     margin-left: -46px;
   }
   .student-row-avatar-wrap .avatar {
@@ -367,10 +424,20 @@
   .student-row-avatar-wrap .avatar-initials {
     font-size: 26px !important;
   }
+  .student-row-top-line {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    min-height: 84px !important;
+    min-width: 0 !important;
+  }
   .student-row-name {
-    font-size: 24px !important;
+    font-size: 21px !important;
     font-weight: 800 !important;
-    line-height: 1.22 !important;
+    line-height: 1.2 !important;
     letter-spacing: -0.02em !important;
     white-space: normal !important;
     word-break: break-word !important;
@@ -378,21 +445,27 @@
     -webkit-line-clamp: 2 !important;
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
+    flex: 1;
+    min-width: 0;
   }
-  .student-row-content {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: var(--space-sm) !important;
-    width: 100% !important;
-  }
-  .student-row-header-part {
+  .student-row-metrics {
     display: flex !important;
-    align-items: center !important;
-    gap: 14px !important;
-    width: 100% !important;
-    min-height: 84px !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    gap: 5px !important;
+    flex-shrink: 0 !important;
+  }
+  .student-metric-chip {
+    padding: 3px 8px !important;
+    font-size: 11px !important;
+    gap: 3px !important;
+  }
+  .student-metric-icon {
+    font-size: 13px !important;
   }
   .student-row-details-part {
+    grid-column: 1 / -1;
+    grid-row: 2;
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;

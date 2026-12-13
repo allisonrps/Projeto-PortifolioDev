@@ -61,6 +61,7 @@ public class StudentResponseDto
     public DateTime? FirstClassDate { get; set; }
     public DateTime? LastClassDate { get; set; }
     public int AttendanceRate { get; set; }
+    public double? AverageGrade { get; set; }
     public DateTime CreatedAt { get; set; }
 }
 

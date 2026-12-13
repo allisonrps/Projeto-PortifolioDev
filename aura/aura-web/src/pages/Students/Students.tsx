@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { MdAdd, MdSearch, MdDelete, MdEdit, MdSchool, MdLayers, MdPerson, MdVisibility, MdOpenInNew } from 'react-icons/md';
+import { MdAdd, MdSearch, MdDelete, MdEdit, MdSchool, MdLayers, MdPerson, MdOpenInNew, MdPercent, MdEmojiEvents } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -327,37 +327,73 @@ export default function StudentsPage() {
         </Card>
       ) : (
         <div className="students-list">
-          {filtered.map((student, i) => (
-            <Card
-              key={student.id}
-              variant="elevated"
-              hoverable
-              className={`student-row-card animate-slideUp stagger-${Math.min(i + 1, 6)} ${!student.isActive ? 'is-archived' : ''}`}
-              onClick={() => navigate(`/students/${student.id}`)}
-            >
-              <div className="student-row-content">
-                <div className="student-row-header-part">
+          {filtered.map((student, i) => {
+            const attRate = typeof student.attendanceRate === 'number' ? student.attendanceRate : 100;
+            const attTier = attRate >= 80 ? 'metric-green' : attRate >= 60 ? 'metric-yellow' : 'metric-red';
+
+            const avg = student.averageGrade;
+            const hasAvg = avg !== null && avg !== undefined;
+            const gradeTier = !hasAvg
+              ? 'metric-none'
+              : avg >= 8
+                ? 'metric-green'
+                : avg >= 6
+                  ? 'metric-yellow'
+                  : avg >= 4
+                    ? 'metric-orange'
+                    : 'metric-red';
+
+            return (
+              <Card
+                key={student.id}
+                variant="elevated"
+                hoverable
+                className={`student-row-card animate-slideUp stagger-${Math.min(i + 1, 6)} ${!student.isActive ? 'is-archived' : ''}`}
+                onClick={() => navigate(`/students/${student.id}`)}
+              >
+                <div className="student-row-content">
                   <div className="student-row-avatar-wrap">
                     <Avatar src={student.photoUrl} name={student.name} size="lg" shape="circle" />
                   </div>
-                  <h3 className="student-row-name">{student.name}</h3>
-                </div>
-                <div className="student-row-details-part">
-                  <div className="student-tags">
-                    {student.subjectName && <Badge variant="primary">{student.subjectName}</Badge>}
-                    {student.levelName && <Badge variant="secondary">{student.levelName}</Badge>}
-                    <Badge variant={student.isActive ? 'success' : 'danger'}>{student.isActive ? 'Ativo' : 'Arquivado'}</Badge>
+
+                  <div className="student-row-main">
+                    <div className="student-row-top-line">
+                      <h3 className="student-row-name">{student.name}</h3>
+                      <div className="student-row-metrics">
+                        <span
+                          className={`student-metric-chip ${attTier}`}
+                          title={`Presença geral: ${attRate}%`}
+                        >
+                          <MdPercent className="student-metric-icon" />
+                          <span>{attRate}%</span>
+                        </span>
+                        <span
+                          className={`student-metric-chip ${gradeTier}`}
+                          title={hasAvg ? `Média de notas: ${avg.toFixed(1)} / 10` : 'Sem avaliações com nota ainda'}
+                        >
+                          <MdEmojiEvents className="student-metric-icon" />
+                          <span>{hasAvg ? avg.toFixed(1) : '--'}</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="student-row-details-part">
+                      <div className="student-tags">
+                        {student.subjectName && <Badge variant="primary">{student.subjectName}</Badge>}
+                        {student.levelName && <Badge variant="secondary">{student.levelName}</Badge>}
+                        <Badge variant={student.isActive ? 'success' : 'danger'}>{student.isActive ? 'Ativo' : 'Arquivado'}</Badge>
+                      </div>
+                      <div className="student-row-actions" onClick={e => e.stopPropagation()}>
+                        <button className="icon-btn icon-btn-warning" onClick={() => handleOpenPortal(student.id)} title="Abrir Portal do Aluno em nova aba"><MdOpenInNew /></button>
+                        <button className="icon-btn" onClick={() => openEdit(student)} title="Editar"><MdEdit /></button>
+                        <button className="icon-btn icon-btn-danger" onClick={() => handleDelete(student.id)} title="Excluir"><MdDelete /></button>
+                      </div>
+                    </div>
                   </div>
-                  <div className="student-row-actions" onClick={e => e.stopPropagation()}>
-                    <button className="icon-btn icon-btn-warning" onClick={() => handleOpenPortal(student.id)} title="Abrir Portal do Aluno em nova aba"><MdOpenInNew /></button>
-                    <button className="icon-btn icon-btn-primary" onClick={() => navigate(`/students/${student.id}`)} title="Ver Detalhes do Aluno"><MdVisibility /></button>
-                    <button className="icon-btn" onClick={() => openEdit(student)} title="Editar"><MdEdit /></button>
-                    <button className="icon-btn icon-btn-danger" onClick={() => handleDelete(student.id)} title="Excluir"><MdDelete /></button>
-                  </div>
                 </div>
-              </div>
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
         </div>
       )}
 
