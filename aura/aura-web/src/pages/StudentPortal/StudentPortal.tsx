@@ -4,7 +4,8 @@ import {
   MdSchool, MdAssignmentTurnedIn, MdMenuBook, MdVisibility,
   MdDateRange, MdNotes, MdAccessTime, MdOpenInNew, MdExpandMore, MdExpandLess,
   MdCameraAlt, MdZoomIn, MdZoomOut, MdCheck, MdEventAvailable, MdEmojiEvents,
-  MdCardMembership, MdDownload, MdChat, MdLightMode, MdDarkMode, MdPlayArrow, MdDelete
+  MdCardMembership, MdDownload, MdChat, MdLightMode, MdDarkMode, MdPlayArrow, MdDelete,
+  MdCropSquare, MdRadioButtonUnchecked
 } from 'react-icons/md';
 import { publicStudentService } from '../../services/dataServices';
 import type { ClassSheet, Certificate, ChatMessage } from '../../types';
@@ -60,15 +61,33 @@ export default function StudentPortalPage() {
     return (document.documentElement.getAttribute('data-theme') as 'light' | 'dark') || 'dark';
   });
 
+  // Estilo visual independente do Portal do Aluno (Clássico / Square)
+  const [portalVisualStyle, setPortalVisualStyle] = useState<'classic' | 'cyber-grid'>(() => {
+    const saved = localStorage.getItem('aura_student_portal_style');
+    if (saved === 'classic' || saved === 'cyber-grid') return saved;
+    return document.documentElement.classList.contains('visual-theme-cyber-grid') ? 'cyber-grid' : 'classic';
+  });
+
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', portalTheme);
     localStorage.setItem('aura_student_portal_theme', portalTheme);
   }, [portalTheme]);
 
   useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove('visual-theme-classic', 'visual-theme-cyber-grid', 'visual-theme-retro-comic', 'visual-theme-minimal-manga');
+    root.classList.add(`visual-theme-${portalVisualStyle}`);
+    localStorage.setItem('aura_student_portal_style', portalVisualStyle);
+  }, [portalVisualStyle]);
+
+  useEffect(() => {
     return () => {
       const savedTeacherTheme = (localStorage.getItem('aura_theme') as 'light' | 'dark') || 'dark';
       document.documentElement.setAttribute('data-theme', savedTeacherTheme);
+      const savedTeacherStyle = localStorage.getItem('aura_visual_theme') || 'classic';
+      const root = document.documentElement;
+      root.classList.remove('visual-theme-classic', 'visual-theme-cyber-grid', 'visual-theme-retro-comic', 'visual-theme-minimal-manga');
+      root.classList.add(`visual-theme-${savedTeacherStyle}`);
     };
   }, []);
 
@@ -516,6 +535,27 @@ export default function StudentPortalPage() {
       <section className="portal-hero">
         <div className="portal-hero-container">
           <div className="portal-top-utility-bar">
+            <div className="portal-style-switcher" role="group" aria-label="Estilo visual">
+              <button
+                type="button"
+                className={`portal-style-option ${portalVisualStyle === 'classic' ? 'active' : ''}`}
+                onClick={() => setPortalVisualStyle('classic')}
+                title="Estilo Clássico (bordas arredondadas)"
+              >
+                <MdRadioButtonUnchecked size={14} />
+                <span>Clássico</span>
+              </button>
+              <button
+                type="button"
+                className={`portal-style-option ${portalVisualStyle === 'cyber-grid' ? 'active' : ''}`}
+                onClick={() => setPortalVisualStyle('cyber-grid')}
+                title="Estilo Square (bordas retas e vibrantes)"
+              >
+                <MdCropSquare size={14} />
+                <span>Square</span>
+              </button>
+            </div>
+
             <button
               type="button"
               role="switch"
