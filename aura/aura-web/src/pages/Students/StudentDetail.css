@@ -59,14 +59,27 @@
   .student-actions-desktop {
     display: none !important;
   }
+  .profile-info-content {
+    align-items: center;
+    width: 100%;
+  }
   .profile-info-top {
     justify-content: center;
     flex-direction: column;
+    width: 100%;
+  }
+  .profile-meta-combined-row {
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
   }
   .profile-tags-row {
     justify-content: center;
   }
   .profile-meta-subtitle-row {
+    justify-content: center;
+  }
+  .profile-dials-row {
     justify-content: center;
   }
 }
@@ -891,23 +904,41 @@
   color: #ffffff !important;
 }
 
-@media (max-width: 980px) {
+/* Tablet: 7 colunas sem rolagem horizontal, com ícone maior em cima e texto pequeno abaixo */
+@media (max-width: 1180px) and (min-width: 641px) {
   .detail-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    overflow-x: visible !important;
     gap: 4px;
-    padding-top: 10px;
+    padding-top: 12px;
+    padding-bottom: 4px;
   }
   .tab-btn {
-    padding: 7px 8px;
-    font-size: 12px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
     gap: 5px;
+    padding: 8px 4px 6px;
+    min-width: 0 !important;
+    flex: initial !important;
+    position: relative;
   }
   .tab-btn .tab-icon {
-    font-size: 18px;
+    font-size: 23px;
   }
   .tab-btn .tab-label {
-    font-size: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+    max-width: 100%;
   }
   .tab-count {
+    position: absolute;
+    top: 2px;
+    right: calc(50% - 23px);
     min-width: 18px;
     height: 18px;
     padding: 0 5px;
