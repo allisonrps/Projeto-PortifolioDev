@@ -27,6 +27,8 @@ interface StudentProfile {
   photoUrl?: string;
   subjectName: string;
   levelName: string;
+  professorName?: string;
+  professorPhotoUrl?: string | null;
   createdAt?: string;
   firstClassDate?: string;
   isActive?: boolean;
@@ -1078,7 +1080,8 @@ export default function StudentPortalPage() {
               <ChatWindow
                 messages={chatMessages}
                 currentSenderType="student"
-                otherPartyName="Professor(a)"
+                otherPartyName={profile.professorName || 'Professor(a)'}
+                otherPartyAvatarUrl={profile.professorPhotoUrl ? getAbsoluteAvatarUrl(profile.professorPhotoUrl) : undefined}
                 otherPartySubtitle="Tire dúvidas, envie recados e receba orientações"
                 onSendMessage={handleSendMessage}
                 onDeleteMessage={handleDeleteMessage}

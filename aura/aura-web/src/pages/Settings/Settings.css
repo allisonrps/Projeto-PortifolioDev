@@ -713,3 +713,78 @@
     padding: 16px;
   }
 }
+
+/* Card Meu Perfil (Nome e Foto do Professor) */
+.professor-profile-editor {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.professor-profile-avatar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.professor-profile-avatar-box .avatar {
+  width: 112px !important;
+  height: 112px !important;
+  font-size: 36px !important;
+  border: 3px solid var(--border-color);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+}
+
+.professor-profile-photo-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.professor-remove-photo-btn {
+  color: var(--danger) !important;
+}
+
+.professor-remove-photo-btn:hover {
+  background: var(--danger-light) !important;
+}
+
+.professor-profile-form-col {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.professor-profile-hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.professor-profile-save-row {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 2px;
+}
+
+@media (max-width: 640px) {
+  .professor-profile-editor {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+  .professor-profile-form-col {
+    min-width: 0;
+  }
+  .professor-profile-save-row .btn {
+    width: 100%;
+  }
+}

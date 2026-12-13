@@ -9,11 +9,7 @@ export const authService = {
   getProfile: () => api.get<Professor>('/auth/profile'),
   updateProfile: (data: Partial<Professor>) => api.put<Professor>('/auth/profile', data),
   changePassword: (data: any) => api.post('/auth/change-password', data),
-  uploadPhoto: (file: File) => {
-    const fd = new FormData();
-    fd.append('file', file);
-    return api.post<{ photoUrl: string }>('/auth/photo', fd, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-  },
+  uploadPhoto: (imageBase64: string) =>
+    api.post<Professor>('/auth/photo', { imageBase64 }),
+  removePhoto: () => api.delete<Professor>('/auth/photo'),
 };

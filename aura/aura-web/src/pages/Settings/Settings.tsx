@@ -1,13 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   MdPalette, MdCheck, MdLock, MdOutlineWorkspacePremium,
   MdContentCopy, MdOpenInNew, MdRefresh, MdQrCode2, MdVerified,
-  MdExpandMore, MdDescription, MdCloudUpload, MdSupportAgent, MdEmail
+  MdExpandMore, MdDescription, MdCloudUpload, MdSupportAgent, MdEmail,
+  MdPerson, MdCameraAlt, MdDelete
 } from 'react-icons/md';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Modal from '../../components/ui/Modal';
+import Avatar from '../../components/ui/Avatar';
 import LegalModal, { type LegalDocType } from '../../components/legal/LegalModal';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -24,7 +26,7 @@ const presetColors = [
   '#EF4444', '#EC4899', '#D946EF', '#8B5CF6', '#6D28D9',
 ];
 
-type SettingsSectionKey = 'appearance' | 'export' | 'security' | 'subscription' | 'backup' | 'support';
+type SettingsSectionKey = 'profile' | 'appearance' | 'export' | 'security' | 'subscription' | 'backup' | 'support';
 
 export default function SettingsPage() {
   const { theme, primaryColor, secondaryColor, visualTheme, toggleTheme, setPrimaryColor, setSecondaryColor, setVisualTheme } = useTheme();
@@ -34,8 +36,15 @@ export default function SettingsPage() {
   const [importingBackup, setImportingBackup] = useState(false);
   const [legalDoc, setLegalDoc] = useState<LegalDocType>(null);
 
+  // Professor profile state
+  const [profileName, setProfileName] = useState(professor?.name || '');
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+
   // All expandable cards collapsed by default
   const [expandedSections, setExpandedSections] = useState<Record<SettingsSectionKey, boolean>>({
+    profile: false,
     appearance: false,
     export: false,
     security: false,
@@ -43,6 +52,12 @@ export default function SettingsPage() {
     backup: false,
     support: false,
   });
+
+  useEffect(() => {
+    if (professor?.name) {
+      setProfileName(professor.name);
+    }
+  }, [professor?.name]);
 
   const toggleSection = (key: SettingsSectionKey) => {
     setExpandedSections(prev => ({
@@ -193,6 +208,91 @@ export default function SettingsPage() {
     setSavingTheme(false);
   };
 
+  const handleSaveProfessorProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = profileName.trim();
+    if (trimmed.length < 2) {
+      toast.error('Informe um nome com pelo menos 2 caracteres.');
+      return;
+    }
+    setSavingProfile(true);
+    try {
+      await updateProfile({ name: trimmed });
+      toast.success('Nome atualizado com sucesso!');
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Erro ao atualizar nome.');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleSelectProfessorPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setUploadingPhoto(true);
+    try {
+      let sourceBlob: Blob = file;
+      const lowerName = file.name.toLowerCase();
+      if (lowerName.endsWith('.heic') || lowerName.endsWith('.heif') || file.type === 'image/heic' || file.type === 'image/heif') {
+        const heic2any = (await import('heic2any')).default;
+        const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+        sourceBlob = Array.isArray(converted) ? converted[0] : converted;
+      }
+
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = reject;
+        reader.readAsDataURL(sourceBlob);
+      });
+
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = dataUrl;
+      });
+
+      // Recorte central quadrado 400x400 para foto de perfil nítida e leve
+      const size = Math.min(img.width, img.height);
+      const sx = (img.width - size) / 2;
+      const sy = (img.height - size) / 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = 400;
+      canvas.height = 400;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas indisponível');
+      ctx.drawImage(img, sx, sy, size, size, 0, 0, 400, 400);
+      const jpegBase64 = canvas.toDataURL('image/jpeg', 0.88);
+
+      const res = await authService.uploadPhoto(jpegBase64);
+      setProfessor(res.data);
+      toast.success('Foto de perfil atualizada!');
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Não foi possível enviar a foto.');
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const handleRemoveProfessorPhoto = async () => {
+    if (!professor?.photoUrl) return;
+    if (!window.confirm('Deseja remover sua foto de perfil e voltar para as iniciais do seu nome?')) return;
+
+    setUploadingPhoto(true);
+    try {
+      const res = await authService.removePhoto();
+      setProfessor(res.data);
+      toast.success('Foto de perfil removida.');
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Erro ao remover foto.');
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentPassword || !newPassword || !confirmNewPassword) {
@@ -311,6 +411,95 @@ export default function SettingsPage() {
 
   return (
     <div className="settings-page">
+      {/* 0. Meu Perfil (Nome e Foto do Professor) */}
+      <Card variant="elevated" className={`settings-accordion-card animate-slideUp ${expandedSections.profile ? 'expanded' : ''}`}>
+        <div
+          role="button"
+          tabIndex={0}
+          className="settings-accordion-header"
+          onClick={() => toggleSection('profile')}
+          onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && toggleSection('profile')}
+          aria-expanded={expandedSections.profile}
+        >
+          <div className="settings-accordion-title-wrap">
+            <span className="settings-accordion-icon"><MdPerson /></span>
+            <div className="settings-accordion-headings">
+              <span className="settings-accordion-title">Meu Perfil</span>
+              <span className="settings-accordion-subtitle">
+                {professor?.name || 'Professor'} • Nome e foto exibidos no chat com alunos
+              </span>
+            </div>
+          </div>
+          <div className="settings-accordion-right">
+            <Avatar src={professor?.photoUrl} name={professor?.name || 'P'} size="sm" shape="circle" />
+            <MdExpandMore className={`settings-accordion-chevron ${expandedSections.profile ? 'open' : ''}`} />
+          </div>
+        </div>
+
+        {expandedSections.profile && (
+          <div className="settings-accordion-body animate-fadeIn">
+            <div className="professor-profile-editor">
+              <div className="professor-profile-avatar-col">
+                <div className="professor-profile-avatar-box">
+                  <Avatar src={professor?.photoUrl} name={profileName || professor?.name || 'P'} size="xl" shape="circle" />
+                </div>
+                <div className="professor-profile-photo-actions">
+                  <input
+                    ref={photoInputRef}
+                    type="file"
+                    accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp"
+                    style={{ display: 'none' }}
+                    onChange={handleSelectProfessorPhoto}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    icon={<MdCameraAlt />}
+                    onClick={() => photoInputRef.current?.click()}
+                    isLoading={uploadingPhoto}
+                  >
+                    {professor?.photoUrl ? 'Alterar Foto' : 'Adicionar Foto'}
+                  </Button>
+                  {professor?.photoUrl && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="professor-remove-photo-btn"
+                      icon={<MdDelete />}
+                      onClick={handleRemoveProfessorPhoto}
+                      disabled={uploadingPhoto}
+                    >
+                      Remover Foto
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              <form className="professor-profile-form-col" onSubmit={handleSaveProfessorProfile}>
+                <Input
+                  label="Nome do Professor"
+                  placeholder="Como você deseja aparecer para seus alunos"
+                  value={profileName}
+                  onChange={e => setProfileName(e.target.value)}
+                  maxLength={150}
+                  required
+                />
+                <p className="professor-profile-hint">
+                  Este nome e sua foto aparecem no topo do chat no Portal do Aluno e na barra lateral do seu painel.
+                </p>
+                <div className="professor-profile-save-row">
+                  <Button type="submit" isLoading={savingProfile} icon={<MdCheck />}>
+                    Salvar Nome
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+      </Card>
+
       {/* 1. Aparência */}
       <Card variant="elevated" className={`settings-accordion-card animate-slideUp ${expandedSections.appearance ? 'expanded' : ''}`}>
         <div

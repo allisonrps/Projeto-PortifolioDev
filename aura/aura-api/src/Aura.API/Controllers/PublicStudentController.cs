@@ -39,6 +39,7 @@ public class PublicStudentController : ControllerBase
         var student = await _context.Students
             .Include(s => s.Subject)
             .Include(s => s.Level)
+            .Include(s => s.Professor)
             .FirstOrDefaultAsync(s => s.Id == studentId && !s.IsDeleted);
 
         if (student == null)
@@ -51,6 +52,8 @@ public class PublicStudentController : ControllerBase
             PhotoUrl = student.PhotoUrl,
             SubjectName = student.Subject.Name,
             LevelName = student.Level.Name,
+            ProfessorName = student.Professor?.Name,
+            ProfessorPhotoUrl = student.Professor?.PhotoUrl,
             student.CreatedAt,
             student.FirstClassDate,
             student.IsActive

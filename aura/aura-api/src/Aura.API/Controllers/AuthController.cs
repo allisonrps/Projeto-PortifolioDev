@@ -45,6 +45,20 @@ public class AuthController : BaseApiController
         return Ok(result);
     }
 
+    [HttpPost("photo")]
+    public async Task<ActionResult<ProfessorResponseDto>> UploadPhoto([FromBody] UploadProfessorPhotoDto dto)
+    {
+        var result = await _authService.UploadPhotoBase64Async(GetProfessorId(), dto.ImageBase64);
+        return Ok(result);
+    }
+
+    [HttpDelete("photo")]
+    public async Task<ActionResult<ProfessorResponseDto>> RemovePhoto()
+    {
+        var result = await _authService.RemovePhotoAsync(GetProfessorId());
+        return Ok(result);
+    }
+
     [HttpPost("change-password")]
     [EnableRateLimiting("auth")]
     public async Task<ActionResult> ChangePassword([FromBody] ChangePasswordDto dto)

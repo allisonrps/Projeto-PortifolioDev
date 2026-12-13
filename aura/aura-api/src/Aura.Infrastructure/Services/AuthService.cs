@@ -9,6 +9,7 @@ using Aura.Application.DTOs.Auth;
 using Aura.Application.Services;
 using Aura.Domain.Entities;
 using Aura.Domain.Interfaces;
+using SkiaSharp;
 
 namespace Aura.Infrastructure.Services;
 
@@ -280,7 +281,13 @@ public class AuthService : IAuthService
         var professor = await _professorRepo.GetByIdAsync(professorId)
             ?? throw new KeyNotFoundException("Professor não encontrado.");
 
-        if (dto.Name != null) professor.Name = dto.Name.Trim();
+        if (dto.Name != null)
+        {
+            var trimmedName = dto.Name.Trim();
+            if (trimmedName.Length < 2)
+                throw new ArgumentException("O nome deve ter no mínimo 2 caracteres.");
+            professor.Name = trimmedName;
+        }
         if (dto.Phone != null) professor.Phone = dto.Phone.Trim();
         if (dto.CpfCnpj != null) professor.CpfCnpj = dto.CpfCnpj.Trim();
         if (dto.Theme != null) professor.Theme = dto.Theme;
@@ -289,6 +296,82 @@ public class AuthService : IAuthService
         if (dto.VisualTheme != null) professor.VisualTheme = dto.VisualTheme;
 
         await _professorRepo.UpdateAsync(professor);
+        return EnrichProfessorDto(professor, _mapper.Map<ProfessorResponseDto>(professor));
+    }
+
+    public async Task<ProfessorResponseDto> UploadPhotoBase64Async(Guid professorId, string base64)
+    {
+        var professor = await _professorRepo.GetByIdAsync(professorId)
+            ?? throw new KeyNotFoundException("Professor não encontrado.");
+
+        if (string.IsNullOrWhiteSpace(base64))
+            throw new ArgumentException("A imagem não foi enviada.");
+
+        var base64Data = base64.Trim();
+        var commaIndex = base64Data.IndexOf(',');
+        if (commaIndex >= 0)
+        {
+            base64Data = base64Data.Substring(commaIndex + 1);
+        }
+
+        base64Data = base64Data.Replace(" ", "+").Replace("\r", "").Replace("\n", "");
+
+        var imageBytes = Convert.FromBase64String(base64Data);
+        if (imageBytes.Length == 0 || imageBytes.Length > 15 * 1024 * 1024)
+            throw new ArgumentException("Tamanho de arquivo de imagem inválido.");
+
+        string ext;
+        if (imageBytes.Length >= 3 && imageBytes[0] == 0xFF && imageBytes[1] == 0xD8 && imageBytes[2] == 0xFF)
+            ext = "jpg";
+        else if (imageBytes.Length >= 8 && imageBytes[0] == 0x89 && imageBytes[1] == 0x50 && imageBytes[2] == 0x4E && imageBytes[3] == 0x47)
+            ext = "png";
+        else if (imageBytes.Length >= 12 && imageBytes[0] == 0x52 && imageBytes[1] == 0x49 && imageBytes[2] == 0x46 && imageBytes[3] == 0x46
+                 && imageBytes[8] == 0x57 && imageBytes[9] == 0x45 && imageBytes[10] == 0x42 && imageBytes[11] == 0x50)
+            ext = "webp";
+        else
+            throw new ArgumentException("Formato de imagem inválido. Envie JPEG, PNG ou WebP.");
+
+        byte[] finalBytes = imageBytes;
+        try
+        {
+            using var data = SKData.CreateCopy(imageBytes);
+            using var originalBitmap = SKBitmap.Decode(data);
+            if (originalBitmap != null)
+            {
+                using var resizedBitmap = originalBitmap.Resize(new SKImageInfo(400, 400), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+                if (resizedBitmap != null)
+                {
+                    using var image = SKImage.FromBitmap(resizedBitmap);
+                    using var encoded = image.Encode(SKEncodedImageFormat.Jpeg, 88)
+                                     ?? image.Encode(SKEncodedImageFormat.Png, 100);
+                    if (encoded != null)
+                    {
+                        finalBytes = encoded.ToArray();
+                        ext = "jpg";
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Mantém os bytes limpos originais em caso de fallback
+        }
+
+        string mimeType = ext == "png" ? "image/png" : ext == "webp" ? "image/webp" : "image/jpeg";
+        professor.PhotoUrl = $"data:{mimeType};base64,{Convert.ToBase64String(finalBytes)}";
+        await _professorRepo.UpdateAsync(professor);
+
+        return EnrichProfessorDto(professor, _mapper.Map<ProfessorResponseDto>(professor));
+    }
+
+    public async Task<ProfessorResponseDto> RemovePhotoAsync(Guid professorId)
+    {
+        var professor = await _professorRepo.GetByIdAsync(professorId)
+            ?? throw new KeyNotFoundException("Professor não encontrado.");
+
+        professor.PhotoUrl = null;
+        await _professorRepo.UpdateAsync(professor);
+
         return EnrichProfessorDto(professor, _mapper.Map<ProfessorResponseDto>(professor));
     }
 

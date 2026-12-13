@@ -80,3 +80,8 @@ public class UpdateProfessorDto
     [MaxLength(40)]
     public string? VisualTheme { get; set; }
 }
+
+public class UploadProfessorPhotoDto
+{
+    public string ImageBase64 { get; set; } = string.Empty;
+}
