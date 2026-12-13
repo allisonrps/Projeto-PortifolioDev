@@ -5,7 +5,7 @@ import {
   MdDateRange, MdNotes, MdAccessTime, MdOpenInNew, MdExpandMore, MdExpandLess,
   MdCameraAlt, MdZoomIn, MdZoomOut, MdCheck, MdEventAvailable, MdEmojiEvents,
   MdCardMembership, MdDownload, MdChat, MdLightMode, MdDarkMode, MdPlayArrow, MdDelete,
-  MdCropSquare, MdRadioButtonUnchecked
+  MdCropSquare, MdRadioButtonUnchecked, MdTune, MdRefresh
 } from 'react-icons/md';
 import { publicStudentService } from '../../services/dataServices';
 import type { ClassSheet, Certificate, ChatMessage } from '../../types';
@@ -43,6 +43,42 @@ interface AssessmentItem {
   status: 'pending' | 'completed' | 'corrigir';
 }
 
+const PORTAL_PRESET_COLORS = [
+  '#D900B5',
+  '#7C3AED',
+  '#2563EB',
+  '#06B6D4',
+  '#10B981',
+  '#F59E0B',
+  '#FF4D00',
+  '#EC4899',
+];
+
+function portalHexToRgb(hex: string): string {
+  if (!hex || hex[0] !== '#' || hex.length < 7) return '124, 58, 237';
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `${r}, ${g}, ${b}`;
+}
+
+function portalAdjustColor(hex: string, amount: number): string {
+  if (!hex || hex[0] !== '#' || hex.length < 7) return '#7C3AED';
+  const r = Math.max(0, Math.min(255, parseInt(hex.slice(1, 3), 16) + amount));
+  const g = Math.max(0, Math.min(255, parseInt(hex.slice(3, 5), 16) + amount));
+  const b = Math.max(0, Math.min(255, parseInt(hex.slice(5, 7), 16) + amount));
+  return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+}
+
+function applyPortalColorVar(color: string, prefix: string) {
+  const root = document.documentElement;
+  const rgb = portalHexToRgb(color);
+  root.style.setProperty(`--${prefix}`, color);
+  root.style.setProperty(`--${prefix}-hover`, portalAdjustColor(color, -20));
+  root.style.setProperty(`--${prefix}-light`, `rgba(${rgb}, 0.15)`);
+  root.style.setProperty(`--${prefix}-rgb`, rgb);
+}
+
 export default function StudentPortalPage() {
   const { studentId } = useParams<{ studentId: string }>();
   const [profile, setProfile] = useState<StudentProfile | null>(null);
@@ -50,22 +86,29 @@ export default function StudentPortalPage() {
   const [sheets, setSheets] = useState<ClassSheet[]>([]);
   const [certificates, setCertificates] = useState<Certificate[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'sheets' | 'assessments' | 'certificates' | 'messages'>('sheets');
+  const [activeTab, setActiveTab] = useState<'sheets' | 'assessments' | 'certificates' | 'messages' | 'options'>('sheets');
   const [assessmentFilter, setAssessmentFilter] = useState<'all' | 'exam' | 'exercise'>('all');
   const [selectedCertificate, setSelectedCertificate] = useState<Certificate | null>(null);
 
-  // Tema independente do Portal do Aluno (Claro / Escuro)
+  // Personalização independente do Portal do Aluno (Claro/Escuro, Clássico/Square, Cores)
   const [portalTheme, setPortalTheme] = useState<'light' | 'dark'>(() => {
     const saved = localStorage.getItem('aura_student_portal_theme');
     if (saved === 'light' || saved === 'dark') return saved;
     return (document.documentElement.getAttribute('data-theme') as 'light' | 'dark') || 'dark';
   });
 
-  // Estilo visual independente do Portal do Aluno (Clássico / Square)
   const [portalVisualStyle, setPortalVisualStyle] = useState<'classic' | 'cyber-grid'>(() => {
     const saved = localStorage.getItem('aura_student_portal_style');
     if (saved === 'classic' || saved === 'cyber-grid') return saved;
     return document.documentElement.classList.contains('visual-theme-cyber-grid') ? 'cyber-grid' : 'classic';
+  });
+
+  const [portalPrimaryColor, setPortalPrimaryColor] = useState<string>(() => {
+    return localStorage.getItem('aura_student_portal_primary') || localStorage.getItem('aura_primary') || '#7C3AED';
+  });
+
+  const [portalSecondaryColor, setPortalSecondaryColor] = useState<string>(() => {
+    return localStorage.getItem('aura_student_portal_secondary') || localStorage.getItem('aura_secondary') || '#06B6D4';
   });
 
   useEffect(() => {
@@ -81,6 +124,16 @@ export default function StudentPortalPage() {
   }, [portalVisualStyle]);
 
   useEffect(() => {
+    applyPortalColorVar(portalPrimaryColor, 'accent-primary');
+    localStorage.setItem('aura_student_portal_primary', portalPrimaryColor);
+  }, [portalPrimaryColor]);
+
+  useEffect(() => {
+    applyPortalColorVar(portalSecondaryColor, 'accent-secondary');
+    localStorage.setItem('aura_student_portal_secondary', portalSecondaryColor);
+  }, [portalSecondaryColor]);
+
+  useEffect(() => {
     return () => {
       const savedTeacherTheme = (localStorage.getItem('aura_theme') as 'light' | 'dark') || 'dark';
       document.documentElement.setAttribute('data-theme', savedTeacherTheme);
@@ -88,11 +141,17 @@ export default function StudentPortalPage() {
       const root = document.documentElement;
       root.classList.remove('visual-theme-classic', 'visual-theme-cyber-grid', 'visual-theme-retro-comic', 'visual-theme-minimal-manga');
       root.classList.add(`visual-theme-${savedTeacherStyle}`);
+      applyPortalColorVar(localStorage.getItem('aura_primary') || '#7C3AED', 'accent-primary');
+      applyPortalColorVar(localStorage.getItem('aura_secondary') || '#06B6D4', 'accent-secondary');
     };
   }, []);
 
-  const togglePortalTheme = () => {
-    setPortalTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+  const handleResetPortalAppearance = () => {
+    setPortalTheme('dark');
+    setPortalVisualStyle('classic');
+    setPortalPrimaryColor('#7C3AED');
+    setPortalSecondaryColor('#06B6D4');
+    toast.success('Aparência restaurada para o padrão!');
   };
 
   // Chat states
@@ -534,47 +593,6 @@ export default function StudentPortalPage() {
       {/* Perfil do Aluno */}
       <section className="portal-hero">
         <div className="portal-hero-container">
-          <div className="portal-top-utility-bar">
-            <div className="portal-style-switcher" role="group" aria-label="Estilo visual">
-              <button
-                type="button"
-                className={`portal-style-option ${portalVisualStyle === 'classic' ? 'active' : ''}`}
-                onClick={() => setPortalVisualStyle('classic')}
-                title="Estilo Clássico (bordas arredondadas)"
-              >
-                <MdRadioButtonUnchecked size={14} />
-                <span>Clássico</span>
-              </button>
-              <button
-                type="button"
-                className={`portal-style-option ${portalVisualStyle === 'cyber-grid' ? 'active' : ''}`}
-                onClick={() => setPortalVisualStyle('cyber-grid')}
-                title="Estilo Square (bordas retas e vibrantes)"
-              >
-                <MdCropSquare size={14} />
-                <span>Square</span>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              role="switch"
-              aria-checked={portalTheme === 'light'}
-              aria-label={portalTheme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'}
-              title={portalTheme === 'dark' ? 'Alternar para tema claro' : 'Alternar para tema escuro'}
-              className={`portal-theme-switch ${portalTheme === 'light' ? 'is-light' : 'is-dark'}`}
-              onClick={togglePortalTheme}
-            >
-              <span className="portal-theme-switch-track">
-                <span className="portal-theme-icon icon-moon"><MdDarkMode /></span>
-                <span className="portal-theme-icon icon-sun"><MdLightMode /></span>
-                <span className="portal-theme-thumb" />
-              </span>
-              <span className="portal-theme-switch-label">
-                {portalTheme === 'dark' ? 'Escuro' : 'Claro'}
-              </span>
-            </button>
-          </div>
           <Card variant="elevated" className="portal-profile-card animate-slideUp">
             <div className="portal-profile-header">
               <div className="portal-profile-info">
@@ -686,6 +704,12 @@ export default function StudentPortalPage() {
             <span className={`portal-tab-badge ${chatUnreadCount > 0 ? 'unread' : ''}`}>
               {chatUnreadCount > 0 ? chatUnreadCount : chatMessages.length}
             </span>
+          </button>
+          <button
+            className={`portal-tab-btn ${activeTab === 'options' ? 'active' : ''}`}
+            onClick={() => setActiveTab('options')}
+          >
+            <MdTune /> <span>Opções</span>
           </button>
         </div>
 
@@ -1063,6 +1087,144 @@ export default function StudentPortalPage() {
                 onDeleteMessage={handleDeleteMessage}
                 loading={chatLoading}
               />
+            </div>
+          )}
+
+          {activeTab === 'options' && (
+            <div className="portal-options-section animate-fadeIn">
+              <Card variant="elevated" className="portal-options-card">
+                <div className="portal-options-header">
+                  <div>
+                    <h3 className="portal-options-title">Personalizar Aparência</h3>
+                    <p className="portal-options-subtitle">
+                      Deixe o seu portal do seu jeito. Suas preferências ficam salvas neste dispositivo.
+                    </p>
+                  </div>
+                  <Button variant="outline" size="sm" icon={<MdRefresh />} onClick={handleResetPortalAppearance}>
+                    Restaurar Padrão
+                  </Button>
+                </div>
+
+                {/* 1. Tema Claro / Escuro */}
+                <div className="portal-options-group">
+                  <label className="portal-options-label">Modo de Exibição</label>
+                  <div className="portal-options-choice-grid">
+                    <button
+                      type="button"
+                      className={`portal-choice-card ${portalTheme === 'dark' ? 'active' : ''}`}
+                      onClick={() => setPortalTheme('dark')}
+                    >
+                      <span className="portal-choice-icon"><MdDarkMode size={20} /></span>
+                      <div className="portal-choice-text">
+                        <strong>Escuro</strong>
+                        <span>Confortável para ambientes com pouca luz</span>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      className={`portal-choice-card ${portalTheme === 'light' ? 'active' : ''}`}
+                      onClick={() => setPortalTheme('light')}
+                    >
+                      <span className="portal-choice-icon"><MdLightMode size={20} /></span>
+                      <div className="portal-choice-text">
+                        <strong>Claro</strong>
+                        <span>Visual limpo e iluminado para leitura</span>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                {/* 2. Estilo Visual (Clássico / Square) */}
+                <div className="portal-options-group">
+                  <label className="portal-options-label">Estilo Visual</label>
+                  <div className="portal-options-choice-grid">
+                    <button
+                      type="button"
+                      className={`portal-choice-card ${portalVisualStyle === 'classic' ? 'active' : ''}`}
+                      onClick={() => setPortalVisualStyle('classic')}
+                    >
+                      <span className="portal-choice-icon"><MdRadioButtonUnchecked size={20} /></span>
+                      <div className="portal-choice-text">
+                        <strong>Clássico</strong>
+                        <span>Bordas arredondadas e luz suave</span>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      className={`portal-choice-card ${portalVisualStyle === 'cyber-grid' ? 'active' : ''}`}
+                      onClick={() => setPortalVisualStyle('cyber-grid')}
+                    >
+                      <span className="portal-choice-icon"><MdCropSquare size={20} /></span>
+                      <div className="portal-choice-text">
+                        <strong>Vibrant Square</strong>
+                        <span>Contornos retos, definidos e cores vivas</span>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                {/* 3. Cores Primária e Secundária */}
+                <div className="portal-options-colors-grid">
+                  <div className="portal-options-group">
+                    <label className="portal-options-label">Cor Primária</label>
+                    <div className="portal-color-swatches">
+                      {PORTAL_PRESET_COLORS.map(c => (
+                        <button
+                          key={`pp-${c}`}
+                          type="button"
+                          className={`portal-color-swatch ${portalPrimaryColor.toLowerCase() === c.toLowerCase() ? 'active' : ''}`}
+                          style={{ background: c }}
+                          onClick={() => setPortalPrimaryColor(c)}
+                          title={`Cor primária ${c}`}
+                        >
+                          {portalPrimaryColor.toLowerCase() === c.toLowerCase() && <MdCheck />}
+                        </button>
+                      ))}
+                      <input
+                        type="color"
+                        value={portalPrimaryColor}
+                        onChange={e => setPortalPrimaryColor(e.target.value)}
+                        className="portal-color-picker"
+                        title="Escolher cor primária personalizada"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="portal-options-group">
+                    <label className="portal-options-label">Cor Secundária</label>
+                    <div className="portal-color-swatches">
+                      {PORTAL_PRESET_COLORS.map(c => (
+                        <button
+                          key={`ps-${c}`}
+                          type="button"
+                          className={`portal-color-swatch ${portalSecondaryColor.toLowerCase() === c.toLowerCase() ? 'active' : ''}`}
+                          style={{ background: c }}
+                          onClick={() => setPortalSecondaryColor(c)}
+                          title={`Cor secundária ${c}`}
+                        >
+                          {portalSecondaryColor.toLowerCase() === c.toLowerCase() && <MdCheck />}
+                        </button>
+                      ))}
+                      <input
+                        type="color"
+                        value={portalSecondaryColor}
+                        onChange={e => setPortalSecondaryColor(e.target.value)}
+                        className="portal-color-picker"
+                        title="Escolher cor secundária personalizada"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Pré-visualização do gradiente */}
+                <div className="portal-gradient-preview">
+                  <div
+                    className="portal-gradient-preview-bar"
+                    style={{ background: `linear-gradient(135deg, ${portalPrimaryColor}, ${portalSecondaryColor})` }}
+                  />
+                  <span>Pré-visualização do seu gradiente personalizado</span>
+                </div>
+              </Card>
             </div>
           )}
         </div>
