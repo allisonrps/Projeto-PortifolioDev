@@ -365,7 +365,7 @@ export default function StudentsPage() {
                           title={`Presença geral: ${attRate}%`}
                         >
                           <MdPercent className="student-metric-icon" />
-                          <span>{attRate}%</span>
+                          <span>{attRate}</span>
                         </span>
                         <span
                           className={`student-metric-chip ${gradeTier}`}

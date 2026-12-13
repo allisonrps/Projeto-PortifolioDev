@@ -28,16 +28,30 @@ export default function ChatWindow({
   const [inputText, setInputText] = useState('');
   const [sending, setSending] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesAreaRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const lastMessageIdRef = useRef<string | null>(null);
 
-  // Auto-scroll para o final da conversa quando mensagens mudam
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  // Rola apenas o container interno do chat (nunca puxa a janela do navegador)
+  const scrollChatInternallyToBottom = () => {
+    const area = messagesAreaRef.current;
+    if (!area) return;
+    area.scrollTop = area.scrollHeight;
   };
 
   useEffect(() => {
-    scrollToBottom();
+    const newestId = messages.length > 0 ? messages[messages.length - 1].id : null;
+    if (!newestId || newestId === lastMessageIdRef.current) return;
+
+    const area = messagesAreaRef.current;
+    const isInitialLoad = lastMessageIdRef.current === null;
+    lastMessageIdRef.current = newestId;
+
+    if (!area) return;
+    const distanceFromBottom = area.scrollHeight - area.scrollTop - area.clientHeight;
+    if (isInitialLoad || distanceFromBottom < 80) {
+      area.scrollTop = area.scrollHeight;
+    }
   }, [messages]);
 
   const handleSend = async (e?: React.FormEvent) => {
@@ -50,8 +64,8 @@ export default function ChatWindow({
       await onSendMessage(text);
       setInputText('');
       setTimeout(() => {
-        inputRef.current?.focus();
-        scrollToBottom();
+        inputRef.current?.focus({ preventScroll: true });
+        scrollChatInternallyToBottom();
       }, 50);
     } catch {
       // O erro já é tratado no callback pai com toast
@@ -145,7 +159,7 @@ export default function ChatWindow({
       </div>
 
       {/* Área de Mensagens */}
-      <div className="chat-messages-area">
+      <div className="chat-messages-area" ref={messagesAreaRef}>
         {loading && messages.length === 0 ? (
           <div className="chat-empty-state">
             <div className="chat-empty-icon animate-pulse">
@@ -220,7 +234,6 @@ export default function ChatWindow({
             );
           })
         )}
-        <div ref={messagesEndRef} />
       </div>
 
       {/* Barra de Entrada / Digitação */}

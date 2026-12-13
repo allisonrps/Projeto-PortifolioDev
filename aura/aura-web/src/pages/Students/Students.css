@@ -205,7 +205,7 @@
 }
 
 .student-row-name {
-  font-size: 25px;
+  font-size: 18px;
   font-weight: 800;
   color: var(--text-primary);
   margin: 0;
@@ -365,8 +365,8 @@
     font-size: 30px !important;
   }
   .student-row-name {
-    font-size: 31px;
-    line-height: 1.18;
+    font-size: 22px;
+    line-height: 1.2;
   }
   .student-metric-chip {
     padding: 5px 10px;
@@ -435,7 +435,7 @@
     min-width: 0 !important;
   }
   .student-row-name {
-    font-size: 21px !important;
+    font-size: 15px !important;
     font-weight: 800 !important;
     line-height: 1.2 !important;
     letter-spacing: -0.02em !important;
