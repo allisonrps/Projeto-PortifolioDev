@@ -16,6 +16,7 @@ public interface IStudentService
     Task DeleteAsync(Guid id, Guid professorId);
     Task<string> UploadPhotoAsync(Guid id, Guid professorId, Stream stream, string fileName);
     Task<string> UploadPhotoBase64Async(Guid id, Guid professorId, string base64);
+    Task RemovePhotoAsync(Guid id, Guid professorId);
 }
 
 public interface ISubjectService

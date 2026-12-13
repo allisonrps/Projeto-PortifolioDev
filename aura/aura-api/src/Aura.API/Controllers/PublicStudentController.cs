@@ -374,6 +374,34 @@ public class PublicStudentController : ControllerBase
         }
     }
 
+    [HttpDelete("{studentId}/photo")]
+    public async Task<ActionResult> RemovePhoto(Guid studentId)
+    {
+        var student = await _context.Students.FirstOrDefaultAsync(s => s.Id == studentId && !s.IsDeleted);
+        if (student == null)
+            return NotFound("Aluno não encontrado.");
+
+        try
+        {
+            var avatarsFolder = Path.Combine(_env.ContentRootPath, "wwwroot", "uploads", "avatars");
+            foreach (var ext in new[] { "jpg", "png", "webp" })
+            {
+                var filePath = Path.Combine(avatarsFolder, $"{student.Id}.{ext}");
+                if (System.IO.File.Exists(filePath)) System.IO.File.Delete(filePath);
+            }
+        }
+        catch { }
+
+        student.PhotoUrl = null;
+        await _context.SaveChangesAsync();
+
+        return Ok(new
+        {
+            message = "Foto do perfil removida com sucesso!",
+            photoUrl = (string?)null
+        });
+    }
+
     [HttpGet("{studentId}/messages")]
     public async Task<ActionResult<List<ChatMessageDto>>> GetStudentMessages(Guid studentId)
     {

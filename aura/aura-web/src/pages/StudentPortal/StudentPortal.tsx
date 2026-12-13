@@ -4,7 +4,7 @@ import {
   MdSchool, MdAssignmentTurnedIn, MdMenuBook, MdVisibility,
   MdDateRange, MdNotes, MdAccessTime, MdOpenInNew, MdExpandMore, MdExpandLess,
   MdCameraAlt, MdZoomIn, MdZoomOut, MdCheck, MdEventAvailable, MdEmojiEvents,
-  MdCardMembership, MdDownload, MdChat, MdLightMode, MdDarkMode
+  MdCardMembership, MdDownload, MdChat, MdLightMode, MdDarkMode, MdPlayArrow, MdDelete
 } from 'react-icons/md';
 import { publicStudentService } from '../../services/dataServices';
 import type { ClassSheet, Certificate, ChatMessage } from '../../types';
@@ -307,6 +307,21 @@ export default function StudentPortalPage() {
     }
   };
 
+  const handleRemovePortalPhoto = async () => {
+    if (!studentId || !profile?.photoUrl || uploadingPhoto) return;
+    if (!window.confirm('Deseja remover sua foto de perfil e voltar para o avatar com as iniciais do seu nome?')) return;
+    setUploadingPhoto(true);
+    try {
+      await publicStudentService.removePhoto(studentId);
+      setProfile(prev => (prev ? { ...prev, photoUrl: undefined } : prev));
+      toast.success('Foto removida! Avatar voltou para as iniciais.');
+    } catch {
+      toast.error('Erro ao remover foto de perfil.');
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
   const toggleLevel = (levelId: string) => {
     if (expandedLevels.includes(levelId)) {
       setExpandedLevels(expandedLevels.filter(id => id !== levelId));
@@ -531,9 +546,21 @@ export default function StudentPortalPage() {
                     className="portal-photo-edit-btn"
                     onClick={() => fileInputRef.current?.click()}
                     title="Alterar minha foto de perfil"
+                    disabled={uploadingPhoto}
                   >
                     <MdCameraAlt />
                   </button>
+                  {profile.photoUrl && (
+                    <button
+                      type="button"
+                      className="portal-photo-remove-btn"
+                      onClick={handleRemovePortalPhoto}
+                      title="Remover foto e voltar para as iniciais"
+                      disabled={uploadingPhoto}
+                    >
+                      <MdDelete />
+                    </button>
+                  )}
                   <input
                     type="file"
                     ref={fileInputRef}
@@ -727,7 +754,7 @@ export default function StudentPortalPage() {
                       borderRadius: 'var(--radius-md)',
                       border: '1px solid var(--border-color)',
                       background: assessmentFilter === 'all' ? 'var(--accent-primary)' : 'var(--bg-tertiary)',
-                      color: '#ffffff',
+                      color: assessmentFilter === 'all' ? '#ffffff' : 'var(--text-primary)',
                       fontWeight: 600,
                       cursor: 'pointer',
                       transition: 'all var(--transition-fast)'
@@ -742,7 +769,7 @@ export default function StudentPortalPage() {
                       borderRadius: 'var(--radius-md)',
                       border: '1px solid var(--border-color)',
                       background: assessmentFilter === 'exam' ? 'var(--accent-primary)' : 'var(--bg-tertiary)',
-                      color: '#ffffff',
+                      color: assessmentFilter === 'exam' ? '#ffffff' : 'var(--text-primary)',
                       fontWeight: 600,
                       cursor: 'pointer',
                       transition: 'all var(--transition-fast)'
@@ -757,7 +784,7 @@ export default function StudentPortalPage() {
                       borderRadius: 'var(--radius-md)',
                       border: '1px solid var(--border-color)',
                       background: assessmentFilter === 'exercise' ? 'var(--accent-primary)' : 'var(--bg-tertiary)',
-                      color: '#ffffff',
+                      color: assessmentFilter === 'exercise' ? '#ffffff' : 'var(--text-primary)',
                       fontWeight: 600,
                       cursor: 'pointer',
                       transition: 'all var(--transition-fast)'
@@ -769,10 +796,14 @@ export default function StudentPortalPage() {
 
                 {filtered.map(item => {
                   const formatGrade = (num: number) => num % 1 === 0 ? num.toString() : num.toFixed(1);
+                  const isPendingOnline = item.isOnline && item.status === 'pending';
+                  const isAwaitingGrading = item.isOnline && item.status === 'corrigir';
+                  const isCompletedOnline = item.isOnline && item.status === 'completed';
+
                   return (
-                    <Card key={item.id} className="portal-assessment-card">
+                    <Card key={item.id} className={`portal-assessment-card ${isPendingOnline ? 'portal-assessment-pending' : ''}`}>
                       {/* Linha 1: Título e Data */}
-                      <div className="assessment-line-1" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                      <div className="assessment-line-1" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '8px' }}>
                         <h3 className="assessment-title" style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>
                           {item.isOnline ? (
                             <a 
@@ -781,8 +812,8 @@ export default function StudentPortalPage() {
                               rel="noopener noreferrer" 
                               style={{ color: 'var(--accent-primary)', textDecoration: 'none' }}
                               title={
-                                item.status === 'pending' ? 'Clique para realizar esta atividade' : 
-                                item.status === 'corrigir' ? 'Aguardando correção do professor (Visualizar respostas)' : 
+                                isPendingOnline ? 'Clique para realizar esta atividade' : 
+                                isAwaitingGrading ? 'Aguardando correção do professor (Visualizar respostas)' : 
                                 'Clique para ver o gabarito'
                               }
                             >
@@ -792,7 +823,7 @@ export default function StudentPortalPage() {
                             item.title
                           )}
                         </h3>
-                        <span className="assessment-date" style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <span className="assessment-date" style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
                           <MdDateRange /> {format(new Date(item.scheduledAt), 'dd/MM/yyyy')}
                         </span>
                       </div>
@@ -804,21 +835,21 @@ export default function StudentPortalPage() {
                             {item.type === 'exam' ? 'Prova' : 'Exercício'}
                           </Badge>
                           
-                          {(!item.isOnline || item.status === 'completed') && (
+                          {(!item.isOnline || isCompletedOnline) && (
                             <Badge variant="success">
                               Concluída
                             </Badge>
                           )}
                           
-                          {item.isOnline && item.status === 'corrigir' && (
+                          {isAwaitingGrading && (
                             <Badge variant="warning">
-                              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '16px' }} title="Aguardando Correção">
-                                <MdAccessTime size={14} />
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }} title="Aguardando Correção">
+                                <MdAccessTime size={14} /> Aguardando Correção
                               </span>
                             </Badge>
                           )}
                           
-                          {item.isOnline && item.status === 'pending' && (
+                          {isPendingOnline && (
                             <Badge variant="info">
                               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                 <MdOpenInNew size={14} /> Em Aberto
@@ -842,6 +873,45 @@ export default function StudentPortalPage() {
                         <div className="assessment-notes-part" style={{ marginTop: '12px', borderTop: '1px solid var(--border-color)', paddingTop: '8px' }}>
                           <MdNotes className="notes-icon" />
                           <p>{item.notes}</p>
+                        </div>
+                      )}
+
+                      {/* Botão claro de ação para atividades online */}
+                      {item.isOnline && (
+                        <div className="assessment-online-actions">
+                          {isPendingOnline && (
+                            <a
+                              href={`/quiz/${item.id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="portal-quiz-action-btn primary"
+                            >
+                              <MdPlayArrow size={20} />
+                              <span>{item.type === 'exam' ? 'Fazer Prova' : 'Fazer Exercício'}</span>
+                            </a>
+                          )}
+                          {isAwaitingGrading && (
+                            <a
+                              href={`/quiz/${item.id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="portal-quiz-action-btn secondary"
+                            >
+                              <MdVisibility size={18} />
+                              <span>Ver Minhas Respostas</span>
+                            </a>
+                          )}
+                          {isCompletedOnline && (
+                            <a
+                              href={`/quiz/${item.id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="portal-quiz-action-btn outline"
+                            >
+                              <MdVisibility size={18} />
+                              <span>Ver Gabarito</span>
+                            </a>
+                          )}
                         </div>
                       )}
                     </Card>

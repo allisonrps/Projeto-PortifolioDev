@@ -76,4 +76,11 @@ public class StudentsController : BaseApiController
         var photoUrl = await _studentService.UploadPhotoBase64Async(id, GetProfessorId(), request.ImageBase64);
         return Ok(new { photoUrl, message = "Foto do aluno atualizada com sucesso!" });
     }
+
+    [HttpDelete("{id}/photo")]
+    public async Task<ActionResult> RemovePhoto(Guid id)
+    {
+        await _studentService.RemovePhotoAsync(id, GetProfessorId());
+        return Ok(new { photoUrl = (string?)null, message = "Foto do aluno removida com sucesso!" });
+    }
 }

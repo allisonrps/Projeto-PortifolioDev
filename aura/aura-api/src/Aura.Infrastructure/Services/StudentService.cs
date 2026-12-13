@@ -318,4 +318,32 @@ public class StudentService : IStudentService
 
         return persistentDataUrl;
     }
+
+    public async Task RemovePhotoAsync(Guid id, Guid professorId)
+    {
+        var student = await _studentRepo.GetByIdAsync(id)
+            ?? throw new KeyNotFoundException("Aluno não encontrado.");
+
+        if (student.ProfessorId != professorId)
+            throw new UnauthorizedAccessException();
+
+        if (!string.IsNullOrEmpty(student.PhotoUrl) && student.PhotoUrl.Contains("/uploads/"))
+        {
+            try { _fileStorage.DeleteFile(student.PhotoUrl); } catch { }
+        }
+
+        try
+        {
+            var avatarsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "avatars");
+            foreach (var ext in new[] { "jpg", "png", "webp" })
+            {
+                var p = Path.Combine(avatarsFolder, $"{student.Id}.{ext}");
+                if (File.Exists(p)) File.Delete(p);
+            }
+        }
+        catch { }
+
+        student.PhotoUrl = null;
+        await _studentRepo.UpdateAsync(student);
+    }
 }

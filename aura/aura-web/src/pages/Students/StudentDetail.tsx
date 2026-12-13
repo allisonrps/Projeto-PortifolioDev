@@ -225,6 +225,21 @@ export default function StudentDetailPage() {
     }
   };
 
+  const handleRemoveStudentPhoto = async () => {
+    if (!student || !student.photoUrl || uploadingPhoto) return;
+    if (!window.confirm('Deseja remover a foto de perfil e voltar para o avatar com as iniciais do nome?')) return;
+    setUploadingPhoto(true);
+    try {
+      await studentService.removePhoto(student.id);
+      setStudent(prev => (prev ? { ...prev, photoUrl: undefined } : prev));
+      toast.success('Foto removida! Avatar voltou para as iniciais.');
+    } catch {
+      toast.error('Erro ao remover foto do aluno.');
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [student, setStudent] = useState<StudentDetail | null>(null);
@@ -1360,9 +1375,21 @@ export default function StudentDetailPage() {
                     className="profile-photo-edit-btn"
                     onClick={() => photoFileInputRef.current?.click()}
                     title="Alterar foto do aluno"
+                    disabled={uploadingPhoto}
                   >
                     <MdCameraAlt />
                   </button>
+                  {student.photoUrl && (
+                    <button
+                      type="button"
+                      className="profile-photo-remove-btn"
+                      onClick={handleRemoveStudentPhoto}
+                      title="Remover foto e voltar para as iniciais"
+                      disabled={uploadingPhoto}
+                    >
+                      <MdDelete />
+                    </button>
+                  )}
                   <input
                     type="file"
                     ref={photoFileInputRef}

@@ -16,4 +16,6 @@ export const studentService = {
   },
   uploadPhotoBase64: (id: string, imageBase64: string) =>
     api.post<{ photoUrl: string; message?: string }>(`/students/${id}/photo-base64`, { imageBase64 }),
+  removePhoto: (id: string) =>
+    api.delete<{ photoUrl: null; message?: string }>(`/students/${id}/photo`),
 };

@@ -122,6 +122,7 @@ export const publicStudentService = {
   getClassSheets: (studentId: string) => api.get<ClassSheet[]>(`/public/student/${studentId}/class-sheets`),
   getClassSheetDetail: (id: string) => api.get<ClassSheet>(`/public/student/class-sheets/${id}`),
   uploadPhoto: (studentId: string, imageBase64: string) => api.post<{ message: string; photoUrl: string }>(`/public/student/${studentId}/photo`, { imageBase64 }),
+  removePhoto: (studentId: string) => api.delete<{ message: string; photoUrl: null }>(`/public/student/${studentId}/photo`),
   getCertificates: (studentId: string) => api.get<Certificate[]>(`/public/student/${studentId}/certificates`),
   getMessages: (studentId: string) => api.get<ChatMessage[]>(`/public/student/${studentId}/messages`),
   sendMessage: (studentId: string, content: string) => api.post<ChatMessage>(`/public/student/${studentId}/messages`, { content }),
