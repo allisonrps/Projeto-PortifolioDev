@@ -343,6 +343,25 @@ export default function StudentsPage() {
                     ? 'metric-orange'
                     : 'metric-red';
 
+            const metricsNodes = (
+              <>
+                <span
+                  className={`student-metric-chip ${attTier}`}
+                  title={`Presença geral: ${attRate}%`}
+                >
+                  <MdPercent className="student-metric-icon" />
+                  <span>{attRate}</span>
+                </span>
+                <span
+                  className={`student-metric-chip ${gradeTier}`}
+                  title={hasAvg ? `Média de notas: ${avg.toFixed(1)} / 10` : 'Sem avaliações com nota ainda'}
+                >
+                  <MdEmojiEvents className="student-metric-icon" />
+                  <span>{hasAvg ? avg.toFixed(1) : '--'}</span>
+                </span>
+              </>
+            );
+
             return (
               <Card
                 key={student.id}
@@ -359,21 +378,8 @@ export default function StudentsPage() {
                   <div className="student-row-main">
                     <div className="student-row-top-line">
                       <h3 className="student-row-name">{student.name}</h3>
-                      <div className="student-row-metrics">
-                        <span
-                          className={`student-metric-chip ${attTier}`}
-                          title={`Presença geral: ${attRate}%`}
-                        >
-                          <MdPercent className="student-metric-icon" />
-                          <span>{attRate}</span>
-                        </span>
-                        <span
-                          className={`student-metric-chip ${gradeTier}`}
-                          title={hasAvg ? `Média de notas: ${avg.toFixed(1)} / 10` : 'Sem avaliações com nota ainda'}
-                        >
-                          <MdEmojiEvents className="student-metric-icon" />
-                          <span>{hasAvg ? avg.toFixed(1) : '--'}</span>
-                        </span>
+                      <div className="student-row-metrics student-metrics-desktop">
+                        {metricsNodes}
                       </div>
                     </div>
 
@@ -383,10 +389,15 @@ export default function StudentsPage() {
                         {student.levelName && <Badge variant="secondary">{student.levelName}</Badge>}
                         <Badge variant={student.isActive ? 'success' : 'danger'}>{student.isActive ? 'Ativo' : 'Arquivado'}</Badge>
                       </div>
-                      <div className="student-row-actions" onClick={e => e.stopPropagation()}>
-                        <button className="icon-btn icon-btn-warning" onClick={() => handleOpenPortal(student.id)} title="Abrir Portal do Aluno em nova aba"><MdOpenInNew /></button>
-                        <button className="icon-btn" onClick={() => openEdit(student)} title="Editar"><MdEdit /></button>
-                        <button className="icon-btn icon-btn-danger" onClick={() => handleDelete(student.id)} title="Excluir"><MdDelete /></button>
+                      <div className="student-row-actions-bar">
+                        <div className="student-row-metrics student-metrics-mobile">
+                          {metricsNodes}
+                        </div>
+                        <div className="student-row-actions" onClick={e => e.stopPropagation()}>
+                          <button className="icon-btn icon-btn-warning" onClick={() => handleOpenPortal(student.id)} title="Abrir Portal do Aluno em nova aba"><MdOpenInNew /></button>
+                          <button className="icon-btn" onClick={() => openEdit(student)} title="Editar"><MdEdit /></button>
+                          <button className="icon-btn icon-btn-danger" onClick={() => handleDelete(student.id)} title="Excluir"><MdDelete /></button>
+                        </div>
                       </div>
                     </div>
                   </div>

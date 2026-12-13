@@ -222,6 +222,17 @@
   flex-shrink: 0;
 }
 
+.student-metrics-mobile {
+  display: none;
+}
+
+.student-row-actions-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .student-metric-chip {
   display: inline-flex;
   align-items: center;
@@ -429,15 +440,14 @@
     grid-row: 1;
     display: flex !important;
     align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
+    justify-content: flex-start !important;
     min-height: 84px !important;
     min-width: 0 !important;
   }
   .student-row-name {
-    font-size: 15px !important;
+    font-size: 18px !important;
     font-weight: 800 !important;
-    line-height: 1.2 !important;
+    line-height: 1.22 !important;
     letter-spacing: -0.02em !important;
     white-space: normal !important;
     word-break: break-word !important;
@@ -448,20 +458,8 @@
     flex: 1;
     min-width: 0;
   }
-  .student-row-metrics {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-end !important;
-    gap: 5px !important;
-    flex-shrink: 0 !important;
-  }
-  .student-metric-chip {
-    padding: 3px 8px !important;
-    font-size: 11px !important;
-    gap: 3px !important;
-  }
-  .student-metric-icon {
-    font-size: 13px !important;
+  .student-metrics-desktop {
+    display: none !important;
   }
   .student-row-details-part {
     grid-column: 1 / -1;
@@ -472,20 +470,50 @@
     width: 100% !important;
     gap: 10px !important;
   }
-  .student-row-actions {
+  .student-row-actions-bar {
     order: 1 !important;
     display: flex !important;
+    align-items: center !important;
     justify-content: center !important;
-    gap: 12px !important;
+    gap: 10px !important;
     width: 100% !important;
     border-top: 1px solid var(--border-color);
     padding-top: 10px !important;
     padding-bottom: 2px !important;
   }
+  .student-metrics-mobile {
+    display: contents !important;
+  }
+  .student-metrics-mobile .student-metric-chip {
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 1px !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    flex-shrink: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .student-metrics-mobile .student-metric-icon {
+    font-size: 12px !important;
+    line-height: 1 !important;
+  }
+  .student-row-actions {
+    display: contents !important;
+  }
   .student-row-actions .icon-btn {
-    width: 36px !important;
-    height: 36px !important;
-    font-size: 17px !important;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+    font-size: 18px !important;
+    flex-shrink: 0 !important;
+    box-sizing: border-box !important;
   }
   .student-tags {
     order: 2 !important;
