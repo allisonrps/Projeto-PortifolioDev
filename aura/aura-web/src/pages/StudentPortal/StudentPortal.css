@@ -304,6 +304,34 @@
 }
 
 /* Botões de ação nas atividades online (Fazer Prova / Ver Respostas / Ver Gabarito) */
+.portal-assessment-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.portal-assessment-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.assessment-pills-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.portal-assessment-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .portal-assessment-pending {
   border-color: rgba(var(--accent-primary-rgb), 0.45) !important;
 }

@@ -15,6 +15,7 @@ import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import Avatar, { getAbsoluteAvatarUrl } from '../../components/ui/Avatar';
+import GradeCircle from '../../components/ui/GradeCircle';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import { sanitizeHtml } from '../../utils/sanitizeHtml';
@@ -493,14 +494,6 @@ export default function StudentPortalPage() {
     }
   };
 
-  const getGradeVariant = (grade?: number, maxGrade: number = 10) => {
-    if (grade === undefined || grade === null) return 'secondary';
-    const percentage = (grade / maxGrade) * 100;
-    if (percentage >= 70) return 'success';
-    if (percentage >= 50) return 'warning';
-    return 'danger';
-  };
-
   if (loading) {
     return (
       <div className="portal-loading-container animate-fadeIn">
@@ -859,86 +852,80 @@ export default function StudentPortalPage() {
                 </div>
 
                 {filtered.map(item => {
-                  const formatGrade = (num: number) => num % 1 === 0 ? num.toString() : num.toFixed(1);
                   const isPendingOnline = item.isOnline && item.status === 'pending';
                   const isAwaitingGrading = item.isOnline && item.status === 'corrigir';
                   const isCompletedOnline = item.isOnline && item.status === 'completed';
 
                   return (
                     <Card key={item.id} className={`portal-assessment-card ${isPendingOnline ? 'portal-assessment-pending' : ''}`}>
-                      {/* Linha 1: Título e Data */}
-                      <div className="assessment-line-1" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '8px' }}>
-                        <h3 className="assessment-title" style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>
-                          {item.isOnline ? (
-                            <a 
-                              href={`/quiz/${item.id}`} 
-                              target="_blank" 
-                              rel="noopener noreferrer" 
-                              style={{ color: 'var(--accent-primary)', textDecoration: 'none' }}
-                              title={
-                                isPendingOnline ? 'Clique para realizar esta atividade' : 
-                                isAwaitingGrading ? 'Aguardando correção do professor (Visualizar respostas)' : 
-                                'Clique para ver o gabarito'
-                              }
-                            >
-                              {item.title}
-                            </a>
-                          ) : (
-                            item.title
+                      <div className="portal-assessment-main-row">
+                        {/* Coluna Esquerda: Título + Pílulas (Data primeiro, Tipo, Status) + Observações */}
+                        <div className="portal-assessment-left">
+                          <h3 className="assessment-title" style={{ margin: '0 0 10px 0', fontSize: '16px', fontWeight: 700 }}>
+                            {item.isOnline ? (
+                              <a 
+                                href={`/quiz/${item.id}`} 
+                                target="_blank" 
+                                rel="noopener noreferrer" 
+                                style={{ color: 'var(--accent-primary)', textDecoration: 'none' }}
+                                title={
+                                  isPendingOnline ? 'Clique para realizar esta atividade' : 
+                                  isAwaitingGrading ? 'Aguardando correção do professor (Visualizar respostas)' : 
+                                  'Clique para ver o gabarito'
+                                }
+                              >
+                                {item.title}
+                              </a>
+                            ) : (
+                              item.title
+                            )}
+                          </h3>
+
+                          <div className="assessment-pills-row">
+                            <span className="assessment-date-pill">
+                              <MdDateRange size={13} /> {format(new Date(item.scheduledAt), 'dd/MM/yyyy')}
+                            </span>
+
+                            <Badge variant={item.type === 'exam' ? 'primary' : 'secondary'}>
+                              {item.type === 'exam' ? 'Prova' : 'Exercício'}
+                            </Badge>
+                            
+                            {(!item.isOnline || isCompletedOnline) && (
+                              <Badge variant="success">
+                                Concluída
+                              </Badge>
+                            )}
+                            
+                            {isAwaitingGrading && (
+                              <Badge variant="warning">
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }} title="Aguardando Correção">
+                                  <MdAccessTime size={14} /> Aguardando Correção
+                                </span>
+                              </Badge>
+                            )}
+                            
+                            {isPendingOnline && (
+                              <Badge variant="info">
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                  <MdOpenInNew size={14} /> Em Aberto
+                                </span>
+                              </Badge>
+                            )}
+                          </div>
+
+                          {item.notes && (
+                            <div className="assessment-notes-part" style={{ marginTop: '10px', borderTop: '1px solid var(--border-color)', paddingTop: '8px' }}>
+                              <MdNotes className="notes-icon" />
+                              <p>{item.notes}</p>
+                            </div>
                           )}
-                        </h3>
-                        <span className="assessment-date" style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
-                          <MdDateRange /> {format(new Date(item.scheduledAt), 'dd/MM/yyyy')}
-                        </span>
+                        </div>
+
+                        {/* Coluna Direita: Círculo Grande da Nota */}
+                        <div className="portal-assessment-right">
+                          <GradeCircle grade={item.grade} maxGrade={item.maxGrade} size="lg" />
+                        </div>
                       </div>
-
-                      {/* Linha 2: Tags e Notas */}
-                      <div className="assessment-line-2" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-                          <Badge variant={item.type === 'exam' ? 'primary' : 'secondary'}>
-                            {item.type === 'exam' ? 'Prova' : 'Exercício'}
-                          </Badge>
-                          
-                          {(!item.isOnline || isCompletedOnline) && (
-                            <Badge variant="success">
-                              Concluída
-                            </Badge>
-                          )}
-                          
-                          {isAwaitingGrading && (
-                            <Badge variant="warning">
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }} title="Aguardando Correção">
-                                <MdAccessTime size={14} /> Aguardando Correção
-                              </span>
-                            </Badge>
-                          )}
-                          
-                          {isPendingOnline && (
-                            <Badge variant="info">
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                <MdOpenInNew size={14} /> Em Aberto
-                              </span>
-                            </Badge>
-                          )}
-                        </div>
-
-                        <div className="assessment-grade-part">
-                          {item.grade !== undefined && item.grade !== null ? (
-                            <Badge variant={getGradeVariant(item.grade, item.maxGrade)}>
-                              {formatGrade(item.grade)}/{formatGrade(item.maxGrade)}
-                            </Badge>
-                          ) : (
-                            <Badge variant="warning">Sem Nota</Badge>
-                          )}
-                        </div>
-                      </div>
-
-                      {item.notes && (
-                        <div className="assessment-notes-part" style={{ marginTop: '12px', borderTop: '1px solid var(--border-color)', paddingTop: '8px' }}>
-                          <MdNotes className="notes-icon" />
-                          <p>{item.notes}</p>
-                        </div>
-                      )}
 
                       {/* Botão claro de ação para atividades online */}
                       {item.isOnline && (

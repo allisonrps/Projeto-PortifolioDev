@@ -1,0 +1,131 @@
+.grade-circle {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% !important;
+  flex-shrink: 0;
+  border: 2.5px solid var(--border-color);
+  background: var(--bg-tertiary);
+  color: var(--text-muted);
+  user-select: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+.grade-circle-lg {
+  width: 74px;
+  height: 74px;
+  gap: 2px;
+}
+
+.grade-circle-md {
+  width: 64px;
+  height: 64px;
+  gap: 2px;
+}
+
+.grade-circle-value {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.grade-circle-md .grade-circle-value {
+  font-size: 19px;
+}
+
+.grade-circle-divider {
+  width: 30px;
+  height: 1.5px;
+  background: currentColor;
+  opacity: 0.28;
+  border-radius: 2px;
+}
+
+.grade-circle-max {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Escala semântica de desempenho */
+.grade-circle-none {
+  color: var(--text-muted);
+  border-color: var(--border-color);
+  border-style: dashed;
+  background: var(--bg-tertiary);
+}
+
+.grade-circle-green {
+  color: #10b981;
+  border-color: rgba(16, 185, 129, 0.65);
+  background: rgba(16, 185, 129, 0.12);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.2);
+}
+
+.grade-circle-yellow {
+  color: #eab308;
+  border-color: rgba(234, 179, 8, 0.65);
+  background: rgba(234, 179, 8, 0.13);
+  box-shadow: 0 4px 16px rgba(234, 179, 8, 0.18);
+}
+
+[data-theme="light"] .grade-circle-yellow {
+  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.55);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.grade-circle-orange {
+  color: #f97316;
+  border-color: rgba(249, 115, 22, 0.65);
+  background: rgba(249, 115, 22, 0.13);
+  box-shadow: 0 4px 16px rgba(249, 115, 22, 0.2);
+}
+
+.grade-circle-red {
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.65);
+  background: rgba(239, 68, 68, 0.13);
+  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.2);
+}
+
+/* Pílula de data padronizada ao lado das pílulas de tipo e status */
+.assessment-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full, 999px);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+@media (max-width: 576px) {
+  .grade-circle-lg {
+    width: 64px;
+    height: 64px;
+  }
+  .grade-circle-lg .grade-circle-value {
+    font-size: 19px;
+  }
+  .grade-circle-md {
+    width: 58px;
+    height: 58px;
+  }
+  .grade-circle-md .grade-circle-value {
+    font-size: 17px;
+  }
+  .grade-circle-max {
+    font-size: 10px;
+  }
+}

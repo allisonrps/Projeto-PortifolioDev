@@ -4,7 +4,7 @@ import {
   MdSchool, MdPayment, MdCalendarToday,
   MdSchedule, MdDelete, MdAdd, MdEdit, MdCheckCircle, MdCancel, MdPercent, MdAttachMoney,
   MdExpandMore, MdExpandLess, MdTimer, MdCake, MdEventAvailable, MdPerson, MdSwapVert,
-  MdAssignmentTurnedIn, MdOpenInNew, MdAccessTime, MdShare, MdMenuBook,
+  MdAssignmentTurnedIn, MdOpenInNew, MdShare, MdMenuBook,
   MdEmojiEvents, MdLocationOn, MdCameraAlt, MdZoomIn, MdZoomOut, MdCheck, MdClose,
   MdCardMembership, MdVisibility, MdDownload, MdChat, MdPictureAsPdf
 } from 'react-icons/md';
@@ -15,6 +15,7 @@ import Badge from '../../components/ui/Badge';
 import Avatar, { getAbsoluteAvatarUrl } from '../../components/ui/Avatar';
 import Modal from '../../components/ui/Modal';
 import Input from '../../components/ui/Input';
+import GradeCircle from '../../components/ui/GradeCircle';
 import StudentReportModal from './StudentReportModal';
 import { studentService } from '../../services/studentService';
 import { activityService } from '../../services/activityService';
@@ -797,15 +798,6 @@ export default function StudentDetailPage() {
         : averageGradeNum >= 4
           ? 'Atenção necessária'
           : 'Desempenho crítico';
-
-  const getItemGradePerfClass = (grade?: number | null, maxGrade: number = 10) => {
-    if (grade === null || grade === undefined) return 'grade-pill-none';
-    const norm = (grade / (maxGrade || 10)) * 10;
-    if (norm >= 8) return 'grade-pill-green';
-    if (norm >= 6) return 'grade-pill-yellow';
-    if (norm >= 4) return 'grade-pill-orange';
-    return 'grade-pill-red';
-  };
 
   const effectivePhone = student.phone || student.guardianPhone || '';
   const locationParts = [student.city?.trim(), student.state?.trim(), student.country?.trim()].filter(Boolean);
@@ -1956,198 +1948,102 @@ export default function StudentDetailPage() {
                 }
 
                 return filtered.map(act => (
-                  <Card key={act.id} className="detail-item">
-                    <div className="exam-item-body">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
-                        <Badge variant={act.type === 'exam' ? 'danger' : 'success'}>
+                  <Card key={act.id} className="detail-item teacher-assessment-card">
+                    <div className="teacher-assessment-left">
+                      <strong className="teacher-assessment-title">{act.title}</strong>
+
+                      <div className="teacher-assessment-pills">
+                        <span className="assessment-date-pill">
+                          <MdCalendarToday size={12} /> {format(new Date(act.scheduledAt), 'dd/MM/yyyy')}
+                        </span>
+                        <Badge variant={act.type === 'exam' ? 'primary' : 'secondary'}>
                           {act.type === 'exam' ? 'Prova' : 'Exercício'}
                         </Badge>
-                        <strong>{act.title}</strong>
+                        {act.status === 'completed' ? (
+                          <Badge variant="success">Concluída</Badge>
+                        ) : act.status === 'corrigir' ? (
+                          <Badge variant="warning">Aguardando Correção</Badge>
+                        ) : (
+                          <Badge variant="info">Em Aberto</Badge>
+                        )}
                       </div>
-                      <span className="detail-meta">
-                        Agendado: {format(new Date(act.scheduledAt), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
-                        {act.completedAt && ` • Entregue em: ${format(new Date(act.completedAt), 'dd/MM/yyyy HH:mm', { locale: ptBR })}`}
-                      </span>
+
+                      {act.completedAt && (
+                        <span className="detail-meta" style={{ marginTop: '4px' }}>
+                          Entregue em: {format(new Date(act.completedAt), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
+                        </span>
+                      )}
+
+                      <div className="teacher-assessment-actions-row">
+                        {act.status === 'completed' && act.answers?.some(a => a.questionType === 'writing') && (
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            onClick={() => handleOpenCorrection(act.id)}
+                            title="Corrigir questões discursivas"
+                            style={{ color: 'var(--warning)' }}
+                          >
+                            <MdEdit size={18} />
+                          </button>
+                        )}
+
+                        {act.status === 'corrigir' && (
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            onClick={() => handleOpenCorrection(act.id)}
+                            title="Corrigir respostas do aluno"
+                            style={{ color: 'var(--warning)' }}
+                          >
+                            <MdEdit size={18} />
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          onClick={() => handleCopyActivityLink(act.id)}
+                          title="Copiar link da atividade"
+                        >
+                          <MdShare size={18} />
+                        </button>
+
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          onClick={() => handleShareActivityWhatsApp(act)}
+                          title="Compartilhar atividade via WhatsApp"
+                          style={{ color: '#25D366' }}
+                        >
+                          <FaWhatsapp size={18} />
+                        </button>
+
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          onClick={() => window.open(`${window.location.origin}/quiz/${act.id}`, '_blank')}
+                          title="Abrir prova em nova aba"
+                        >
+                          <MdOpenInNew size={18} />
+                        </button>
+
+                        <button
+                          type="button"
+                          className="icon-btn icon-btn-danger"
+                          onClick={() => handleDeleteStudentActivity(act.id)}
+                          title="Excluir tentativa de atividade"
+                        >
+                          <MdDelete size={18} />
+                        </button>
+                      </div>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      {/* Status Icons */}
-                      {act.status === 'completed' ? (
-                        <div title="Atividade Entregue" style={{ display: 'flex', alignItems: 'center' }}>
-                          <MdCheckCircle size={22} style={{ color: 'var(--success)' }} />
-                        </div>
-                      ) : act.status === 'corrigir' ? (
-                        <div title="Entregue, aguardando correção" style={{ display: 'flex', alignItems: 'center' }}>
-                          <MdAssignmentTurnedIn size={22} style={{ color: 'var(--warning)' }} />
-                        </div>
-                      ) : (
-                        <div title="Pendente de resolução" style={{ display: 'flex', alignItems: 'center' }}>
-                          <MdAccessTime size={22} style={{ color: 'var(--text-muted)' }} />
-                        </div>
-                      )}
 
-                      {/* Nota (Apenas se finalizada) */}
-                      {act.status === 'completed' && (
-                        <div title="Nota obtida / Nota máxima" style={{ display: 'inline-flex', marginLeft: '4px' }}>
-                          <span className={`grade-performance-pill ${getItemGradePerfClass(act.grade ?? 10, act.maxGrade)}`}>
-                            {(act.grade?.toFixed(1) ?? '10.0')}/{act.maxGrade.toFixed(1)}
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Ações do Status */}
-                      {act.status === 'completed' && act.answers?.some(a => a.questionType === 'writing') && (
-                        <button
-                          type="button"
-                          onClick={() => handleOpenCorrection(act.id)}
-                          title="Corrigir questões discursivas"
-                          style={{
-                            background: 'none',
-                            border: 'none',
-                            color: 'var(--warning)',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '6px',
-                            borderRadius: '4px',
-                            transition: 'background var(--transition-fast)'
-                          }}
-                          onMouseEnter={(e) => e.currentTarget.style.background = 'var(--warning-light)'}
-                          onMouseLeave={(e) => e.currentTarget.style.background = 'none'}
-                        >
-                          <MdEdit size={18} />
-                        </button>
-                      )}
-
-                      {act.status === 'corrigir' && (
-                        <button
-                          type="button"
-                          onClick={() => handleOpenCorrection(act.id)}
-                          title="Corrigir respostas do aluno"
-                          style={{
-                            background: 'none',
-                            border: 'none',
-                            color: 'var(--warning)',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '6px',
-                            borderRadius: '4px',
-                            transition: 'background var(--transition-fast)'
-                          }}
-                          onMouseEnter={(e) => e.currentTarget.style.background = 'var(--warning-light)'}
-                          onMouseLeave={(e) => e.currentTarget.style.background = 'none'}
-                        >
-                          <MdEdit size={18} />
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => handleCopyActivityLink(act.id)}
-                        title="Copiar link da atividade"
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          color: 'var(--text-secondary)',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          padding: '6px',
-                          borderRadius: '4px',
-                          transition: 'background var(--transition-fast), color var(--transition-fast)'
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = 'var(--bg-tertiary)';
-                          e.currentTarget.style.color = 'var(--accent-primary)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = 'none';
-                          e.currentTarget.style.color = 'var(--text-secondary)';
-                        }}
-                      >
-                        <MdShare size={18} />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleShareActivityWhatsApp(act)}
-                        title="Compartilhar atividade via WhatsApp"
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          color: '#25D366',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          padding: '6px',
-                          borderRadius: '4px',
-                          transition: 'background var(--transition-fast), transform var(--transition-fast)'
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = 'rgba(37, 211, 102, 0.15)';
-                          e.currentTarget.style.transform = 'scale(1.1)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = 'none';
-                          e.currentTarget.style.transform = 'none';
-                        }}
-                      >
-                        <FaWhatsapp size={18} />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => window.open(`${window.location.origin}/quiz/${act.id}`, '_blank')}
-                        title="Abrir prova em nova aba"
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          color: 'var(--text-secondary)',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          padding: '6px',
-                          borderRadius: '4px',
-                          transition: 'background var(--transition-fast), color var(--transition-fast)'
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = 'var(--bg-tertiary)';
-                          e.currentTarget.style.color = 'var(--accent-primary)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = 'none';
-                          e.currentTarget.style.color = 'var(--text-secondary)';
-                        }}
-                      >
-                        <MdOpenInNew size={18} />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteStudentActivity(act.id)}
-                        title="Excluir tentativa de atividade"
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          color: 'var(--danger)',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          padding: '6px',
-                          borderRadius: '4px',
-                          transition: 'background var(--transition-fast)'
-                        }}
-                        onMouseEnter={(e) => e.currentTarget.style.background = 'var(--danger-light)'}
-                        onMouseLeave={(e) => e.currentTarget.style.background = 'none'}
-                      >
-                        <MdDelete size={18} />
-                      </button>
+                    <div className="teacher-assessment-right">
+                      <GradeCircle
+                        grade={act.status === 'completed' ? (act.grade ?? 10) : null}
+                        maxGrade={act.maxGrade}
+                        size="lg"
+                      />
                     </div>
                   </Card>
                 ));
@@ -2175,26 +2071,36 @@ export default function StudentDetailPage() {
                 ].sort((a, b) => new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime());
 
                 return combined.map(item => (
-                  <Card key={`${item.assessmentType}-${item.id}`} className="detail-item">
-                    <div className="exam-item-body">
-                      <strong>{item.title} <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 'normal' }}>({item.assessmentType === 'exam' ? 'Prova' : 'Exercício'})</span></strong>
-                      <span className="detail-meta">
-                        Data: {format(new Date(item.scheduledAt), 'dd/MM/yyyy')}
-                        {item.notes && ` • Obs: ${item.notes}`}
-                      </span>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      {item.grade !== null && item.grade !== undefined ? (
-                        <span className={`grade-performance-pill ${getItemGradePerfClass(item.grade, item.maxGrade)}`}>
-                          Nota: {item.grade.toFixed(1)} / {item.maxGrade.toFixed(1)}
+                  <Card key={`${item.assessmentType}-${item.id}`} className="detail-item teacher-assessment-card">
+                    <div className="teacher-assessment-left">
+                      <strong className="teacher-assessment-title">{item.title}</strong>
+
+                      <div className="teacher-assessment-pills">
+                        <span className="assessment-date-pill">
+                          <MdCalendarToday size={12} /> {format(new Date(item.scheduledAt), 'dd/MM/yyyy')}
                         </span>
-                      ) : (
-                        <Badge variant="warning">Sem Nota</Badge>
+                        <Badge variant={item.assessmentType === 'exam' ? 'primary' : 'secondary'}>
+                          {item.assessmentType === 'exam' ? 'Prova' : 'Exercício'}
+                        </Badge>
+                        <Badge variant={item.grade !== null && item.grade !== undefined ? 'success' : 'warning'}>
+                          {item.grade !== null && item.grade !== undefined ? 'Concluída' : 'Sem Nota'}
+                        </Badge>
+                      </div>
+
+                      {item.notes && (
+                        <span className="detail-meta" style={{ marginTop: '4px' }}>
+                          Obs: {item.notes}
+                        </span>
                       )}
-                      <div style={{ display: 'flex', gap: '4px' }}>
+
+                      <div className="teacher-assessment-actions-row">
                         <button className="icon-btn" onClick={() => openManualModal(item.assessmentType, item)} title="Editar"><MdEdit /></button>
                         <button className="icon-btn icon-btn-danger" onClick={() => handleDeleteManual(item.assessmentType, item.id)} title="Excluir"><MdDelete /></button>
                       </div>
+                    </div>
+
+                    <div className="teacher-assessment-right">
+                      <GradeCircle grade={item.grade} maxGrade={item.maxGrade} size="lg" />
                     </div>
                   </Card>
                 ));
