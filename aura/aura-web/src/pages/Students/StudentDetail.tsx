@@ -1948,102 +1948,103 @@ export default function StudentDetailPage() {
                 }
 
                 return filtered.map(act => (
-                  <Card key={act.id} className="detail-item teacher-assessment-card">
-                    <div className="teacher-assessment-left">
-                      <strong className="teacher-assessment-title">{act.title}</strong>
+                  <Card key={act.id} className="teacher-assessment-card">
+                    <div className="teacher-assessment-top">
+                      <div className="teacher-assessment-left">
+                        <strong className="teacher-assessment-title">{act.title}</strong>
 
-                      <div className="teacher-assessment-pills">
-                        <span className="assessment-date-pill">
-                          <MdCalendarToday size={12} /> {format(new Date(act.scheduledAt), 'dd/MM/yyyy')}
-                        </span>
-                        <Badge variant={act.type === 'exam' ? 'primary' : 'secondary'}>
-                          {act.type === 'exam' ? 'Prova' : 'Exercício'}
-                        </Badge>
-                        {act.status === 'completed' ? (
-                          <Badge variant="success">Concluída</Badge>
-                        ) : act.status === 'corrigir' ? (
-                          <Badge variant="warning">Aguardando Correção</Badge>
-                        ) : (
-                          <Badge variant="info">Em Aberto</Badge>
-                        )}
+                        <div className="teacher-assessment-pills">
+                          <span className="assessment-date-pill">
+                            <MdCalendarToday size={12} /> {format(new Date(act.scheduledAt), 'dd/MM/yyyy')}
+                          </span>
+                          <Badge variant={act.type === 'exam' ? 'primary' : 'secondary'}>
+                            {act.type === 'exam' ? 'Prova' : 'Exercício'}
+                          </Badge>
+                          {act.status === 'completed' ? (
+                            <Badge variant="success">Concluída</Badge>
+                          ) : act.status === 'corrigir' ? (
+                            <Badge variant="warning">Aguardando Correção</Badge>
+                          ) : (
+                            <Badge variant="info">Em Aberto</Badge>
+                          )}
+                          {act.completedAt && (
+                            <span className="assessment-delivered-pill">
+                              Entregue em {format(new Date(act.completedAt), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
+                            </span>
+                          )}
+                        </div>
                       </div>
 
-                      {act.completedAt && (
-                        <span className="detail-meta" style={{ marginTop: '4px' }}>
-                          Entregue em: {format(new Date(act.completedAt), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
-                        </span>
-                      )}
-
-                      <div className="teacher-assessment-actions-row">
-                        {act.status === 'completed' && act.answers?.some(a => a.questionType === 'writing') && (
-                          <button
-                            type="button"
-                            className="icon-btn"
-                            onClick={() => handleOpenCorrection(act.id)}
-                            title="Corrigir questões discursivas"
-                            style={{ color: 'var(--warning)' }}
-                          >
-                            <MdEdit size={18} />
-                          </button>
-                        )}
-
-                        {act.status === 'corrigir' && (
-                          <button
-                            type="button"
-                            className="icon-btn"
-                            onClick={() => handleOpenCorrection(act.id)}
-                            title="Corrigir respostas do aluno"
-                            style={{ color: 'var(--warning)' }}
-                          >
-                            <MdEdit size={18} />
-                          </button>
-                        )}
-
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          onClick={() => handleCopyActivityLink(act.id)}
-                          title="Copiar link da atividade"
-                        >
-                          <MdShare size={18} />
-                        </button>
-
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          onClick={() => handleShareActivityWhatsApp(act)}
-                          title="Compartilhar atividade via WhatsApp"
-                          style={{ color: '#25D366' }}
-                        >
-                          <FaWhatsapp size={18} />
-                        </button>
-
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          onClick={() => window.open(`${window.location.origin}/quiz/${act.id}`, '_blank')}
-                          title="Abrir prova em nova aba"
-                        >
-                          <MdOpenInNew size={18} />
-                        </button>
-
-                        <button
-                          type="button"
-                          className="icon-btn icon-btn-danger"
-                          onClick={() => handleDeleteStudentActivity(act.id)}
-                          title="Excluir tentativa de atividade"
-                        >
-                          <MdDelete size={18} />
-                        </button>
+                      <div className="teacher-assessment-right">
+                        <GradeCircle
+                          grade={act.status === 'completed' ? (act.grade ?? 10) : null}
+                          maxGrade={act.maxGrade}
+                          size="lg"
+                        />
                       </div>
                     </div>
 
-                    <div className="teacher-assessment-right">
-                      <GradeCircle
-                        grade={act.status === 'completed' ? (act.grade ?? 10) : null}
-                        maxGrade={act.maxGrade}
-                        size="lg"
-                      />
+                    <div className="teacher-assessment-actions-row">
+                      {act.status === 'completed' && act.answers?.some(a => a.questionType === 'writing') && (
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          onClick={() => handleOpenCorrection(act.id)}
+                          title="Corrigir questões discursivas"
+                          style={{ color: 'var(--warning)' }}
+                        >
+                          <MdEdit size={18} />
+                        </button>
+                      )}
+
+                      {act.status === 'corrigir' && (
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          onClick={() => handleOpenCorrection(act.id)}
+                          title="Corrigir respostas do aluno"
+                          style={{ color: 'var(--warning)' }}
+                        >
+                          <MdEdit size={18} />
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        onClick={() => handleCopyActivityLink(act.id)}
+                        title="Copiar link da atividade"
+                      >
+                        <MdShare size={18} />
+                      </button>
+
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        onClick={() => handleShareActivityWhatsApp(act)}
+                        title="Compartilhar atividade via WhatsApp"
+                        style={{ color: '#25D366' }}
+                      >
+                        <FaWhatsapp size={18} />
+                      </button>
+
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        onClick={() => window.open(`${window.location.origin}/quiz/${act.id}`, '_blank')}
+                        title="Abrir prova em nova aba"
+                      >
+                        <MdOpenInNew size={18} />
+                      </button>
+
+                      <button
+                        type="button"
+                        className="icon-btn icon-btn-danger"
+                        onClick={() => handleDeleteStudentActivity(act.id)}
+                        title="Excluir tentativa de atividade"
+                      >
+                        <MdDelete size={18} />
+                      </button>
                     </div>
                   </Card>
                 ));
@@ -2071,36 +2072,38 @@ export default function StudentDetailPage() {
                 ].sort((a, b) => new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime());
 
                 return combined.map(item => (
-                  <Card key={`${item.assessmentType}-${item.id}`} className="detail-item teacher-assessment-card">
-                    <div className="teacher-assessment-left">
-                      <strong className="teacher-assessment-title">{item.title}</strong>
+                  <Card key={`${item.assessmentType}-${item.id}`} className="teacher-assessment-card">
+                    <div className="teacher-assessment-top">
+                      <div className="teacher-assessment-left">
+                        <strong className="teacher-assessment-title">{item.title}</strong>
 
-                      <div className="teacher-assessment-pills">
-                        <span className="assessment-date-pill">
-                          <MdCalendarToday size={12} /> {format(new Date(item.scheduledAt), 'dd/MM/yyyy')}
-                        </span>
-                        <Badge variant={item.assessmentType === 'exam' ? 'primary' : 'secondary'}>
-                          {item.assessmentType === 'exam' ? 'Prova' : 'Exercício'}
-                        </Badge>
-                        <Badge variant={item.grade !== null && item.grade !== undefined ? 'success' : 'warning'}>
-                          {item.grade !== null && item.grade !== undefined ? 'Concluída' : 'Sem Nota'}
-                        </Badge>
+                        <div className="teacher-assessment-pills">
+                          <span className="assessment-date-pill">
+                            <MdCalendarToday size={12} /> {format(new Date(item.scheduledAt), 'dd/MM/yyyy')}
+                          </span>
+                          <Badge variant={item.assessmentType === 'exam' ? 'primary' : 'secondary'}>
+                            {item.assessmentType === 'exam' ? 'Prova' : 'Exercício'}
+                          </Badge>
+                          <Badge variant={item.grade !== null && item.grade !== undefined ? 'success' : 'warning'}>
+                            {item.grade !== null && item.grade !== undefined ? 'Concluída' : 'Sem Nota'}
+                          </Badge>
+                        </div>
                       </div>
 
-                      {item.notes && (
-                        <span className="detail-meta" style={{ marginTop: '4px' }}>
-                          Obs: {item.notes}
-                        </span>
-                      )}
-
-                      <div className="teacher-assessment-actions-row">
-                        <button className="icon-btn" onClick={() => openManualModal(item.assessmentType, item)} title="Editar"><MdEdit /></button>
-                        <button className="icon-btn icon-btn-danger" onClick={() => handleDeleteManual(item.assessmentType, item.id)} title="Excluir"><MdDelete /></button>
+                      <div className="teacher-assessment-right">
+                        <GradeCircle grade={item.grade} maxGrade={item.maxGrade} size="lg" />
                       </div>
                     </div>
 
-                    <div className="teacher-assessment-right">
-                      <GradeCircle grade={item.grade} maxGrade={item.maxGrade} size="lg" />
+                    {item.notes && (
+                      <span className="detail-meta teacher-assessment-notes">
+                        Obs: {item.notes}
+                      </span>
+                    )}
+
+                    <div className="teacher-assessment-actions-row">
+                      <button className="icon-btn" onClick={() => openManualModal(item.assessmentType, item)} title="Editar"><MdEdit /></button>
+                      <button className="icon-btn icon-btn-danger" onClick={() => handleDeleteManual(item.assessmentType, item.id)} title="Excluir"><MdDelete /></button>
                     </div>
                   </Card>
                 ));

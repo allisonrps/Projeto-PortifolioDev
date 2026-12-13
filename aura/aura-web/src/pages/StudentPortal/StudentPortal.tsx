@@ -912,13 +912,6 @@ export default function StudentPortalPage() {
                               </Badge>
                             )}
                           </div>
-
-                          {item.notes && (
-                            <div className="assessment-notes-part" style={{ marginTop: '10px', borderTop: '1px solid var(--border-color)', paddingTop: '8px' }}>
-                              <MdNotes className="notes-icon" />
-                              <p>{item.notes}</p>
-                            </div>
-                          )}
                         </div>
 
                         {/* Coluna Direita: Círculo Grande da Nota */}
@@ -926,6 +919,13 @@ export default function StudentPortalPage() {
                           <GradeCircle grade={item.grade} maxGrade={item.maxGrade} size="lg" />
                         </div>
                       </div>
+
+                      {item.notes && (
+                        <div className="assessment-notes-part">
+                          <MdNotes className="notes-icon" />
+                          <p>{item.notes}</p>
+                        </div>
+                      )}
 
                       {/* Botão claro de ação para atividades online */}
                       {item.isOnline && (

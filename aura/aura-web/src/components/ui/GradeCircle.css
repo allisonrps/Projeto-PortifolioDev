@@ -100,32 +100,56 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 10px;
+  padding: 3px 9px;
   border-radius: var(--radius-full, 999px);
   font-size: 11.5px;
   font-weight: 700;
+  line-height: 1.4;
   color: var(--text-secondary);
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
   white-space: nowrap;
 }
 
+.assessment-delivered-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-full, 999px);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  white-space: nowrap;
+}
+
 @media (max-width: 576px) {
   .grade-circle-lg {
-    width: 64px;
-    height: 64px;
+    width: 62px;
+    height: 62px;
   }
   .grade-circle-lg .grade-circle-value {
-    font-size: 19px;
+    font-size: 18px;
   }
   .grade-circle-md {
-    width: 58px;
-    height: 58px;
+    width: 56px;
+    height: 56px;
   }
   .grade-circle-md .grade-circle-value {
-    font-size: 17px;
+    font-size: 16px;
+  }
+  .grade-circle-divider {
+    width: 24px;
   }
   .grade-circle-max {
     font-size: 10px;
+  }
+  .assessment-date-pill,
+  .assessment-delivered-pill {
+    font-size: 10.5px;
+    padding: 2px 7px;
   }
 }

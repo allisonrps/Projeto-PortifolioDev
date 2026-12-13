@@ -394,6 +394,16 @@
 }
 
 @media (max-width: 600px) {
+  .portal-assessment-main-row {
+    gap: 10px;
+  }
+  .assessment-pills-row {
+    gap: 5px;
+  }
+  .assessment-pills-row .badge {
+    font-size: 10.5px;
+    padding: 2px 7px;
+  }
   .assessment-online-actions {
     justify-content: stretch;
   }
