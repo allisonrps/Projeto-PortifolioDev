@@ -276,11 +276,29 @@
 .modal-form { display: flex; flex-direction: column; gap: var(--space-md); }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
 
-@media (max-width: 1024px) {
+/* Tablet: Nome na primeira linha; pílulas e botões de ação na segunda linha */
+@media (max-width: 1180px) and (min-width: 641px) {
   .students-list {
     padding-left: 48px;
   }
+  .student-row-card {
+    padding: 14px 20px 14px 18px !important;
+  }
+  .student-row-content {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 16px;
+    row-gap: 10px;
+    align-items: center;
+  }
+  .student-row-header-part {
+    display: contents;
+  }
   .student-row-avatar-wrap {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: center;
     margin-left: -52px;
   }
   .student-row-avatar-wrap .avatar {
@@ -292,11 +310,34 @@
     font-size: 28px !important;
   }
   .student-row-name {
-    font-size: 20px;
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 21px;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.25;
+  }
+  .student-row-details-part {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .student-tags {
+    gap: 6px;
   }
   .student-tags .badge {
     font-size: 13px;
     padding: 3px 10px;
+  }
+  .student-row-actions {
+    gap: 6px;
+    margin-left: auto;
   }
   .icon-btn {
     width: 34px;
@@ -305,7 +346,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .form-row { grid-template-columns: 1fr; }
   .students-list {
     padding-left: 42px;

@@ -671,29 +671,37 @@ export default function StudentPortalPage() {
           <button
             className={`portal-tab-btn ${activeTab === 'sheets' ? 'active' : ''}`}
             onClick={() => setActiveTab('sheets')}
+            title="Fichas"
+            aria-label="Fichas"
           >
-            <MdMenuBook /> <span>Fichas</span>
+            <MdMenuBook className="portal-tab-icon" /> <span className="portal-tab-label">Fichas</span>
             <span className="portal-tab-badge">{sheets.length}</span>
           </button>
           <button
             className={`portal-tab-btn ${activeTab === 'assessments' ? 'active' : ''}`}
             onClick={() => setActiveTab('assessments')}
+            title="Atividades"
+            aria-label="Atividades"
           >
-            <MdAssignmentTurnedIn /> <span>Atividades</span>
+            <MdAssignmentTurnedIn className="portal-tab-icon" /> <span className="portal-tab-label">Atividades</span>
             <span className="portal-tab-badge">{assessments.length}</span>
           </button>
           <button
             className={`portal-tab-btn ${activeTab === 'certificates' ? 'active' : ''}`}
             onClick={() => setActiveTab('certificates')}
+            title="Certificados"
+            aria-label="Certificados"
           >
-            <MdCardMembership /> <span>Certificados</span>
+            <MdCardMembership className="portal-tab-icon" /> <span className="portal-tab-label">Certificados</span>
             <span className="portal-tab-badge">{certificates.length}</span>
           </button>
           <button
             className={`portal-tab-btn ${activeTab === 'messages' ? 'active' : ''}`}
             onClick={() => setActiveTab('messages')}
+            title="Mensagens"
+            aria-label="Mensagens"
           >
-            <MdChat /> <span>Mensagens</span>
+            <MdChat className="portal-tab-icon" /> <span className="portal-tab-label">Mensagens</span>
             <span className={`portal-tab-badge ${chatUnreadCount > 0 ? 'unread' : ''}`}>
               {chatUnreadCount > 0 ? chatUnreadCount : chatMessages.length}
             </span>
@@ -701,8 +709,10 @@ export default function StudentPortalPage() {
           <button
             className={`portal-tab-btn ${activeTab === 'options' ? 'active' : ''}`}
             onClick={() => setActiveTab('options')}
+            title="Opções"
+            aria-label="Opções"
           >
-            <MdTune /> <span>Opções</span>
+            <MdTune className="portal-tab-icon" /> <span className="portal-tab-label">Opções</span>
           </button>
         </div>
 
