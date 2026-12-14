@@ -75,6 +75,16 @@ public static class DemoDataSeeder
             await db.SaveChangesAsync();
         }
 
+        // Nunca sobrescrever ou apagar horários/aulas se a conta já possui dados reais/editados
+        if (!force)
+        {
+            var hasAnyStudents = await db.Students
+                .IgnoreQueryFilters()
+                .AnyAsync(s => s.ProfessorId == professor.Id);
+            if (hasAnyStudents)
+                return;
+        }
+
         var now = DateTime.UtcNow;
 
         // 1. Matérias e Níveis (3 Matérias coerentes para um professor de Idiomas e Business)
@@ -505,8 +515,8 @@ public static class DemoDataSeeder
 
             createdStudents.Add(student);
 
-            // 4. Horários Semanais Fixos (Schedule) - Distribuídos de Segunda a Sábado
-            var existingSchedules = await db.Schedules.Where(sc => sc.StudentId == student.Id).ToListAsync();
+            // 4. Horários Semanais Fixos (Schedule) - preserva horários vinculados a turmas
+            var existingSchedules = await db.Schedules.Where(sc => sc.StudentId == student.Id && sc.ClassGroupId == null).ToListAsync();
             db.Schedules.RemoveRange(existingSchedules);
 
             db.Schedules.Add(new Schedule
@@ -524,8 +534,8 @@ public static class DemoDataSeeder
                 UpdatedAt = now
             });
 
-            // 5. Histórico de Aulas (Passadas e Futuras) no dia correto da semana do aluno
-            var existingLessons = await db.Lessons.Where(l => l.StudentId == student.Id).ToListAsync();
+            // 5. Histórico de Aulas (Passadas e Futuras) - preserva aulas vinculadas a turmas
+            var existingLessons = await db.Lessons.Where(l => l.StudentId == student.Id && l.ClassGroupId == null).ToListAsync();
             db.Lessons.RemoveRange(existingLessons);
 
             // 4 aulas passadas realizadas

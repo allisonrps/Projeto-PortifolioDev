@@ -396,8 +396,8 @@ using (var scope = app.Services.CreateScope())
             }
         }
 
-        // Popula automaticamente dados de demonstracao profissionais para allison_rps@hotmail.com
-        Aura.Infrastructure.Data.DemoDataSeeder.SeedAllisonAccountAsync(db, force: true).GetAwaiter().GetResult();
+        // Popula dados iniciais de demonstracao apenas se a conta allison_rps@hotmail.com ainda estiver vazia
+        Aura.Infrastructure.Data.DemoDataSeeder.SeedAllisonAccountAsync(db, force: false).GetAwaiter().GetResult();
     }
     catch (Exception ex)
     {
