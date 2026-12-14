@@ -8,6 +8,8 @@ import LandingPage from './pages/Landing/Landing';
 import DashboardPage from './pages/Dashboard/Dashboard';
 import StudentsPage from './pages/Students/Students';
 import StudentDetailPage from './pages/Students/StudentDetail';
+import ClassesPage from './pages/Classes/Classes';
+import ClassDetailPage from './pages/Classes/ClassDetail';
 import SubjectsPage from './pages/Subjects/Subjects';
 import SchedulePage from './pages/Schedule/Schedule';
 import SettingsPage from './pages/Settings/Settings';
@@ -44,6 +46,8 @@ export default function App() {
               <Route path="/statistics" element={<StatisticsPage />} />
               <Route path="/students" element={<StudentsPage />} />
               <Route path="/students/:id" element={<StudentDetailPage />} />
+              <Route path="/classes" element={<ClassesPage />} />
+              <Route path="/classes/:id" element={<ClassDetailPage />} />
               <Route path="/subjects" element={<SubjectsPage />} />
               <Route path="/schedule" element={<SchedulePage />} />
               <Route path="/finance" element={<FinancePage />} />

@@ -11,7 +11,10 @@ public class Schedule : BaseEntity
     public bool IsRecurring { get; set; } = true;
     public DateTime ValidFrom { get; set; }
     public DateTime? ValidUntil { get; set; }
+    public Guid? ClassGroupId { get; set; }
+    public Guid? GroupScheduleId { get; set; }
 
     public virtual Professor Professor { get; set; } = null!;
     public virtual Student Student { get; set; } = null!;
+    public virtual ClassGroup? ClassGroup { get; set; }
 }

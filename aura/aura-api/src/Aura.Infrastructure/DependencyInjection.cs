@@ -52,6 +52,7 @@ public static class DependencyInjection
         services.AddScoped<IClassSheetService, ClassSheetService>();
         services.AddScoped<ISubscriptionService, SubscriptionService>();
         services.AddScoped<IAdminService, AdminService>();
+        services.AddScoped<IClassGroupService, ClassGroupService>();
 
         // AutoMapper
         services.AddAutoMapper(cfg =>

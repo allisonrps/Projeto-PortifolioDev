@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
-  MdDashboard, MdPeople, MdMenuBook, MdCalendarMonth, MdSettings,
+  MdDashboard, MdPeople, MdGroups, MdMenuBook, MdCalendarMonth, MdSettings,
   MdLogout, MdAttachMoney, MdClose, MdAssignment, MdPieChart
 } from 'react-icons/md';
 import { useAuth } from '../../contexts/AuthContext';
@@ -13,6 +13,7 @@ interface SidebarProps { isOpen: boolean; onClose: () => void; }
 const navItems = [
   { to: '/dashboard', icon: <MdDashboard />, label: 'Dashboard' },
   { to: '/students', icon: <MdPeople />, label: 'Alunos' },
+  { to: '/classes', icon: <MdGroups />, label: 'Turmas' },
   { to: '/subjects', icon: <MdMenuBook />, label: 'Matérias' },
   { to: '/schedule', icon: <MdCalendarMonth />, label: 'Agenda' },
   { to: '/activities', icon: <MdAssignment />, label: 'Atividades Online' },

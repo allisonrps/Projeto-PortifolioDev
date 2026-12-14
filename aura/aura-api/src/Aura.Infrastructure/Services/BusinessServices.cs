@@ -273,6 +273,7 @@ public class DashboardService : IDashboardService
             .AsNoTracking()
             .Include(l => l.Student).ThenInclude(s => s.Subject)
             .Include(l => l.Student).ThenInclude(s => s.Level)
+            .Include(l => l.ClassGroup)
             .Where(l => l.ProfessorId == professorId && !l.IsDeleted)
             .ToListAsync();
 
@@ -281,7 +282,13 @@ public class DashboardService : IDashboardService
                      && (l.Student.IsActive || l.Status != "scheduled"))
             .ToList();
 
-        var todayLessons = allProfessorLessons
+        // Deduplica aulas de turma (mesmo GroupLessonId) para carga horária, agenda de hoje e próximas aulas
+        var dedupedProfessorLessons = allProfessorLessons
+            .GroupBy(l => l.GroupLessonId ?? l.Id)
+            .Select(g => g.OrderBy(l => l.Status == "completed" ? 0 : l.Status == "scheduled" ? 1 : 2).First())
+            .ToList();
+
+        var todayLessons = dedupedProfessorLessons
             .Where(l => l.ScheduledAt >= todayStart && l.ScheduledAt <= todayEnd && l.Status == "scheduled")
             .OrderBy(l => l.ScheduledAt)
             .ToList();
@@ -289,13 +296,13 @@ public class DashboardService : IDashboardService
         Lesson? nextUpcomingLesson = null;
         if (todayLessons.Count == 0)
         {
-            nextUpcomingLesson = allProfessorLessons
+            nextUpcomingLesson = dedupedProfessorLessons
                 .Where(l => l.ScheduledAt > todayEnd && l.Status == "scheduled")
                 .OrderBy(l => l.ScheduledAt)
                 .FirstOrDefault();
         }
 
-        var pendingPreviousLessons = allProfessorLessons
+        var pendingPreviousLessons = dedupedProfessorLessons
             .Where(l => l.ScheduledAt < todayStart && l.Status == "scheduled")
             .OrderBy(l => l.ScheduledAt)
             .ToList();
@@ -350,13 +357,13 @@ public class DashboardService : IDashboardService
 
         var startOfMonth = new DateTime(selectedYear, selectedMonth, 1, 0, 0, 0, DateTimeKind.Utc);
         var endOfMonth = startOfMonth.AddMonths(1);
-        var monthlyLessons = allProfessorLessons
+        var monthlyLessons = dedupedProfessorLessons
             .Where(l => l.ScheduledAt >= startOfMonth && l.ScheduledAt < endOfMonth)
             .ToList();
 
         var startOfYear = new DateTime(selectedYear, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var endOfYear = startOfYear.AddYears(1);
-        var yearlyLessons = allProfessorLessons
+        var yearlyLessons = dedupedProfessorLessons
             .Where(l => l.ScheduledAt >= startOfYear && l.ScheduledAt < endOfYear)
             .ToList();
 
@@ -551,6 +558,22 @@ public class DashboardService : IDashboardService
 
         var totalUnreadMessagesCount = unreadMessagesRaw.Count;
 
+        var pendingPreviousLessonsDtos = _mapper.Map<List<LessonResponseDto>>(pendingPreviousLessons);
+        foreach (var dto in todayLessonsDtos)
+        {
+            if (!string.IsNullOrWhiteSpace(dto.ClassGroupName))
+                dto.StudentName = $"Turma: {dto.ClassGroupName}";
+        }
+        if (nextUpcomingLessonDto != null && !string.IsNullOrWhiteSpace(nextUpcomingLessonDto.ClassGroupName))
+        {
+            nextUpcomingLessonDto.StudentName = $"Turma: {nextUpcomingLessonDto.ClassGroupName}";
+        }
+        foreach (var dto in pendingPreviousLessonsDtos)
+        {
+            if (!string.IsNullOrWhiteSpace(dto.ClassGroupName))
+                dto.StudentName = $"Turma: {dto.ClassGroupName}";
+        }
+
         return new DashboardDto
         {
             TotalStudents = totalStudents,
@@ -569,7 +592,7 @@ public class DashboardService : IDashboardService
             YearlyLessonStatusStats = yearlyLessonStatusStats,
             MonthlyEffectivenessRate = monthlyEffectivenessRate,
             YearlyEffectivenessRate = yearlyEffectivenessRate,
-            PendingPreviousLessons = _mapper.Map<List<LessonResponseDto>>(pendingPreviousLessons),
+            PendingPreviousLessons = pendingPreviousLessonsDtos,
             PendingCorrections = pendingCorrections,
             CompletedActivities = completedActivities,
             PendingPayments = pendingPayments,

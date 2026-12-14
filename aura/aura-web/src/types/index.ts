@@ -194,6 +194,9 @@ export interface Lesson {
   studentName?: string;
   subjectName?: string;
   levelName?: string;
+  classGroupId?: string | null;
+  groupLessonId?: string | null;
+  classGroupName?: string | null;
   lastLessonDate?: string;
   lastLessonTitle?: string;
   lastLessonNotes?: string;
@@ -457,4 +460,126 @@ export interface StudentUnreadSummary {
   unreadCount: number;
   lastMessageContent: string;
   lastMessageDate: string;
+}
+
+
+export interface ClassGroupMember {
+  studentId: string;
+  name: string;
+  photoUrl?: string | null;
+  isActive: boolean;
+  subjectName?: string | null;
+  levelName?: string | null;
+  attendanceRate: number;
+  averageGrade?: number | null;
+  joinedAt: string;
+}
+
+export interface ClassGroup {
+  id: string;
+  professorId: string;
+  subjectId: string;
+  levelId: string;
+  name: string;
+  description?: string | null;
+  subjectName?: string | null;
+  levelName?: string | null;
+  isActive: boolean;
+  membersCount: number;
+  attendanceRate: number;
+  averageGrade?: number | null;
+  membersPreview: ClassGroupMember[];
+  createdAt: string;
+}
+
+export interface ClassGroupLessonAttendance {
+  lessonId: string;
+  studentId: string;
+  studentName: string;
+  studentPhotoUrl?: string | null;
+  status: 'scheduled' | 'completed' | 'cancelled' | 'holiday';
+}
+
+export interface ClassGroupLesson {
+  groupLessonId: string;
+  classGroupId: string;
+  title?: string | null;
+  scheduledAt: string;
+  durationMinutes: number;
+  status: 'scheduled' | 'completed' | 'cancelled' | 'holiday';
+  notes?: string | null;
+  presentCount: number;
+  absentCount: number;
+  totalCount: number;
+  attendances: ClassGroupLessonAttendance[];
+}
+
+export interface ClassGroupSchedule {
+  groupScheduleId: string;
+  classGroupId: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  frequency: string;
+  isRecurring: boolean;
+  validFrom: string;
+  validUntil?: string | null;
+  studentCount: number;
+}
+
+export interface ClassGroupOnlineActivityItem {
+  studentActivityId: string;
+  studentId: string;
+  studentName: string;
+  studentPhotoUrl?: string | null;
+  status: 'pending' | 'completed' | 'corrigir';
+  grade?: number | null;
+  maxGrade: number;
+  completedAt?: string | null;
+}
+
+export interface ClassGroupOnlineActivityBatch {
+  batchId: string;
+  templateActivityId: string;
+  title: string;
+  type: 'exam' | 'exercise';
+  scheduledAt: string;
+  maxGrade: number;
+  totalStudents: number;
+  completedCount: number;
+  pendingGradingCount: number;
+  averageGrade?: number | null;
+  items: ClassGroupOnlineActivityItem[];
+}
+
+export interface ClassGroupManualAssessmentItem {
+  id: string;
+  studentId: string;
+  studentName: string;
+  studentPhotoUrl?: string | null;
+  grade?: number | null;
+  maxGrade: number;
+  notes?: string | null;
+}
+
+export interface ClassGroupManualAssessmentBatch {
+  batchId: string;
+  assessmentType: 'exam' | 'exercise';
+  title: string;
+  scheduledAt: string;
+  maxGrade: number;
+  notes?: string | null;
+  totalStudents: number;
+  gradedCount: number;
+  averageGrade?: number | null;
+  items: ClassGroupManualAssessmentItem[];
+}
+
+export interface ClassGroupDetail extends ClassGroup {
+  members: ClassGroupMember[];
+  lessons: ClassGroupLesson[];
+  schedules: ClassGroupSchedule[];
+  onlineActivities: ClassGroupOnlineActivityBatch[];
+  manualAssessments: ClassGroupManualAssessmentBatch[];
+  releasedSheetIds: string[];
 }

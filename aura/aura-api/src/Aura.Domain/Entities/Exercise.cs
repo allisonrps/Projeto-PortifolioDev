@@ -8,6 +8,8 @@ public class Exercise : BaseEntity
     public string? Notes { get; set; }
     public decimal? Grade { get; set; }
     public decimal MaxGrade { get; set; } = 10;
+    public Guid? ClassGroupId { get; set; }
+    public Guid? GroupAssessmentBatchId { get; set; }
 
     public virtual Student Student { get; set; } = null!;
 }

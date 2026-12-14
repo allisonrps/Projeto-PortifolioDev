@@ -10,15 +10,20 @@ export default function Header({ title, onMenuClick }: HeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const isSubPage = location.pathname.startsWith('/students/') && location.pathname !== '/students';
+  const isStudentSubPage = location.pathname.startsWith('/students/') && location.pathname !== '/students';
+  const isClassSubPage = location.pathname.startsWith('/classes/') && location.pathname !== '/classes';
+  const isSubPage = isStudentSubPage || isClassSubPage;
+  const backTarget = isClassSubPage ? '/classes' : '/students';
+  const backTitle = isClassSubPage ? 'Voltar para Turmas' : 'Voltar para Alunos';
+  const subPageTitle = isClassSubPage ? 'Detalhes da Turma' : 'Detalhes do Aluno';
 
   return (
     <header className="header">
       {isSubPage ? (
         <button 
           className="header-back-btn" 
-          onClick={() => navigate('/students')} 
-          title="Voltar para Alunos" 
+          onClick={() => navigate(backTarget)} 
+          title={backTitle} 
           style={{ 
             background: 'none', 
             border: 'none', 
@@ -38,7 +43,7 @@ export default function Header({ title, onMenuClick }: HeaderProps) {
       ) : (
         <button className="header-menu" onClick={onMenuClick}><MdMenu /></button>
       )}
-      <h1 className="header-title">{isSubPage ? 'Detalhes do Aluno' : title}</h1>
+      <h1 className="header-title">{isSubPage ? subPageTitle : title}</h1>
       <div className="header-actions">
         <button className="theme-toggle" onClick={toggleTheme} title={theme === 'dark' ? 'Modo claro' : 'Modo escuro'}>
           {theme === 'dark' ? <MdLightMode /> : <MdDarkMode />}

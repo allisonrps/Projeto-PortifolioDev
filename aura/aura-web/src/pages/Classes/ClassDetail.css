@@ -1,0 +1,509 @@
+.class-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.class-header-card {
+  padding-bottom: 12px !important;
+}
+
+.class-header-top {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+}
+
+.class-emblem-large {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52px;
+  flex-shrink: 0;
+  box-shadow: 0 10px 28px rgba(var(--accent-primary-rgb), 0.35);
+}
+
+.class-header-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.class-header-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.class-header-name {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.15;
+  word-break: break-word;
+}
+
+.class-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.class-header-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.class-header-description {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.class-dials-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* 5-Tab Bar */
+.class-detail-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  margin-top: 18px;
+  padding-top: 14px;
+  padding-bottom: 4px;
+  border-top: 1px solid var(--border-color);
+}
+
+.class-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* Members List */
+.class-members-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.class-member-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px !important;
+}
+
+.class-member-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.class-member-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.class-member-info strong {
+  font-size: 15px;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.class-member-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.class-member-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Lessons List */
+.class-lesson-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px;
+}
+
+.class-lesson-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.class-lesson-header-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.class-lesson-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Attendance Checklist inside Lesson Modal */
+.class-attendance-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+}
+
+.class-attendance-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.class-attendance-summary {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.class-attendance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.class-attendance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-color);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+
+.class-attendance-row.present {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.class-attendance-row.absent {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.08);
+  opacity: 0.85;
+}
+
+.class-attendance-student {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.class-attendance-student strong {
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+
+.attendance-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.attendance-pill.present {
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.15);
+}
+
+.attendance-pill.absent {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.15);
+}
+
+/* Batch student grades list inside Activities Tab */
+.class-batch-students-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+  width: 100%;
+}
+
+.class-batch-student-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+}
+
+.class-batch-student-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.class-batch-student-left strong {
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+
+.class-batch-student-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Manual Grades Modal List */
+.class-manual-grades-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.class-manual-grades-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+}
+
+.class-manual-grade-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+}
+
+.class-manual-grade-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.class-grade-number-input {
+  width: 76px !important;
+  text-align: center;
+  font-weight: 700;
+  padding: 6px 8px !important;
+}
+
+.class-grade-max-suffix {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* Sheets Tab */
+.class-sheets-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.class-sheet-group-card {
+  padding: var(--space-md) !important;
+}
+
+.class-sheet-group-title {
+  margin: 0 0 12px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.class-sheets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.class-sheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  flex-wrap: wrap;
+}
+
+.class-sheet-row-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.class-sync-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .class-header-top {
+    flex-direction: column;
+    text-align: center;
+    gap: 14px;
+  }
+  .class-header-info {
+    align-items: center;
+    width: 100%;
+  }
+  .class-header-title-row {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .class-header-pills,
+  .class-dials-row {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 1180px) and (min-width: 641px) {
+  .class-detail-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .class-detail-tabs .tab-btn {
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px 4px 6px;
+    position: relative;
+  }
+  .class-detail-tabs .tab-icon {
+    font-size: 22px;
+  }
+  .class-detail-tabs .tab-label {
+    font-size: 11px;
+    white-space: normal;
+    text-align: center;
+  }
+  .class-detail-tabs .tab-count {
+    position: absolute;
+    top: 2px;
+    right: calc(50% - 22px);
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .class-emblem-large {
+    width: 84px;
+    height: 84px;
+    font-size: 38px;
+  }
+  .class-header-name {
+    font-size: 24px;
+  }
+  .class-detail-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .class-detail-tabs .tab-btn {
+    position: relative;
+    padding: 10px 2px;
+    min-height: 48px;
+    flex: initial;
+    min-width: 0;
+  }
+  .class-detail-tabs .tab-label {
+    display: none;
+  }
+  .class-detail-tabs .tab-icon {
+    font-size: 24px;
+  }
+  .class-detail-tabs .tab-count {
+    position: absolute;
+    top: 2px;
+    right: calc(50% - 22px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 9.5px;
+  }
+  .class-member-card {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .class-member-right {
+    justify-content: flex-end;
+    border-top: 1px solid var(--border-color);
+    padding-top: 8px;
+  }
+}

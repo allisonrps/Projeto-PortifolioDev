@@ -599,3 +599,105 @@
     text-align: center !important;
   }
 }
+
+/* Destaque para pílula única de Turma na Agenda */
+.lesson-card-item.is-class-group-pill {
+  border-left-width: 4px;
+  box-shadow: 0 2px 10px rgba(var(--accent-primary-rgb), 0.18);
+}
+
+.schedule-group-icon {
+  font-size: 13px;
+  vertical-align: -2px;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+.day-lesson-avatar.group-avatar {
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  color: #ffffff;
+}
+
+.day-lesson-group-count {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+/* Chamada rápida no modal da Agenda */
+.schedule-attendance-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+}
+
+.schedule-attendance-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.schedule-attendance-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.schedule-attendance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.schedule-attendance-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-color);
+  cursor: pointer;
+  user-select: none;
+  font-size: 13.5px;
+}
+
+.schedule-attendance-item.present {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.schedule-attendance-item.absent {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.08);
+  opacity: 0.85;
+}
+
+.schedule-att-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.schedule-att-pill.present {
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.15);
+}
+
+.schedule-att-pill.absent {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.15);
+}

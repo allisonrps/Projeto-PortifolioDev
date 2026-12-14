@@ -13,6 +13,9 @@ public class LessonResponseDto
     public string? StudentName { get; set; }
     public string? SubjectName { get; set; }
     public string? LevelName { get; set; }
+    public Guid? ClassGroupId { get; set; }
+    public Guid? GroupLessonId { get; set; }
+    public string? ClassGroupName { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? LastLessonDate { get; set; }
     public string? LastLessonTitle { get; set; }

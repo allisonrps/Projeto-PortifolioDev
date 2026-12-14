@@ -64,7 +64,8 @@ public class MappingProfile : Profile
         CreateMap<Lesson, LessonResponseDto>()
             .ForMember(d => d.StudentName, o => o.MapFrom(s => s.Student != null ? s.Student.Name : null))
             .ForMember(d => d.SubjectName, o => o.MapFrom(s => s.Student != null && s.Student.Subject != null ? s.Student.Subject.Name : null))
-            .ForMember(d => d.LevelName, o => o.MapFrom(s => s.Student != null && s.Student.Level != null ? s.Student.Level.Name : null));
+            .ForMember(d => d.LevelName, o => o.MapFrom(s => s.Student != null && s.Student.Level != null ? s.Student.Level.Name : null))
+            .ForMember(d => d.ClassGroupName, o => o.MapFrom(s => s.ClassGroup != null ? s.ClassGroup.Name : null));
         CreateMap<CreateLessonDto, Lesson>();
         CreateMap<UpdateLessonDto, Lesson>()
             .ForAllMembers(o => o.Condition((src, dest, srcMember) => srcMember != null));

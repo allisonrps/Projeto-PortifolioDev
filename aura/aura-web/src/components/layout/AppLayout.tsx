@@ -9,6 +9,7 @@ import './AppLayout.css';
 const pageTitles: Record<string, string> = {
   '/dashboard': 'Dashboard',
   '/students': 'Alunos',
+  '/classes': 'Turmas',
   '/subjects': 'Matérias',
   '/schedule': 'Agenda',
   '/settings': 'Configurações',

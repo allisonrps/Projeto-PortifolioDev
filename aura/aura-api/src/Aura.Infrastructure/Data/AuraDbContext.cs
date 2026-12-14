@@ -28,6 +28,8 @@ public class AuraDbContext : DbContext
     public DbSet<PlatformSetting> PlatformSettings => Set<PlatformSetting>();
     public DbSet<Certificate> Certificates => Set<Certificate>();
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
+    public DbSet<ClassGroup> ClassGroups => Set<ClassGroup>();
+    public DbSet<ClassGroupStudent> ClassGroupStudents => Set<ClassGroupStudent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -56,6 +58,7 @@ public class AuraDbContext : DbContext
         modelBuilder.Entity<ManualFinanceEntry>().HasQueryFilter(e => !e.IsDeleted);
         modelBuilder.Entity<Certificate>().HasQueryFilter(e => !e.IsDeleted);
         modelBuilder.Entity<ChatMessage>().HasQueryFilter(e => !e.IsDeleted);
+        modelBuilder.Entity<ClassGroup>().HasQueryFilter(e => !e.IsDeleted);
 
         // Professor
         modelBuilder.Entity<Professor>(e =>
@@ -137,6 +140,9 @@ public class AuraDbContext : DbContext
             e.HasIndex(l => new { l.StudentId, l.IsDeleted, l.ScheduledAt });
             e.HasOne(l => l.Student).WithMany(s => s.Lessons).HasForeignKey(l => l.StudentId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(l => l.Professor).WithMany(p => p.Lessons).HasForeignKey(l => l.ProfessorId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(l => l.ClassGroup).WithMany().HasForeignKey(l => l.ClassGroupId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(l => new { l.ClassGroupId, l.IsDeleted, l.ScheduledAt });
+            e.HasIndex(l => l.GroupLessonId);
         });
 
         // MonthlyPayment
@@ -184,6 +190,9 @@ public class AuraDbContext : DbContext
             e.HasIndex(s => new { s.StudentId, s.IsDeleted });
             e.HasOne(s => s.Professor).WithMany(p => p.Schedules).HasForeignKey(s => s.ProfessorId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(s => s.Student).WithMany().HasForeignKey(s => s.StudentId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(s => s.ClassGroup).WithMany().HasForeignKey(s => s.ClassGroupId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(s => new { s.ClassGroupId, s.IsDeleted });
+            e.HasIndex(s => s.GroupScheduleId);
         });
 
         // Holiday
@@ -275,6 +284,26 @@ public class AuraDbContext : DbContext
             e.HasKey(ps => ps.Key);
             e.Property(ps => ps.Key).HasMaxLength(100).IsRequired();
             e.Property(ps => ps.Value).IsRequired();
+        });
+
+        // ClassGroup (Turmas)
+        modelBuilder.Entity<ClassGroup>(e =>
+        {
+            e.Property(cg => cg.Name).HasMaxLength(200).IsRequired();
+            e.Property(cg => cg.Description).HasMaxLength(1000);
+            e.HasIndex(cg => new { cg.ProfessorId, cg.IsDeleted, cg.IsActive });
+            e.HasOne(cg => cg.Professor).WithMany().HasForeignKey(cg => cg.ProfessorId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(cg => cg.Subject).WithMany().HasForeignKey(cg => cg.SubjectId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(cg => cg.Level).WithMany().HasForeignKey(cg => cg.LevelId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // ClassGroupStudent (N:N Turma <-> Aluno)
+        modelBuilder.Entity<ClassGroupStudent>(e =>
+        {
+            e.HasKey(cgs => new { cgs.ClassGroupId, cgs.StudentId });
+            e.HasIndex(cgs => cgs.StudentId);
+            e.HasOne(cgs => cgs.ClassGroup).WithMany(cg => cg.Members).HasForeignKey(cgs => cgs.ClassGroupId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(cgs => cgs.Student).WithMany().HasForeignKey(cgs => cgs.StudentId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 

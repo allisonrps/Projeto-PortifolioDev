@@ -243,6 +243,54 @@ using (var scope = app.Services.CreateScope())
             CREATE INDEX IF NOT EXISTS ""IX_Levels_SubjectId_IsDeleted"" ON aura.""Levels"" (""SubjectId"", ""IsDeleted"");
             CREATE INDEX IF NOT EXISTS ""IX_ClassSheets_LevelId_IsDeleted"" ON aura.""ClassSheets"" (""LevelId"", ""IsDeleted"");
             CREATE INDEX IF NOT EXISTS ""IX_ClassSheetStudents_ClassSheetId"" ON aura.""ClassSheetStudents"" (""ClassSheetId"");
+
+            -- Sistema de Turmas (ClassGroups e ClassGroupStudents)
+            CREATE TABLE IF NOT EXISTS aura.""ClassGroups"" (
+                ""Id"" uuid NOT NULL,
+                ""ProfessorId"" uuid NOT NULL,
+                ""SubjectId"" uuid NOT NULL,
+                ""LevelId"" uuid NOT NULL,
+                ""Name"" character varying(200) NOT NULL,
+                ""Description"" character varying(1000) NULL,
+                ""IsActive"" boolean NOT NULL DEFAULT true,
+                ""CreatedAt"" timestamp without time zone NOT NULL,
+                ""UpdatedAt"" timestamp without time zone NULL,
+                ""IsDeleted"" boolean NOT NULL DEFAULT false,
+                CONSTRAINT ""PK_ClassGroups"" PRIMARY KEY (""Id""),
+                CONSTRAINT ""FK_ClassGroups_Professors_ProfessorId"" FOREIGN KEY (""ProfessorId"") REFERENCES aura.""Professors"" (""Id"") ON DELETE CASCADE,
+                CONSTRAINT ""FK_ClassGroups_Subjects_SubjectId"" FOREIGN KEY (""SubjectId"") REFERENCES aura.""Subjects"" (""Id"") ON DELETE RESTRICT,
+                CONSTRAINT ""FK_ClassGroups_Levels_LevelId"" FOREIGN KEY (""LevelId"") REFERENCES aura.""Levels"" (""Id"") ON DELETE RESTRICT
+            );
+
+            CREATE TABLE IF NOT EXISTS aura.""ClassGroupStudents"" (
+                ""ClassGroupId"" uuid NOT NULL,
+                ""StudentId"" uuid NOT NULL,
+                ""JoinedAt"" timestamp without time zone NOT NULL,
+                CONSTRAINT ""PK_ClassGroupStudents"" PRIMARY KEY (""ClassGroupId"", ""StudentId""),
+                CONSTRAINT ""FK_ClassGroupStudents_ClassGroups_ClassGroupId"" FOREIGN KEY (""ClassGroupId"") REFERENCES aura.""ClassGroups"" (""Id"") ON DELETE CASCADE,
+                CONSTRAINT ""FK_ClassGroupStudents_Students_StudentId"" FOREIGN KEY (""StudentId"") REFERENCES aura.""Students"" (""Id"") ON DELETE CASCADE
+            );
+
+            ALTER TABLE aura.""Lessons"" ADD COLUMN IF NOT EXISTS ""ClassGroupId"" uuid NULL;
+            ALTER TABLE aura.""Lessons"" ADD COLUMN IF NOT EXISTS ""GroupLessonId"" uuid NULL;
+            ALTER TABLE aura.""Schedules"" ADD COLUMN IF NOT EXISTS ""ClassGroupId"" uuid NULL;
+            ALTER TABLE aura.""Schedules"" ADD COLUMN IF NOT EXISTS ""GroupScheduleId"" uuid NULL;
+            ALTER TABLE aura.""StudentActivities"" ADD COLUMN IF NOT EXISTS ""ClassGroupId"" uuid NULL;
+            ALTER TABLE aura.""StudentActivities"" ADD COLUMN IF NOT EXISTS ""GroupActivityBatchId"" uuid NULL;
+            ALTER TABLE aura.""Exams"" ADD COLUMN IF NOT EXISTS ""ClassGroupId"" uuid NULL;
+            ALTER TABLE aura.""Exams"" ADD COLUMN IF NOT EXISTS ""GroupAssessmentBatchId"" uuid NULL;
+            ALTER TABLE aura.""Exercises"" ADD COLUMN IF NOT EXISTS ""ClassGroupId"" uuid NULL;
+            ALTER TABLE aura.""Exercises"" ADD COLUMN IF NOT EXISTS ""GroupAssessmentBatchId"" uuid NULL;
+
+            CREATE INDEX IF NOT EXISTS ""IX_ClassGroups_ProfessorId_IsDeleted_IsActive"" ON aura.""ClassGroups"" (""ProfessorId"", ""IsDeleted"", ""IsActive"");
+            CREATE INDEX IF NOT EXISTS ""IX_ClassGroupStudents_StudentId"" ON aura.""ClassGroupStudents"" (""StudentId"");
+            CREATE INDEX IF NOT EXISTS ""IX_Lessons_ClassGroupId_IsDeleted_ScheduledAt"" ON aura.""Lessons"" (""ClassGroupId"", ""IsDeleted"", ""ScheduledAt"");
+            CREATE INDEX IF NOT EXISTS ""IX_Lessons_GroupLessonId"" ON aura.""Lessons"" (""GroupLessonId"");
+            CREATE INDEX IF NOT EXISTS ""IX_Schedules_ClassGroupId_IsDeleted"" ON aura.""Schedules"" (""ClassGroupId"", ""IsDeleted"");
+            CREATE INDEX IF NOT EXISTS ""IX_Schedules_GroupScheduleId"" ON aura.""Schedules"" (""GroupScheduleId"");
+            CREATE INDEX IF NOT EXISTS ""IX_StudentActivities_GroupActivityBatchId"" ON aura.""StudentActivities"" (""GroupActivityBatchId"");
+            CREATE INDEX IF NOT EXISTS ""IX_Exams_GroupAssessmentBatchId"" ON aura.""Exams"" (""GroupAssessmentBatchId"");
+            CREATE INDEX IF NOT EXISTS ""IX_Exercises_GroupAssessmentBatchId"" ON aura.""Exercises"" (""GroupAssessmentBatchId"");
         ");
 
         // Garantir que a conta exclusiva do desenvolvedor (allison_rps@hotmail.com) exista e esteja ativa

@@ -9,6 +9,8 @@ public class StudentActivity : BaseEntity
     public decimal? Grade { get; set; }
     public decimal MaxGrade { get; set; } = 10;
     public string Status { get; set; } = "pending"; // "pending" or "completed"
+    public Guid? ClassGroupId { get; set; }
+    public Guid? GroupActivityBatchId { get; set; }
 
     public virtual Student Student { get; set; } = null!;
     public virtual TemplateActivity TemplateActivity { get; set; } = null!;

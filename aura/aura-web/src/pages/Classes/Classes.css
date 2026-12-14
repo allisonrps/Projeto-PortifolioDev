@@ -1,0 +1,243 @@
+.classes-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.classes-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.class-row-card {
+  padding: 16px 20px !important;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.class-row-card.is-archived {
+  opacity: 0.65;
+  border: 1px dashed var(--border-color);
+}
+
+.class-row-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.class-row-badge-circle {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(var(--accent-primary-rgb), 0.3);
+}
+
+.class-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.class-row-top-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.class-row-title-block {
+  min-width: 0;
+  flex: 1;
+}
+
+.class-row-name {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.class-row-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin: 3px 0 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.class-row-metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.class-members-chip {
+  color: var(--accent-primary) !important;
+  border-color: rgba(var(--accent-primary-rgb), 0.4) !important;
+  background: rgba(var(--accent-primary-rgb), 0.12) !important;
+}
+
+.class-row-bottom-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.class-row-tags-and-avatars {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.class-avatars-stack {
+  display: flex;
+  align-items: center;
+}
+
+.class-avatar-mini {
+  margin-left: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-card);
+  display: flex;
+}
+
+.class-avatar-mini:first-child {
+  margin-left: 0;
+}
+
+.class-avatar-mini .avatar {
+  width: 28px !important;
+  height: 28px !important;
+  font-size: 11px !important;
+}
+
+.class-avatar-extra {
+  margin-left: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+}
+
+.class-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Student multi-select picker inside modal */
+.class-student-picker {
+  display: flex;
+  flex-direction: column;
+}
+
+.class-student-picker-list {
+  max-height: 230px;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.class-student-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.class-student-picker-item:hover {
+  background: var(--bg-card);
+}
+
+.class-student-picker-item.selected {
+  background: rgba(var(--accent-primary-rgb), 0.12);
+  border-color: rgba(var(--accent-primary-rgb), 0.4);
+}
+
+.picker-checkbox {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 2px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.picker-checkbox.checked {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+.picker-student-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.picker-student-info strong {
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+
+.picker-student-info span {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+  .class-row-card {
+    padding: 14px !important;
+  }
+  .class-row-badge-circle {
+    width: 48px;
+    height: 48px;
+    font-size: 22px;
+  }
+  .class-row-name {
+    font-size: 17px;
+  }
+  .class-row-top-line {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .class-row-bottom-line {
+    border-top: 1px solid var(--border-color);
+    padding-top: 10px;
+  }
+}
