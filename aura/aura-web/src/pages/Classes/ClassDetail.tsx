@@ -4,7 +4,7 @@ import {
   MdGroups, MdCalendarToday, MdSchedule, MdAssignmentTurnedIn, MdSchool,
   MdAdd, MdEdit, MdDelete, MdCheck, MdCheckCircle, MdCancel, MdPercent,
   MdEmojiEvents, MdMenuBook, MdOpenInNew, MdPersonAdd, MdPersonRemove,
-  MdExpandMore, MdExpandLess, MdShare, MdEventBusy
+  MdExpandMore, MdExpandLess, MdShare, MdEventBusy, MdSwapVert
 } from 'react-icons/md';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -70,6 +70,9 @@ export default function ClassDetailPage() {
   const [savingMembers, setSavingMembers] = useState(false);
 
   // Lesson modal (shared notes/time + individual attendance — all present by default!)
+  const [selectedMonth, setSelectedMonth] = useState<string>(format(new Date(), 'MM'));
+  const [selectedYear, setSelectedYear] = useState<string>(format(new Date(), 'yyyy'));
+  const [lessonSortOrder, setLessonSortOrder] = useState<'asc' | 'desc'>('asc');
   const [lessonModalOpen, setLessonModalOpen] = useState(false);
   const [editingLesson, setEditingLesson] = useState<ClassGroupLesson | null>(null);
   const [lessonDate, setLessonDate] = useState(format(new Date(), 'yyyy-MM-dd'));
@@ -296,9 +299,11 @@ export default function ClassDetailPage() {
     setLessonModalOpen(true);
   };
 
-  const handleSaveLesson = async (e: FormEvent) => {
-    e.preventDefault();
+  const handleSaveLesson = async (e?: FormEvent, forceStatus?: 'scheduled' | 'completed' | 'cancelled' | 'holiday') => {
+    if (e) e.preventDefault();
     if (!id || !classGroup) return;
+
+    const effectiveStatus = forceStatus || lessonStatus;
 
     const [sh, sm] = lessonStartTime.split(':').map(Number);
     const [eh, em] = lessonEndTime.split(':').map(Number);
@@ -310,14 +315,14 @@ export default function ClassDetailPage() {
       ? editingLesson.attendances.map(a => a.studentId)
       : classGroup.members.filter(m => m.isActive).map(m => m.studentId);
 
-    const attendances = lessonStatus === 'completed'
+    const attendances = effectiveStatus === 'completed'
       ? memberIds.map(sid => ({
           studentId: sid,
           status: presentMap[sid] === false ? 'cancelled' : 'completed',
         }))
       : memberIds.map(sid => ({
           studentId: sid,
-          status: lessonStatus,
+          status: effectiveStatus,
         }));
 
     setSavingLesson(true);
@@ -327,7 +332,7 @@ export default function ClassDetailPage() {
           title: lessonTitle,
           scheduledAt,
           durationMinutes: diff,
-          status: lessonStatus,
+          status: effectiveStatus,
           notes: lessonNotes,
           attendances,
         });
@@ -337,7 +342,7 @@ export default function ClassDetailPage() {
           title: lessonTitle,
           scheduledAt,
           durationMinutes: diff,
-          status: lessonStatus,
+          status: effectiveStatus,
           notes: lessonNotes,
           attendances,
         });
@@ -781,70 +786,149 @@ export default function ClassDetailPage() {
       )}
 
       {/* TAB 2: AULAS */}
-      {tab === 'lessons' && (
-        <div className="class-tab-panel animate-fadeIn">
-          <div className="tab-toolbar">
-            <h3 style={{ margin: 0, fontSize: '16px' }}>Aulas da Turma</h3>
-            <button type="button" className="round-add-btn" onClick={openNewLessonModal} title="Nova Aula da Turma">
-              <MdAdd />
-            </button>
-          </div>
+      {tab === 'lessons' && (() => {
+        const availableYears = Array.from(new Set(
+          classGroup.lessons.map(l => format(new Date(l.scheduledAt), 'yyyy'))
+        )).sort().reverse();
 
-          {classGroup.lessons.length === 0 ? (
-            <Card className="empty-state">
-              <MdCalendarToday className="empty-icon" />
-              <p>Nenhuma aula registrada para esta turma ainda.</p>
-              <Button icon={<MdAdd />} onClick={openNewLessonModal}>Registrar Aula</Button>
-            </Card>
-          ) : (
-            <div className="detail-list">
-              {classGroup.lessons.map(lesson => {
-                const start = new Date(lesson.scheduledAt);
-                const end = new Date(start.getTime() + (lesson.durationMinutes || 60) * 60000);
-                return (
-                  <Card
-                    key={lesson.groupLessonId}
-                    className={`detail-item clickable status-${lesson.status} class-lesson-card`}
-                    onClick={() => openEditLessonModal(lesson)}
-                  >
-                    <div className="class-lesson-left">
-                      <div className="class-lesson-header-row">
-                        <strong className="lesson-title">
-                          {format(start, "dd/MM/yyyy '•' HH:mm", { locale: ptBR })} - {format(end, 'HH:mm')}
-                        </strong>
-                        {lesson.status === 'completed' ? (
-                          <Badge variant="success">
-                            Concluída ({lesson.presentCount}/{lesson.totalCount} presentes)
-                          </Badge>
-                        ) : lesson.status === 'cancelled' ? (
-                          <Badge variant="danger">Cancelada</Badge>
-                        ) : lesson.status === 'holiday' ? (
-                          <Badge variant="warning">Feriado</Badge>
-                        ) : (
-                          <Badge variant="info">Agendada</Badge>
+        const monthsList = [
+          { value: '01', label: 'Jan' },
+          { value: '02', label: 'Fev' },
+          { value: '03', label: 'Mar' },
+          { value: '04', label: 'Abr' },
+          { value: '05', label: 'Mai' },
+          { value: '06', label: 'Jun' },
+          { value: '07', label: 'Jul' },
+          { value: '08', label: 'Ago' },
+          { value: '09', label: 'Set' },
+          { value: '10', label: 'Out' },
+          { value: '11', label: 'Nov' },
+          { value: '12', label: 'Dez' },
+        ];
+
+        const filteredLessons = classGroup.lessons
+          .filter(l => {
+            const d = new Date(l.scheduledAt);
+            const m = format(d, 'MM');
+            const y = format(d, 'yyyy');
+            const monthMatch = selectedMonth === 'all' || m === selectedMonth;
+            const yearMatch = selectedYear === 'all' || y === selectedYear;
+            return monthMatch && yearMatch;
+          })
+          .sort((a, b) => {
+            const timeA = new Date(a.scheduledAt).getTime();
+            const timeB = new Date(b.scheduledAt).getTime();
+            return lessonSortOrder === 'desc' ? timeB - timeA : timeA - timeB;
+          });
+
+        return (
+          <div className="class-tab-panel animate-fadeIn">
+            <div className="tab-toolbar" style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: '8px', alignItems: 'center', justifyContent: 'flex-start', width: '100%', marginBottom: '4px' }}>
+              <Button
+                icon={<MdAdd />}
+                size="sm"
+                onClick={openNewLessonModal}
+                style={{ height: '36px', padding: '0 12px', fontSize: '13px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap' }}
+              >
+                Aula Extra
+              </Button>
+
+              <select
+                className="input-field"
+                style={{ height: '36px', padding: '0 8px', fontSize: '13px', width: 'auto', minWidth: '82px', boxSizing: 'border-box' }}
+                value={selectedMonth}
+                onChange={e => setSelectedMonth(e.target.value)}
+              >
+                <option value="all">Mês</option>
+                {monthsList.map(m => (
+                  <option key={m.value} value={m.value}>{m.label}</option>
+                ))}
+              </select>
+
+              <select
+                className="input-field"
+                style={{ height: '36px', padding: '0 8px', fontSize: '13px', width: 'auto', minWidth: '75px', boxSizing: 'border-box' }}
+                value={selectedYear}
+                onChange={e => setSelectedYear(e.target.value)}
+              >
+                <option value="all">Ano</option>
+                {availableYears.map(y => (
+                  <option key={y} value={y}>{y}</option>
+                ))}
+              </select>
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setLessonSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')}
+                style={{ height: '36px', width: '36px', padding: '0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                title={lessonSortOrder === 'desc' ? 'Exibindo decrescente. Clique para crescente.' : 'Exibindo crescente. Clique para decrescente.'}
+              >
+                <MdSwapVert style={{ fontSize: '18px' }} />
+              </Button>
+            </div>
+
+            <div style={{ display: 'block', width: '100%', textAlign: 'left', marginBottom: '6px' }}>
+              <span className="tab-toolbar-info" style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500 }}>
+                Exibindo {filteredLessons.length} de {classGroup.lessons.length} aula(s)
+              </span>
+            </div>
+
+            {filteredLessons.length === 0 ? (
+              <Card variant="outlined" style={{ textAlign: 'center', padding: 'var(--space-xl)', color: 'var(--text-muted)' }}>
+                <p style={{ margin: 0 }}>Nenhuma aula encontrada para os filtros selecionados.</p>
+              </Card>
+            ) : (
+              <div className="detail-list">
+                {filteredLessons.map(lesson => {
+                  const start = new Date(lesson.scheduledAt);
+                  const end = new Date(start.getTime() + (lesson.durationMinutes || 60) * 60000);
+                  const formattedTitle = `${format(start, "eeee, dd/MM/yyyy", { locale: ptBR })} das ${format(start, 'HH:mm')} às ${format(end, 'HH:mm')}`;
+                  const capitalizedTitle = formattedTitle.charAt(0).toUpperCase() + formattedTitle.slice(1);
+
+                  return (
+                    <Card
+                      key={lesson.groupLessonId}
+                      className={`detail-item clickable status-${lesson.status} class-lesson-card`}
+                      onClick={() => openEditLessonModal(lesson)}
+                    >
+                      <div className="class-lesson-left">
+                        <div className="class-lesson-header-row">
+                          <strong className="lesson-title">{capitalizedTitle}</strong>
+                          {lesson.status === 'completed' ? (
+                            <Badge variant="success">
+                              Concluída ({lesson.presentCount}/{lesson.totalCount} presentes)
+                            </Badge>
+                          ) : lesson.status === 'cancelled' ? (
+                            <Badge variant="danger">Cancelada</Badge>
+                          ) : lesson.status === 'holiday' ? (
+                            <Badge variant="warning">Feriado</Badge>
+                          ) : (
+                            <Badge variant="info">Agendada ({lesson.totalCount} alunos)</Badge>
+                          )}
+                        </div>
+                        {lesson.title && <span className="detail-meta">{lesson.title}</span>}
+                        {lesson.notes && (
+                          <div className="lesson-notes-preview">📝 {lesson.notes}</div>
                         )}
                       </div>
-                      {lesson.title && <span className="detail-meta">{lesson.title}</span>}
-                      {lesson.notes && (
-                        <div className="lesson-notes-preview">📝 {lesson.notes}</div>
-                      )}
-                    </div>
 
-                    <div className="class-lesson-actions" onClick={e => e.stopPropagation()}>
-                      <button className="icon-btn" onClick={() => openEditLessonModal(lesson)} title="Editar aula e chamada">
-                        <MdEdit />
-                      </button>
-                      <button className="icon-btn icon-btn-danger" onClick={() => handleDeleteLesson(lesson.groupLessonId)} title="Excluir aula da turma">
-                        <MdDelete />
-                      </button>
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
+                      <div className="class-lesson-actions" onClick={e => e.stopPropagation()}>
+                        <button className="icon-btn" onClick={() => openEditLessonModal(lesson)} title="Editar aula e chamada">
+                          <MdEdit />
+                        </button>
+                        <button className="icon-btn icon-btn-danger" onClick={() => handleDeleteLesson(lesson.groupLessonId)} title="Excluir aula da turma">
+                          <MdDelete />
+                        </button>
+                      </div>
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* TAB 3: HORÁRIOS */}
       {tab === 'schedules' && (
@@ -1307,7 +1391,19 @@ export default function ClassDetailPage() {
         footer={
           <>
             <Button variant="ghost" onClick={() => setLessonModalOpen(false)}>Cancelar</Button>
-            <Button isLoading={savingLesson} onClick={handleSaveLesson}>Salvar para toda a turma</Button>
+            {lessonStatus === 'scheduled' && (
+              <Button
+                variant="outline"
+                isLoading={savingLesson}
+                icon={<MdCheckCircle />}
+                onClick={() => handleSaveLesson(undefined, 'completed')}
+              >
+                Concluir & Salvar Chamada
+              </Button>
+            )}
+            <Button isLoading={savingLesson} onClick={() => handleSaveLesson()}>
+              Salvar
+            </Button>
           </>
         }
       >
@@ -1349,11 +1445,11 @@ export default function ClassDetailPage() {
             rows={4}
           />
 
-          {lessonStatus === 'completed' && attendanceStudentsList.length > 0 && (
+          {lessonStatus !== 'holiday' && lessonStatus !== 'cancelled' && attendanceStudentsList.length > 0 && (
             <div className="class-attendance-box">
               <div className="class-attendance-box-header">
                 <label className="input-label" style={{ margin: 0 }}>
-                  Chamada Individual (desmarque quem faltou)
+                  Lista de Chamada (desmarque quem faltou)
                 </label>
                 <span className="class-attendance-summary">
                   {attendanceStudentsList.filter(s => presentMap[s.id] !== false).length}/{attendanceStudentsList.length} presentes
@@ -1366,7 +1462,12 @@ export default function ClassDetailPage() {
                     <div
                       key={st.id}
                       className={`class-attendance-row ${isPresent ? 'present' : 'absent'}`}
-                      onClick={() => setPresentMap(prev => ({ ...prev, [st.id]: !isPresent }))}
+                      onClick={() => {
+                        setPresentMap(prev => ({ ...prev, [st.id]: !isPresent }));
+                        if (lessonStatus === 'scheduled') {
+                          setLessonStatus('completed');
+                        }
+                      }}
                     >
                       <div className="class-attendance-student">
                         <Avatar src={st.photoUrl || undefined} name={st.name} size="sm" shape="circle" />

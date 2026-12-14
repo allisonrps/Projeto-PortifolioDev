@@ -81,43 +81,50 @@ public class ClassGroupService : IClassGroupService
         return holidayDates;
     }
 
-    private async Task<Dictionary<Guid, double>> GetAverageGradesMapAsync(List<Guid> studentIds)
+    private async Task<(Dictionary<(Guid GroupId, Guid StudentId), double> PerStudent, Dictionary<Guid, double> PerGroup)>
+        GetClassGroupGradesAsync(List<Guid> groupIds)
     {
-        if (studentIds.Count == 0) return new Dictionary<Guid, double>();
+        var perStudent = new Dictionary<(Guid, Guid), double>();
+        var perGroup = new Dictionary<Guid, double>();
+        if (groupIds.Count == 0) return (perStudent, perGroup);
 
         var onlineGrades = await _context.StudentActivities
             .AsNoTracking()
-            .Where(a => studentIds.Contains(a.StudentId) && a.Status == "completed" && a.Grade != null)
-            .Select(a => new { a.StudentId, Grade = a.Grade!.Value, a.MaxGrade })
+            .Where(a => a.ClassGroupId != null && groupIds.Contains(a.ClassGroupId.Value) && a.Status == "completed" && a.Grade != null)
+            .Select(a => new { GroupId = a.ClassGroupId!.Value, a.StudentId, Grade = a.Grade!.Value, a.MaxGrade })
             .ToListAsync();
 
         var examGrades = await _context.Exams
             .AsNoTracking()
-            .Where(e => studentIds.Contains(e.StudentId) && e.Grade != null)
-            .Select(e => new { e.StudentId, Grade = e.Grade!.Value, e.MaxGrade })
+            .Where(e => e.ClassGroupId != null && groupIds.Contains(e.ClassGroupId.Value) && e.Grade != null)
+            .Select(e => new { GroupId = e.ClassGroupId!.Value, e.StudentId, Grade = e.Grade!.Value, e.MaxGrade })
             .ToListAsync();
 
         var exerciseGrades = await _context.Exercises
             .AsNoTracking()
-            .Where(e => studentIds.Contains(e.StudentId) && e.Grade != null)
-            .Select(e => new { e.StudentId, Grade = e.Grade!.Value, e.MaxGrade })
+            .Where(e => e.ClassGroupId != null && groupIds.Contains(e.ClassGroupId.Value) && e.Grade != null)
+            .Select(e => new { GroupId = e.ClassGroupId!.Value, e.StudentId, Grade = e.Grade!.Value, e.MaxGrade })
             .ToListAsync();
 
-        return onlineGrades
+        var allNormalized = onlineGrades
             .Concat(examGrades)
             .Concat(exerciseGrades)
-            .GroupBy(x => x.StudentId)
-            .ToDictionary(
-                g => g.Key,
-                g => Math.Round(
-                    g.Average(x =>
-                    {
-                        var max = x.MaxGrade > 0 ? (double)x.MaxGrade : 10.0;
-                        return ((double)x.Grade / max) * 10.0;
-                    }),
-                    1
-                )
-            );
+            .Select(x =>
+            {
+                var max = x.MaxGrade > 0 ? (double)x.MaxGrade : 10.0;
+                return new { x.GroupId, x.StudentId, Normalized = ((double)x.Grade / max) * 10.0 };
+            })
+            .ToList();
+
+        perStudent = allNormalized
+            .GroupBy(x => (x.GroupId, x.StudentId))
+            .ToDictionary(g => g.Key, g => Math.Round(g.Average(x => x.Normalized), 1));
+
+        perGroup = allNormalized
+            .GroupBy(x => x.GroupId)
+            .ToDictionary(g => g.Key, g => Math.Round(g.Average(x => x.Normalized), 1));
+
+        return (perStudent, perGroup);
     }
 
     private static int ComputeAttendanceRate(IEnumerable<Lesson> lessons)
@@ -144,14 +151,9 @@ public class ClassGroupService : IClassGroupService
             .OrderBy(g => g.Name)
             .ToListAsync();
 
-        var allStudentIds = groups
-            .SelectMany(g => g.Members.Where(m => !m.Student.IsDeleted).Select(m => m.StudentId))
-            .Distinct()
-            .ToList();
-
-        var avgGradesMap = await GetAverageGradesMapAsync(allStudentIds);
-
         var groupIds = groups.Select(g => g.Id).ToList();
+        var (perStudentGrades, perGroupGrades) = await GetClassGroupGradesAsync(groupIds);
+
         var groupLessons = await _context.Lessons
             .AsNoTracking()
             .Where(l => l.ClassGroupId != null && groupIds.Contains(l.ClassGroupId.Value) && !l.IsDeleted)
@@ -169,6 +171,9 @@ public class ClassGroupService : IClassGroupService
                 .OrderBy(m => m.Student.Name)
                 .ToList();
 
+            var gLessons = lessonsByGroup.TryGetValue(group.Id, out var gl) ? gl : new List<Lesson>();
+            var groupAttendance = ComputeAttendanceRate(gLessons);
+
             var memberDtos = validMembers.Select(m => new ClassGroupMemberDto
             {
                 StudentId = m.StudentId,
@@ -177,16 +182,12 @@ public class ClassGroupService : IClassGroupService
                 IsActive = m.Student.IsActive,
                 SubjectName = m.Student.Subject?.Name,
                 LevelName = m.Student.Level?.Name,
-                AttendanceRate = 100,
-                AverageGrade = avgGradesMap.TryGetValue(m.StudentId, out var avg) ? avg : null,
+                AttendanceRate = ComputeAttendanceRate(gLessons.Where(l => l.StudentId == m.StudentId)),
+                AverageGrade = perStudentGrades.TryGetValue((group.Id, m.StudentId), out var avg) ? avg : null,
                 JoinedAt = m.JoinedAt
             }).ToList();
 
-            var gLessons = lessonsByGroup.TryGetValue(group.Id, out var gl) ? gl : new List<Lesson>();
-            var groupAttendance = ComputeAttendanceRate(gLessons);
-
-            var gradedMembers = memberDtos.Where(m => m.AverageGrade.HasValue).Select(m => m.AverageGrade!.Value).ToList();
-            double? groupAvgGrade = gradedMembers.Count > 0 ? Math.Round(gradedMembers.Average(), 1) : null;
+            double? groupAvgGrade = perGroupGrades.TryGetValue(group.Id, out var gAvg) ? gAvg : null;
 
             result.Add(new ClassGroupResponseDto
             {
@@ -236,8 +237,15 @@ public class ClassGroupService : IClassGroupService
             .OrderBy(m => m.Student.Name)
             .ToList();
 
-        var memberIds = validMembers.Select(m => m.StudentId).ToList();
-        var avgGradesMap = await GetAverageGradesMapAsync(memberIds);
+        var (perStudentGrades, perGroupGrades) = await GetClassGroupGradesAsync(new List<Guid> { id });
+
+        // 1. Lessons grouped by GroupLessonId
+        var rawLessons = await _context.Lessons
+            .AsNoTracking()
+            .Include(l => l.Student)
+            .Where(l => l.ClassGroupId == id && !l.IsDeleted)
+            .OrderByDescending(l => l.ScheduledAt)
+            .ToListAsync();
 
         var memberDtos = validMembers.Select(m => new ClassGroupMemberDto
         {
@@ -247,18 +255,10 @@ public class ClassGroupService : IClassGroupService
             IsActive = m.Student.IsActive,
             SubjectName = m.Student.Subject?.Name,
             LevelName = m.Student.Level?.Name,
-            AttendanceRate = ComputeAttendanceRate(m.Student.Lessons),
-            AverageGrade = avgGradesMap.TryGetValue(m.StudentId, out var avg) ? avg : null,
+            AttendanceRate = ComputeAttendanceRate(rawLessons.Where(l => l.StudentId == m.StudentId)),
+            AverageGrade = perStudentGrades.TryGetValue((id, m.StudentId), out var avg) ? avg : null,
             JoinedAt = m.JoinedAt
         }).ToList();
-
-        // 1. Lessons grouped by GroupLessonId
-        var rawLessons = await _context.Lessons
-            .AsNoTracking()
-            .Include(l => l.Student)
-            .Where(l => l.ClassGroupId == id && !l.IsDeleted)
-            .OrderByDescending(l => l.ScheduledAt)
-            .ToListAsync();
 
         var groupedLessons = rawLessons
             .GroupBy(l => l.GroupLessonId ?? l.Id)
@@ -486,8 +486,7 @@ public class ClassGroupService : IClassGroupService
         }
 
         var groupAttendance = ComputeAttendanceRate(rawLessons);
-        var gradedMembers = memberDtos.Where(m => m.AverageGrade.HasValue).Select(m => m.AverageGrade!.Value).ToList();
-        double? groupAvgGrade = gradedMembers.Count > 0 ? Math.Round(gradedMembers.Average(), 1) : null;
+        double? groupAvgGrade = perGroupGrades.TryGetValue(id, out var gAvgDetail) ? gAvgDetail : null;
 
         return new ClassGroupDetailDto
         {

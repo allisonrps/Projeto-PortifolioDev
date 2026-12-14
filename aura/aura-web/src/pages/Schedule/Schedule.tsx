@@ -163,10 +163,11 @@ export default function SchedulePage() {
     setModalOpen(true);
   };
 
-  const handleSaveLesson = async () => {
+  const handleSaveLesson = async (forceStatus?: 'scheduled' | 'completed' | 'cancelled' | 'holiday') => {
     if (!selectedItem) return;
     setSaving(true);
 
+    const effectiveStatus = forceStatus || lessonStatus;
     const [startH, startM] = lessonStartTime.split(':').map(Number);
     const [endH, endM] = lessonEndTime.split(':').map(Number);
     let diffMinutes = (endH * 60 + endM) - (startH * 60 + startM);
@@ -176,21 +177,21 @@ export default function SchedulePage() {
 
     try {
       if (selectedItem.isGroup && selectedItem.representative.classGroupId && selectedItem.representative.groupLessonId) {
-        const attendances = lessonStatus === 'completed'
+        const attendances = effectiveStatus === 'completed'
           ? selectedItem.groupLessons.map(l => ({
               studentId: l.studentId,
               status: presentMap[l.studentId] === false ? 'cancelled' : 'completed',
             }))
           : selectedItem.groupLessons.map(l => ({
               studentId: l.studentId,
-              status: lessonStatus,
+              status: effectiveStatus,
             }));
 
         await classGroupService.updateLesson(
           selectedItem.representative.classGroupId,
           selectedItem.representative.groupLessonId,
           {
-            status: lessonStatus,
+            status: effectiveStatus,
             notes: lessonNotes,
             scheduledAt: newScheduledAt,
             durationMinutes: diffMinutes,
@@ -200,7 +201,7 @@ export default function SchedulePage() {
         toast.success('Aula da turma e chamada atualizadas!');
       } else {
         await lessonService.update(selectedItem.representative.id, {
-          status: lessonStatus,
+          status: effectiveStatus,
           notes: lessonNotes,
           scheduledAt: newScheduledAt,
           durationMinutes: diffMinutes,
@@ -418,8 +419,18 @@ export default function SchedulePage() {
           footer={
             <>
               <Button variant="ghost" onClick={() => setModalOpen(false)}>Cancelar</Button>
-              <Button isLoading={saving} onClick={handleSaveLesson}>
-                {selectedItem.isGroup ? 'Salvar para a Turma' : 'Salvar Alterações'}
+              {selectedItem.isGroup && lessonStatus === 'scheduled' && (
+                <Button
+                  variant="outline"
+                  isLoading={saving}
+                  icon={<MdCheckCircle />}
+                  onClick={() => handleSaveLesson('completed')}
+                >
+                  Concluir & Salvar Chamada
+                </Button>
+              )}
+              <Button isLoading={saving} onClick={() => handleSaveLesson()}>
+                {selectedItem.isGroup ? 'Salvar' : 'Salvar Alterações'}
               </Button>
             </>
           }
@@ -503,11 +514,11 @@ export default function SchedulePage() {
               </div>
             </div>
 
-            {selectedItem.isGroup && lessonStatus === 'completed' && (
+            {selectedItem.isGroup && lessonStatus !== 'holiday' && lessonStatus !== 'cancelled' && (
               <div className="schedule-attendance-box">
                 <div className="schedule-attendance-header">
                   <label className="input-label" style={{ margin: 0 }}>
-                    Chamada da Turma (desmarque quem faltou)
+                    Lista de Chamada (desmarque quem faltou)
                   </label>
                   <span className="schedule-attendance-count">
                     {selectedItem.groupLessons.filter(l => presentMap[l.studentId] !== false).length}/{selectedItem.groupLessons.length} presentes
@@ -520,7 +531,12 @@ export default function SchedulePage() {
                       <div
                         key={gl.studentId}
                         className={`schedule-attendance-item ${isPresent ? 'present' : 'absent'}`}
-                        onClick={() => setPresentMap(prev => ({ ...prev, [gl.studentId]: !isPresent }))}
+                        onClick={() => {
+                          setPresentMap(prev => ({ ...prev, [gl.studentId]: !isPresent }));
+                          if (lessonStatus === 'scheduled') {
+                            setLessonStatus('completed');
+                          }
+                        }}
                       >
                         <strong>{gl.studentName || 'Aluno'}</strong>
                         <span className={`schedule-att-pill ${isPresent ? 'present' : 'absent'}`}>
