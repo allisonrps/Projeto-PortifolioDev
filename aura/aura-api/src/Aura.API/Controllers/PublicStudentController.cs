@@ -253,15 +253,27 @@ public class PublicStudentController : ControllerBase
                 c.Id,
                 c.Title,
                 c.Description,
-                c.FileUrl,
-                FileType = c.FileType ?? (c.FileUrl.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? "pdf" : "image"),
+                c.FileType,
                 c.FileName,
                 c.IssueDate,
-                c.CreatedAt
+                c.CreatedAt,
+                IsPdfByUrl = c.FileUrl.StartsWith("data:application/pdf") || c.FileUrl.EndsWith(".pdf")
             })
             .ToListAsync();
 
-        return Ok(certs);
+        var result = certs.Select(c => new
+        {
+            c.Id,
+            c.Title,
+            c.Description,
+            FileUrl = $"/api/public/certificates/{c.Id}/file",
+            FileType = c.FileType ?? (c.IsPdfByUrl ? "pdf" : "image"),
+            c.FileName,
+            c.IssueDate,
+            c.CreatedAt
+        }).ToList();
+
+        return Ok(result);
     }
 
     public class UploadPhotoRequest
