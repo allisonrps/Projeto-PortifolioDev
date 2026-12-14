@@ -932,7 +932,7 @@
   }
   .portal-tabs-row {
     display: grid !important;
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
     overflow-x: visible !important;
     gap: 4px;
     margin-bottom: var(--space-md);

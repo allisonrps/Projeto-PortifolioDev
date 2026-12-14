@@ -30,6 +30,7 @@ public class AuraDbContext : DbContext
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
     public DbSet<ClassGroup> ClassGroups => Set<ClassGroup>();
     public DbSet<ClassGroupStudent> ClassGroupStudents => Set<ClassGroupStudent>();
+    public DbSet<StudentLevelHistory> StudentLevelHistories => Set<StudentLevelHistory>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -59,6 +60,7 @@ public class AuraDbContext : DbContext
         modelBuilder.Entity<Certificate>().HasQueryFilter(e => !e.IsDeleted);
         modelBuilder.Entity<ChatMessage>().HasQueryFilter(e => !e.IsDeleted);
         modelBuilder.Entity<ClassGroup>().HasQueryFilter(e => !e.IsDeleted);
+        modelBuilder.Entity<StudentLevelHistory>().HasQueryFilter(e => !e.IsDeleted);
 
         // Professor
         modelBuilder.Entity<Professor>(e =>
@@ -304,6 +306,16 @@ public class AuraDbContext : DbContext
             e.HasIndex(cgs => cgs.StudentId);
             e.HasOne(cgs => cgs.ClassGroup).WithMany(cg => cg.Members).HasForeignKey(cgs => cgs.ClassGroupId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(cgs => cgs.Student).WithMany().HasForeignKey(cgs => cgs.StudentId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // StudentLevelHistory (Histórico de Níveis do Aluno)
+        modelBuilder.Entity<StudentLevelHistory>(e =>
+        {
+            e.Property(h => h.SubjectName).HasMaxLength(200).IsRequired();
+            e.Property(h => h.LevelName).HasMaxLength(200).IsRequired();
+            e.Property(h => h.Notes).HasMaxLength(1000);
+            e.HasIndex(h => new { h.StudentId, h.IsDeleted, h.StartedAt });
+            e.HasOne(h => h.Student).WithMany().HasForeignKey(h => h.StudentId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 

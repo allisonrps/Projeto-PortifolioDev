@@ -1,0 +1,226 @@
+.level-history-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.level-history-node {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.level-history-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 18px;
+  flex-shrink: 0;
+  padding-top: 22px;
+}
+
+.level-history-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 3px solid var(--bg-primary);
+}
+
+.level-history-dot.current {
+  background: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(var(--accent-primary-rgb), 0.28);
+}
+
+.level-history-dot.past {
+  background: var(--text-muted);
+  box-shadow: 0 0 0 2px var(--border-color);
+}
+
+.level-history-line {
+  width: 2px;
+  flex: 1;
+  margin-top: 6px;
+  background: linear-gradient(180deg, var(--border-color), transparent);
+}
+
+.level-history-node:last-child .level-history-line {
+  display: none;
+}
+
+.level-history-card {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 20px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.level-history-node.is-current .level-history-card {
+  border-color: rgba(var(--accent-primary-rgb), 0.45);
+}
+
+.level-history-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.level-history-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.level-history-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.level-history-level-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.level-history-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.level-history-duration-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  background: rgba(var(--accent-primary-rgb), 0.12);
+  border: 1px solid rgba(var(--accent-primary-rgb), 0.28);
+  white-space: nowrap;
+}
+
+.level-history-stats-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.level-history-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.level-history-stat-chip svg {
+  color: var(--accent-primary);
+}
+
+.level-history-notes {
+  margin: 2px 0 0 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.level-history-grade-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.level-history-grade-caption {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.level-history-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-color);
+  flex-wrap: wrap;
+}
+
+.level-history-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.level-history-assessments {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.level-history-assessment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+}
+
+.level-history-assessment-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.level-history-assessment-left strong {
+  font-size: 13.5px;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.level-history-assessment-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .level-history-rail {
+    display: none;
+  }
+  .level-history-card {
+    padding: 14px !important;
+  }
+  .level-history-top {
+    gap: 10px;
+  }
+  .level-history-level-name {
+    font-size: 16px;
+  }
+}

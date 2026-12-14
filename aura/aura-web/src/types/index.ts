@@ -144,6 +144,7 @@ export interface Student {
   lastClassDate?: string | null;
   attendanceRate: number;
   averageGrade?: number | null;
+  currentLevelStartedAt?: string | null;
   photoUrl?: string;
   subjectName?: string;
   levelName?: string;
@@ -582,4 +583,37 @@ export interface ClassGroupDetail extends ClassGroup {
   onlineActivities: ClassGroupOnlineActivityBatch[];
   manualAssessments: ClassGroupManualAssessmentBatch[];
   releasedSheetIds: string[];
+}
+
+
+export interface StudentLevelHistoryAssessment {
+  id: string;
+  title: string;
+  type: 'exam' | 'exercise';
+  isOnline: boolean;
+  scheduledAt: string;
+  completedAt?: string | null;
+  grade?: number | null;
+  maxGrade: number;
+  status: string;
+}
+
+export interface StudentLevelHistoryItem {
+  id: string;
+  studentId: string;
+  subjectId: string;
+  subjectName: string;
+  levelId: string;
+  levelName: string;
+  startedAt: string;
+  endedAt?: string | null;
+  isCurrent: boolean;
+  notes?: string | null;
+  totalLessons: number;
+  completedLessons: number;
+  cancelledLessons: number;
+  attendanceRate: number;
+  assessmentsCount: number;
+  averageGrade?: number | null;
+  assessments: StudentLevelHistoryAssessment[];
 }

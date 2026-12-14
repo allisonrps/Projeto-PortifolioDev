@@ -83,4 +83,23 @@ public class StudentsController : BaseApiController
         await _studentService.RemovePhotoAsync(id, GetProfessorId());
         return Ok(new { photoUrl = (string?)null, message = "Foto do aluno removida com sucesso!" });
     }
+
+    [HttpGet("{id}/level-history")]
+    public async Task<ActionResult<List<StudentLevelHistoryItemDto>>> GetLevelHistory(Guid id)
+        => Ok(await _studentService.GetLevelHistoryAsync(id, GetProfessorId()));
+
+    [HttpPost("{id}/level-history")]
+    public async Task<ActionResult<StudentLevelHistoryItemDto>> AddLevelHistory(Guid id, [FromBody] CreateStudentLevelHistoryDto dto)
+        => Ok(await _studentService.AddLevelHistoryAsync(id, GetProfessorId(), dto));
+
+    [HttpPut("{id}/level-history/{historyId}")]
+    public async Task<ActionResult<StudentLevelHistoryItemDto>> UpdateLevelHistory(Guid id, Guid historyId, [FromBody] UpdateStudentLevelHistoryDto dto)
+        => Ok(await _studentService.UpdateLevelHistoryAsync(id, historyId, GetProfessorId(), dto));
+
+    [HttpDelete("{id}/level-history/{historyId}")]
+    public async Task<ActionResult> DeleteLevelHistory(Guid id, Guid historyId)
+    {
+        await _studentService.DeleteLevelHistoryAsync(id, historyId, GetProfessorId());
+        return NoContent();
+    }
 }

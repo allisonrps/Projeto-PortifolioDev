@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Aura.Infrastructure.Data;
+using Aura.Application.Services;
 using Aura.Application.DTOs.Subjects;
 using Aura.Application.DTOs.Chat;
 using Aura.Domain.Entities;
@@ -25,12 +26,14 @@ public class PublicStudentController : ControllerBase
     private readonly AuraDbContext _context;
     private readonly IMapper _mapper;
     private readonly IWebHostEnvironment _env;
+    private readonly IStudentService _studentService;
 
-    public PublicStudentController(AuraDbContext context, IMapper mapper, IWebHostEnvironment env)
+    public PublicStudentController(AuraDbContext context, IMapper mapper, IWebHostEnvironment env, IStudentService studentService)
     {
         _context = context;
         _mapper = mapper;
         _env = env;
+        _studentService = studentService;
     }
 
     [HttpGet("{studentId}")]
@@ -45,6 +48,9 @@ public class PublicStudentController : ControllerBase
         if (student == null)
             return NotFound("Aluno não encontrado.");
 
+        var history = await _studentService.GetLevelHistoryPublicAsync(studentId);
+        var current = history.FirstOrDefault(h => h.IsCurrent) ?? history.FirstOrDefault();
+
         return Ok(new
         {
             student.Id,
@@ -54,10 +60,24 @@ public class PublicStudentController : ControllerBase
             LevelName = student.Level.Name,
             ProfessorName = student.Professor?.Name,
             ProfessorPhotoUrl = student.Professor?.PhotoUrl,
+            CurrentLevelStartedAt = current?.StartedAt,
+            CurrentLevelAverageGrade = current?.AverageGrade,
+            CurrentLevelAssessmentsCount = current?.AssessmentsCount ?? 0,
             student.CreatedAt,
             student.FirstClassDate,
             student.IsActive
         });
+    }
+
+    [HttpGet("{studentId}/level-history")]
+    public async Task<ActionResult> GetLevelHistory(Guid studentId)
+    {
+        var exists = await _context.Students.AnyAsync(s => s.Id == studentId && !s.IsDeleted);
+        if (!exists)
+            return NotFound("Aluno não encontrado.");
+
+        var history = await _studentService.GetLevelHistoryPublicAsync(studentId);
+        return Ok(history);
     }
 
     [HttpGet("{studentId}/avatar")]

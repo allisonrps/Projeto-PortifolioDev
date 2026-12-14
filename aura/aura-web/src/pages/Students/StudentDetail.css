@@ -904,11 +904,11 @@
   color: #ffffff !important;
 }
 
-/* Tablet: 7 colunas sem rolagem horizontal, com ícone maior em cima e texto pequeno abaixo */
+/* Tablet: 8 colunas sem rolagem horizontal, com ícone maior em cima e texto pequeno abaixo */
 @media (max-width: 1180px) and (min-width: 641px) {
   .detail-tabs {
     display: grid !important;
-    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
     overflow-x: visible !important;
     gap: 4px;
     padding-top: 12px;
@@ -952,7 +952,7 @@
   }
   .detail-tabs {
     display: grid !important;
-    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
     gap: 2px;
     margin-top: 14px;
     padding-top: 10px;

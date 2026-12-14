@@ -127,4 +127,5 @@ export const publicStudentService = {
   getMessages: (studentId: string) => api.get<ChatMessage[]>(`/public/student/${studentId}/messages`),
   sendMessage: (studentId: string, content: string) => api.post<ChatMessage>(`/public/student/${studentId}/messages`, { content }),
   deleteMessage: (studentId: string, messageId: string) => api.delete(`/public/student/${studentId}/messages/${messageId}`),
+  getLevelHistory: (studentId: string) => api.get<any[]>(`/public/student/${studentId}/level-history`),
 };

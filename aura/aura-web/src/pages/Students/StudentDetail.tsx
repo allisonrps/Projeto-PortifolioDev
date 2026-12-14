@@ -6,7 +6,7 @@ import {
   MdExpandMore, MdExpandLess, MdTimer, MdCake, MdEventAvailable, MdPerson, MdSwapVert,
   MdAssignmentTurnedIn, MdOpenInNew, MdShare, MdMenuBook,
   MdEmojiEvents, MdLocationOn, MdCameraAlt, MdZoomIn, MdZoomOut, MdCheck, MdClose,
-  MdCardMembership, MdVisibility, MdDownload, MdChat, MdPictureAsPdf
+  MdCardMembership, MdVisibility, MdDownload, MdChat, MdPictureAsPdf, MdHistory
 } from 'react-icons/md';
 import { FaWhatsapp } from 'react-icons/fa';
 import Card from '../../components/ui/Card';
@@ -16,11 +16,12 @@ import Avatar, { getAbsoluteAvatarUrl } from '../../components/ui/Avatar';
 import Modal from '../../components/ui/Modal';
 import Input from '../../components/ui/Input';
 import GradeCircle from '../../components/ui/GradeCircle';
+import LevelHistoryTimeline from '../../components/students/LevelHistoryTimeline';
 import StudentReportModal from './StudentReportModal';
 import { studentService } from '../../services/studentService';
 import { activityService } from '../../services/activityService';
 import { scheduleService, lessonService, paymentService, examService, exerciseService, subjectService, levelService, classSheetService, certificateService, chatService } from '../../services/dataServices';
-import type { StudentDetail, ScheduleEntry, Lesson, Subject, Level, StudentActivity, TemplateActivity, ClassSheet, Certificate, ChatMessage } from '../../types';
+import type { StudentDetail, ScheduleEntry, Lesson, Subject, Level, StudentActivity, TemplateActivity, ClassSheet, Certificate, ChatMessage, StudentLevelHistoryItem } from '../../types';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import toast from 'react-hot-toast';
@@ -248,7 +249,20 @@ export default function StudentDetailPage() {
   const [loading, setLoading] = useState(true);
   const location = useLocation();
   const initialTab = (location.state as any)?.activeTab || new URLSearchParams(location.search).get('tab') || 'lessons';
-  const [tab, setTab] = useState<'lessons' | 'schedules' | 'payments' | 'activities' | 'sheets' | 'certificates' | 'messages'>(initialTab);
+  const [tab, setTab] = useState<'lessons' | 'schedules' | 'payments' | 'activities' | 'sheets' | 'certificates' | 'messages' | 'history'>(initialTab);
+
+  // Histórico de níveis states
+  const [levelHistory, setLevelHistory] = useState<StudentLevelHistoryItem[]>([]);
+  const [loadingLevelHistory, setLoadingLevelHistory] = useState(false);
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [editingHistory, setEditingHistory] = useState<StudentLevelHistoryItem | null>(null);
+  const [histSubjectId, setHistSubjectId] = useState('');
+  const [histLevelId, setHistLevelId] = useState('');
+  const [histLevels, setHistLevels] = useState<Level[]>([]);
+  const [histStartedAt, setHistStartedAt] = useState('');
+  const [histEndedAt, setHistEndedAt] = useState('');
+  const [histNotes, setHistNotes] = useState('');
+  const [savingHistory, setSavingHistory] = useState(false);
 
   // Chat states
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
@@ -517,8 +531,94 @@ export default function StudentDetailPage() {
         .catch(err => {
           console.error('Erro ao carregar fichas liberadas do aluno:', err);
         });
+
+      // Carrega o histórico de níveis do aluno
+      setLoadingLevelHistory(true);
+      studentService.getLevelHistory(id)
+        .then(histRes => {
+          setLevelHistory(histRes.data || []);
+        })
+        .catch(() => setLevelHistory([]))
+        .finally(() => setLoadingLevelHistory(false));
     }).catch(() => navigate('/students'))
       .finally(() => setLoading(false));
+  };
+
+  const openAddHistoryModal = async () => {
+    setEditingHistory(null);
+    const defaultSub = student?.subjectId || subjectsList[0]?.id || '';
+    setHistSubjectId(defaultSub);
+    setHistLevelId('');
+    setHistStartedAt(format(new Date(), 'yyyy-MM-dd'));
+    setHistEndedAt(format(new Date(), 'yyyy-MM-dd'));
+    setHistNotes('');
+    if (defaultSub) {
+      try {
+        const res = await levelService.getBySubject(defaultSub);
+        setHistLevels(res.data || []);
+      } catch {
+        setHistLevels([]);
+      }
+    }
+    setHistoryModalOpen(true);
+  };
+
+  const openEditHistoryModal = async (item: StudentLevelHistoryItem) => {
+    setEditingHistory(item);
+    setHistSubjectId(item.subjectId);
+    setHistLevelId(item.levelId);
+    setHistStartedAt(item.startedAt.substring(0, 10));
+    setHistEndedAt(item.endedAt ? item.endedAt.substring(0, 10) : '');
+    setHistNotes(item.notes || '');
+    try {
+      const res = await levelService.getBySubject(item.subjectId);
+      setHistLevels(res.data || []);
+    } catch {
+      setHistLevels([]);
+    }
+    setHistoryModalOpen(true);
+  };
+
+  const handleSaveLevelHistory = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!id || !histSubjectId || !histLevelId || !histStartedAt) {
+      toast.error('Preencha matéria, nível e data de início.');
+      return;
+    }
+    setSavingHistory(true);
+    try {
+      const payload = {
+        subjectId: histSubjectId,
+        levelId: histLevelId,
+        startedAt: `${histStartedAt}T00:00:00`,
+        endedAt: histEndedAt ? `${histEndedAt}T23:59:59` : null,
+        notes: histNotes,
+      };
+      if (editingHistory) {
+        await studentService.updateLevelHistory(id, editingHistory.id, payload);
+        toast.success('Histórico atualizado!');
+      } else {
+        await studentService.addLevelHistory(id, payload);
+        toast.success('Nível adicionado ao histórico!');
+      }
+      setHistoryModalOpen(false);
+      loadData();
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Erro ao salvar histórico.');
+    }
+    setSavingHistory(false);
+  };
+
+  const handleDeleteLevelHistory = async (item: StudentLevelHistoryItem) => {
+    if (!id) return;
+    if (!window.confirm(`Remover "${item.levelName}" do histórico de níveis? As aulas e notas do aluno não serão apagadas.`)) return;
+    try {
+      await studentService.deleteLevelHistory(id, item.id);
+      toast.success('Registro removido do histórico.');
+      loadData();
+    } catch {
+      toast.error('Erro ao remover registro do histórico.');
+    }
   };
 
   const loadSheetsData = async (force: boolean = false) => {
@@ -765,20 +865,14 @@ export default function StudentDetailPage() {
       ? `${activeMonths} ${activeMonths === 1 ? 'mês' : 'meses'}${activeRemDays > 0 ? ` e ${activeRemDays} ${activeRemDays === 1 ? 'dia' : 'dias'}` : ''}`
       : `${totalActiveDays} ${totalActiveDays === 1 ? 'dia' : 'dias'}`;
 
-  // Average Grade across Online Activities, Exams, and Exercises (normalized 0-10)
-  const gradedOnline = studentActivities
-    .filter(a => a.status === 'completed' && a.grade !== null && a.grade !== undefined)
-    .map(a => ((a.grade || 0) / (a.maxGrade || 10)) * 10);
-  const gradedExams = (student.exams || [])
-    .filter(e => e.grade !== null && e.grade !== undefined)
-    .map(e => ((e.grade || 0) / (e.maxGrade || 10)) * 10);
-  const gradedExercises = (student.exercises || [])
-    .filter(e => e.grade !== null && e.grade !== undefined)
-    .map(e => ((e.grade || 0) / (e.maxGrade || 10)) * 10);
-  const allNormalizedGrades = [...gradedOnline, ...gradedExams, ...gradedExercises];
-  const averageGradeNum = allNormalizedGrades.length > 0
-    ? allNormalizedGrades.reduce((sum, val) => sum + val, 0) / allNormalizedGrades.length
-    : null;
+  // Média de Notas do Nível Atual (zera automaticamente ao mudar de nível; níveis anteriores ficam na aba Histórico)
+  const currentLevelHistory = levelHistory.find(h => h.isCurrent) ?? levelHistory[0] ?? null;
+  const averageGradeNum: number | null = currentLevelHistory
+    ? (currentLevelHistory.averageGrade ?? null)
+    : (student.averageGrade ?? null);
+  const currentLevelGradedCount = currentLevelHistory
+    ? currentLevelHistory.assessments.filter(a => a.grade !== null && a.grade !== undefined).length
+    : 0;
   const averageGradeDisplay = averageGradeNum !== null ? averageGradeNum.toFixed(1) : '--';
   const gradePerfTier = averageGradeNum === null
     ? 'grade-perf-none'
@@ -790,7 +884,7 @@ export default function StudentDetailPage() {
           ? 'grade-perf-orange'
           : 'grade-perf-red';
   const gradePerfLabel = averageGradeNum === null
-    ? 'Sem avaliações'
+    ? 'Sem avaliações neste nível'
     : averageGradeNum >= 8
       ? 'Excelente desempenho'
       : averageGradeNum >= 6
@@ -1348,6 +1442,7 @@ export default function StudentDetailPage() {
     { key: 'sheets' as const, icon: <MdSchool />, label: 'Fichas', count: releasedSheetIds.length },
     { key: 'certificates' as const, icon: <MdCardMembership />, label: 'Certificados', count: certificates.length },
     { key: 'messages' as const, icon: <MdChat />, label: 'Mensagens', count: chatUnreadCount > 0 ? chatUnreadCount : chatMessages.length, isUnread: chatUnreadCount > 0 },
+    { key: 'history' as const, icon: <MdHistory />, label: 'Histórico', count: levelHistory.length },
   ];
 
   return (
@@ -1538,11 +1633,11 @@ export default function StudentDetailPage() {
                     </div>
                     <span className="metric-dial-counter">{averageGradeDisplay}</span>
                     <div className="metric-dial-tooltip">
-                      <strong>Média de Notas ({gradePerfLabel})</strong>
+                      <strong>Média do Nível Atual ({gradePerfLabel})</strong>
                       <span>
-                        {allNormalizedGrades.length > 0
-                          ? `Nota média ${averageGradeDisplay} / 10 em ${allNormalizedGrades.length} ${allNormalizedGrades.length === 1 ? 'atividade avaliada' : 'atividades avaliadas'}`
-                          : 'Nenhuma prova ou exercício avaliado ainda'}
+                        {averageGradeNum !== null
+                          ? `Nota média ${averageGradeDisplay} / 10 em ${currentLevelGradedCount} ${currentLevelGradedCount === 1 ? 'atividade avaliada' : 'atividades avaliadas'} neste nível`
+                          : 'Nenhuma prova ou exercício avaliado no nível atual ainda'}
                       </span>
                     </div>
                   </div>
@@ -3436,6 +3531,115 @@ export default function StudentDetailPage() {
             />
           </div>
         )}
+
+        {tab === 'history' && (
+          <div className="history-tab animate-fadeIn">
+            <div className="tab-toolbar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-md)' }}>
+              <div>
+                <h3 style={{ margin: 0 }}>Histórico de Níveis</h3>
+                <span className="tab-toolbar-info">
+                  Evolução por nível, período cursado, presença e notas das atividades
+                </span>
+              </div>
+              <button
+                type="button"
+                className="round-add-btn"
+                onClick={openAddHistoryModal}
+                title="Adicionar nível anterior manualmente"
+              >
+                <MdAdd />
+              </button>
+            </div>
+
+            <LevelHistoryTimeline
+              items={levelHistory}
+              loading={loadingLevelHistory}
+              canEdit
+              onEdit={openEditHistoryModal}
+              onDelete={handleDeleteLevelHistory}
+            />
+          </div>
+        )}
+
+      {/* Modal: Adicionar / Editar Registro no Histórico de Níveis */}
+      <Modal
+        isOpen={historyModalOpen}
+        onClose={() => !savingHistory && setHistoryModalOpen(false)}
+        title={editingHistory ? 'Editar Período do Nível' : 'Adicionar Nível Anterior'}
+        size="md"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setHistoryModalOpen(false)} disabled={savingHistory}>Cancelar</Button>
+            <Button isLoading={savingHistory} onClick={handleSaveLevelHistory}>Salvar</Button>
+          </>
+        }
+      >
+        <form onSubmit={handleSaveLevelHistory} className="modal-form">
+          <div className="form-row">
+            <div className="input-group">
+              <label className="input-label">Matéria *</label>
+              <select
+                className="input-field"
+                value={histSubjectId}
+                onChange={async e => {
+                  const sid = e.target.value;
+                  setHistSubjectId(sid);
+                  setHistLevelId('');
+                  if (sid) {
+                    const r = await levelService.getBySubject(sid);
+                    setHistLevels(r.data || []);
+                  } else {
+                    setHistLevels([]);
+                  }
+                }}
+                required
+              >
+                <option value="">Selecione...</option>
+                {subjectsList.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </div>
+            <div className="input-group">
+              <label className="input-label">Nível *</label>
+              <select
+                className="input-field"
+                value={histLevelId}
+                onChange={e => setHistLevelId(e.target.value)}
+                required
+              >
+                <option value="">Selecione...</option>
+                {histLevels.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <div className="form-row">
+            <Input
+              label="Data de Início *"
+              type="date"
+              value={histStartedAt}
+              onChange={e => setHistStartedAt(e.target.value)}
+              required
+            />
+            <Input
+              label={editingHistory?.isCurrent ? 'Data de Término (vazio = nível atual)' : 'Data de Término'}
+              type="date"
+              value={histEndedAt}
+              onChange={e => setHistEndedAt(e.target.value)}
+            />
+          </div>
+
+          <div className="input-group">
+            <label className="input-label">Observações do Período (opcional)</label>
+            <textarea
+              className="input-field"
+              rows={3}
+              placeholder="Ex: Concluiu o nível básico com excelente evolução na conversação..."
+              value={histNotes}
+              onChange={e => setHistNotes(e.target.value)}
+            />
+          </div>
+        </form>
+      </Modal>
 
       {/* Modal: Novo Certificado */}
       <Modal

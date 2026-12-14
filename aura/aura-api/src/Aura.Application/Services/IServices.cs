@@ -17,6 +17,11 @@ public interface IStudentService
     Task<string> UploadPhotoAsync(Guid id, Guid professorId, Stream stream, string fileName);
     Task<string> UploadPhotoBase64Async(Guid id, Guid professorId, string base64);
     Task RemovePhotoAsync(Guid id, Guid professorId);
+    Task<List<StudentLevelHistoryItemDto>> GetLevelHistoryAsync(Guid studentId, Guid professorId);
+    Task<List<StudentLevelHistoryItemDto>> GetLevelHistoryPublicAsync(Guid studentId);
+    Task<StudentLevelHistoryItemDto> AddLevelHistoryAsync(Guid studentId, Guid professorId, CreateStudentLevelHistoryDto dto);
+    Task<StudentLevelHistoryItemDto> UpdateLevelHistoryAsync(Guid studentId, Guid historyId, Guid professorId, UpdateStudentLevelHistoryDto dto);
+    Task DeleteLevelHistoryAsync(Guid studentId, Guid historyId, Guid professorId);
 }
 
 public interface ISubjectService

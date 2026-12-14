@@ -291,6 +291,48 @@ using (var scope = app.Services.CreateScope())
             CREATE INDEX IF NOT EXISTS ""IX_StudentActivities_GroupActivityBatchId"" ON aura.""StudentActivities"" (""GroupActivityBatchId"");
             CREATE INDEX IF NOT EXISTS ""IX_Exams_GroupAssessmentBatchId"" ON aura.""Exams"" (""GroupAssessmentBatchId"");
             CREATE INDEX IF NOT EXISTS ""IX_Exercises_GroupAssessmentBatchId"" ON aura.""Exercises"" (""GroupAssessmentBatchId"");
+
+            -- Histórico de Níveis do Aluno (StudentLevelHistories)
+            CREATE TABLE IF NOT EXISTS aura.""StudentLevelHistories"" (
+                ""Id"" uuid NOT NULL,
+                ""StudentId"" uuid NOT NULL,
+                ""SubjectId"" uuid NOT NULL,
+                ""SubjectName"" character varying(200) NOT NULL,
+                ""LevelId"" uuid NOT NULL,
+                ""LevelName"" character varying(200) NOT NULL,
+                ""StartedAt"" timestamp without time zone NOT NULL,
+                ""EndedAt"" timestamp without time zone NULL,
+                ""Notes"" character varying(1000) NULL,
+                ""CreatedAt"" timestamp without time zone NOT NULL,
+                ""UpdatedAt"" timestamp without time zone NULL,
+                ""IsDeleted"" boolean NOT NULL DEFAULT false,
+                CONSTRAINT ""PK_StudentLevelHistories"" PRIMARY KEY (""Id""),
+                CONSTRAINT ""FK_StudentLevelHistories_Students_StudentId"" FOREIGN KEY (""StudentId"") REFERENCES aura.""Students"" (""Id"") ON DELETE CASCADE
+            );
+            CREATE INDEX IF NOT EXISTS ""IX_StudentLevelHistories_StudentId_IsDeleted_StartedAt"" ON aura.""StudentLevelHistories"" (""StudentId"", ""IsDeleted"", ""StartedAt"");
+
+            -- Backfill automático do nível atual para alunos já cadastrados sem histórico
+            INSERT INTO aura.""StudentLevelHistories"" (""Id"", ""StudentId"", ""SubjectId"", ""SubjectName"", ""LevelId"", ""LevelName"", ""StartedAt"", ""EndedAt"", ""Notes"", ""CreatedAt"", ""IsDeleted"")
+            SELECT
+                md5(s.""Id""::text || s.""LevelId""::text || 'init')::uuid,
+                s.""Id"",
+                s.""SubjectId"",
+                COALESCE(sub.""Name"", 'Matéria'),
+                s.""LevelId"",
+                COALESCE(lvl.""Name"", 'Nível'),
+                COALESCE(s.""FirstClassDate"", s.""CreatedAt""),
+                NULL,
+                NULL,
+                NOW(),
+                false
+            FROM aura.""Students"" s
+            LEFT JOIN aura.""Subjects"" sub ON sub.""Id"" = s.""SubjectId""
+            LEFT JOIN aura.""Levels"" lvl ON lvl.""Id"" = s.""LevelId""
+            WHERE s.""IsDeleted"" = false
+              AND NOT EXISTS (
+                  SELECT 1 FROM aura.""StudentLevelHistories"" h
+                  WHERE h.""StudentId"" = s.""Id"" AND h.""IsDeleted"" = false
+              );
         ");
 
         // Garantir que a conta exclusiva do desenvolvedor (allison_rps@hotmail.com) exista e esteja ativa

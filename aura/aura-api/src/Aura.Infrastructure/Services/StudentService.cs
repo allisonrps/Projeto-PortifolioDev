@@ -71,6 +71,17 @@ public class StudentService : IStudentService
         }
     }
 
+    private static DateTime GetEffectiveAssessmentDate(DateTime scheduledAt, DateTime? completedAt, DateTime createdAt, bool isOnline)
+    {
+        if (isOnline)
+            return completedAt ?? createdAt;
+
+        if (scheduledAt.TimeOfDay == TimeSpan.Zero && scheduledAt.Date == createdAt.Date)
+            return createdAt;
+
+        return scheduledAt.TimeOfDay == TimeSpan.Zero ? scheduledAt.Date.AddHours(12) : scheduledAt;
+    }
+
     public async Task<IEnumerable<StudentResponseDto>> GetByProfessorIdAsync(Guid professorId)
     {
         var students = await _studentRepo.GetByProfessorIdAsync(professorId);
@@ -80,27 +91,56 @@ public class StudentService : IStudentService
         {
             var studentIds = dtos.Select(d => d.Id).ToList();
 
+            // Carrega histórico de níveis para zerar a média quando o aluno muda de nível
+            var allHistories = await _context.StudentLevelHistories
+                .AsNoTracking()
+                .Where(h => studentIds.Contains(h.StudentId) && !h.IsDeleted)
+                .ToListAsync();
+
+            var cutoffByStudent = new Dictionary<Guid, DateTime?>();
+            foreach (var g in allHistories.GroupBy(h => h.StudentId))
+            {
+                var ordered = g.OrderByDescending(h => h.EndedAt == null).ThenByDescending(h => h.StartedAt).ToList();
+                var current = ordered.FirstOrDefault();
+                // Só aplica corte de data se o aluno já tiver passado por outro nível antes (mais de 1 período)
+                cutoffByStudent[g.Key] = ordered.Count > 1 && current != null ? current.StartedAt : null;
+            }
+
+            var currentStartedMap = allHistories
+                .GroupBy(h => h.StudentId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.OrderByDescending(h => h.EndedAt == null).ThenByDescending(h => h.StartedAt).First().StartedAt
+                );
+
             var onlineGrades = await _context.StudentActivities
                 .AsNoTracking()
                 .Where(a => studentIds.Contains(a.StudentId) && a.Status == "completed" && a.Grade != null)
-                .Select(a => new { a.StudentId, Grade = a.Grade!.Value, a.MaxGrade })
+                .Select(a => new { a.StudentId, Grade = a.Grade!.Value, a.MaxGrade, a.ScheduledAt, a.CompletedAt, a.CreatedAt, IsOnline = true })
                 .ToListAsync();
 
             var examGrades = await _context.Exams
                 .AsNoTracking()
                 .Where(e => studentIds.Contains(e.StudentId) && e.Grade != null)
-                .Select(e => new { e.StudentId, Grade = e.Grade!.Value, e.MaxGrade })
+                .Select(e => new { e.StudentId, Grade = e.Grade!.Value, e.MaxGrade, e.ScheduledAt, CompletedAt = (DateTime?)null, e.CreatedAt, IsOnline = false })
                 .ToListAsync();
 
             var exerciseGrades = await _context.Exercises
                 .AsNoTracking()
                 .Where(e => studentIds.Contains(e.StudentId) && e.Grade != null)
-                .Select(e => new { e.StudentId, Grade = e.Grade!.Value, e.MaxGrade })
+                .Select(e => new { e.StudentId, Grade = e.Grade!.Value, e.MaxGrade, e.ScheduledAt, CompletedAt = (DateTime?)null, e.CreatedAt, IsOnline = false })
                 .ToListAsync();
 
             var gradesByStudent = onlineGrades
                 .Concat(examGrades)
                 .Concat(exerciseGrades)
+                .Where(x =>
+                {
+                    if (!cutoffByStudent.TryGetValue(x.StudentId, out var cutoff) || !cutoff.HasValue)
+                        return true;
+                    var eff = GetEffectiveAssessmentDate(x.ScheduledAt, x.CompletedAt, x.CreatedAt, x.IsOnline);
+                    return eff >= cutoff.Value;
+                })
                 .GroupBy(x => x.StudentId)
                 .ToDictionary(
                     g => g.Key,
@@ -117,9 +157,9 @@ public class StudentService : IStudentService
             foreach (var dto in dtos)
             {
                 if (gradesByStudent.TryGetValue(dto.Id, out var avg))
-                {
                     dto.AverageGrade = avg;
-                }
+                if (currentStartedMap.TryGetValue(dto.Id, out var startedAt))
+                    dto.CurrentLevelStartedAt = startedAt;
             }
         }
 
@@ -143,7 +183,15 @@ public class StudentService : IStudentService
             }
         }
 
-        return _mapper.Map<StudentDetailDto>(student);
+        var dto = _mapper.Map<StudentDetailDto>(student);
+        var history = await BuildLevelHistoryAsync(student.Id);
+        var current = history.FirstOrDefault(h => h.IsCurrent) ?? history.FirstOrDefault();
+        if (current != null)
+        {
+            dto.CurrentLevelStartedAt = current.StartedAt;
+            dto.AverageGrade = current.AverageGrade;
+        }
+        return dto;
     }
 
     public async Task<StudentResponseDto> CreateAsync(Guid professorId, CreateStudentDto dto)
@@ -185,6 +233,19 @@ public class StudentService : IStudentService
         student.FirstClassDate = dto.FirstClassDate;
         await _studentRepo.AddAsync(student);
 
+        // Registra o primeiro nível do aluno no histórico automaticamente
+        _context.StudentLevelHistories.Add(new StudentLevelHistory
+        {
+            StudentId = student.Id,
+            SubjectId = subject.Id,
+            SubjectName = subject.Name,
+            LevelId = level.Id,
+            LevelName = level.Name,
+            StartedAt = student.FirstClassDate ?? DateTime.UtcNow,
+            EndedAt = null
+        });
+        await _context.SaveChangesAsync();
+
         var loaded = await _studentRepo.GetDetailByIdAsync(student.Id);
         return _mapper.Map<StudentResponseDto>(loaded ?? student);
     }
@@ -195,6 +256,9 @@ public class StudentService : IStudentService
             ?? throw new KeyNotFoundException("Aluno não encontrado.");
         if (student.ProfessorId != professorId)
             throw new UnauthorizedAccessException("Acesso negado.");
+
+        var previousSubjectId = student.SubjectId;
+        var previousLevelId = student.LevelId;
 
         if (dto.SubjectId.HasValue && dto.SubjectId.Value != Guid.Empty && dto.SubjectId.Value != student.SubjectId)
         {
@@ -225,6 +289,8 @@ public class StudentService : IStudentService
             }
         }
 
+        var levelOrSubjectChanged = student.LevelId != previousLevelId || student.SubjectId != previousSubjectId;
+
         if (dto.Name != null) student.Name = dto.Name;
         if (dto.BirthDate.HasValue) student.BirthDate = dto.BirthDate;
         if (dto.Phone != null) student.Phone = dto.Phone;
@@ -252,6 +318,51 @@ public class StudentService : IStudentService
         }
 
         await _studentRepo.UpdateAsync(student);
+
+        if (levelOrSubjectChanged)
+        {
+            var now = DateTime.UtcNow;
+            var openEntries = await _context.StudentLevelHistories
+                .Where(h => h.StudentId == student.Id && !h.IsDeleted && h.EndedAt == null)
+                .ToListAsync();
+
+            if (openEntries.Count == 0)
+            {
+                var prevSub = await _subjectRepo.GetByIdAsync(previousSubjectId);
+                var prevLvl = await _levelRepo.GetByIdAsync(previousLevelId);
+                _context.StudentLevelHistories.Add(new StudentLevelHistory
+                {
+                    StudentId = student.Id,
+                    SubjectId = previousSubjectId,
+                    SubjectName = prevSub?.Name ?? "Matéria",
+                    LevelId = previousLevelId,
+                    LevelName = prevLvl?.Name ?? "Nível",
+                    StartedAt = student.FirstClassDate ?? student.CreatedAt,
+                    EndedAt = now
+                });
+            }
+            else
+            {
+                foreach (var open in openEntries)
+                {
+                    open.EndedAt = now;
+                }
+            }
+
+            var newSub = await _subjectRepo.GetByIdAsync(student.SubjectId);
+            var newLvl = await _levelRepo.GetByIdAsync(student.LevelId);
+            _context.StudentLevelHistories.Add(new StudentLevelHistory
+            {
+                StudentId = student.Id,
+                SubjectId = student.SubjectId,
+                SubjectName = newSub?.Name ?? "Matéria",
+                LevelId = student.LevelId,
+                LevelName = newLvl?.Name ?? "Nível",
+                StartedAt = now,
+                EndedAt = null
+            });
+            await _context.SaveChangesAsync();
+        }
 
         if (!student.IsActive || student.LastClassDate.HasValue)
         {
@@ -398,5 +509,282 @@ public class StudentService : IStudentService
 
         student.PhotoUrl = null;
         await _studentRepo.UpdateAsync(student);
+    }
+
+    private async Task<List<StudentLevelHistoryItemDto>> BuildLevelHistoryAsync(Guid studentId)
+    {
+        var student = await _context.Students
+            .AsNoTracking()
+            .Include(s => s.Subject)
+            .Include(s => s.Level)
+            .FirstOrDefaultAsync(s => s.Id == studentId && !s.IsDeleted)
+            ?? throw new KeyNotFoundException("Aluno não encontrado.");
+
+        var entries = await _context.StudentLevelHistories
+            .Where(h => h.StudentId == studentId && !h.IsDeleted)
+            .OrderBy(h => h.StartedAt)
+            .ToListAsync();
+
+        // Garante que exista pelo menos o registro do nível atual
+        if (entries.Count == 0)
+        {
+            var initial = new StudentLevelHistory
+            {
+                StudentId = student.Id,
+                SubjectId = student.SubjectId,
+                SubjectName = student.Subject?.Name ?? "Matéria",
+                LevelId = student.LevelId,
+                LevelName = student.Level?.Name ?? "Nível",
+                StartedAt = student.FirstClassDate ?? student.CreatedAt,
+                EndedAt = null
+            };
+            _context.StudentLevelHistories.Add(initial);
+            await _context.SaveChangesAsync();
+            entries.Add(initial);
+        }
+
+        var lessons = await _context.Lessons
+            .AsNoTracking()
+            .Where(l => l.StudentId == studentId && !l.IsDeleted)
+            .ToListAsync();
+
+        var onlineActivities = await _context.StudentActivities
+            .AsNoTracking()
+            .Include(sa => sa.TemplateActivity)
+            .Where(sa => sa.StudentId == studentId && !sa.IsDeleted)
+            .ToListAsync();
+
+        var exams = await _context.Exams
+            .AsNoTracking()
+            .Where(e => e.StudentId == studentId && !e.IsDeleted)
+            .ToListAsync();
+
+        var exercises = await _context.Exercises
+            .AsNoTracking()
+            .Where(e => e.StudentId == studentId && !e.IsDeleted)
+            .ToListAsync();
+
+        var allAssessments = new List<(StudentLevelHistoryAssessmentDto Dto, DateTime EffectiveDate)>();
+
+        foreach (var sa in onlineActivities)
+        {
+            var eff = GetEffectiveAssessmentDate(sa.ScheduledAt, sa.CompletedAt, sa.CreatedAt, true);
+            allAssessments.Add((new StudentLevelHistoryAssessmentDto
+            {
+                Id = sa.Id,
+                Title = sa.TemplateActivity?.Title ?? "Atividade Online",
+                Type = sa.TemplateActivity?.Type ?? "exercise",
+                IsOnline = true,
+                ScheduledAt = sa.ScheduledAt,
+                CompletedAt = sa.CompletedAt,
+                Grade = sa.Status == "completed" ? sa.Grade : null,
+                MaxGrade = sa.MaxGrade,
+                Status = sa.Status
+            }, eff));
+        }
+
+        foreach (var ex in exams)
+        {
+            var eff = GetEffectiveAssessmentDate(ex.ScheduledAt, null, ex.CreatedAt, false);
+            allAssessments.Add((new StudentLevelHistoryAssessmentDto
+            {
+                Id = ex.Id,
+                Title = ex.Title,
+                Type = "exam",
+                IsOnline = false,
+                ScheduledAt = ex.ScheduledAt,
+                CompletedAt = null,
+                Grade = ex.Grade,
+                MaxGrade = ex.MaxGrade,
+                Status = ex.Grade.HasValue ? "completed" : "pending"
+            }, eff));
+        }
+
+        foreach (var exe in exercises)
+        {
+            var eff = GetEffectiveAssessmentDate(exe.ScheduledAt, null, exe.CreatedAt, false);
+            allAssessments.Add((new StudentLevelHistoryAssessmentDto
+            {
+                Id = exe.Id,
+                Title = exe.Title,
+                Type = "exercise",
+                IsOnline = false,
+                ScheduledAt = exe.ScheduledAt,
+                CompletedAt = null,
+                Grade = exe.Grade,
+                MaxGrade = exe.MaxGrade,
+                Status = exe.Grade.HasValue ? "completed" : "pending"
+            }, eff));
+        }
+
+        var singlePeriod = entries.Count == 1;
+        var result = new List<StudentLevelHistoryItemDto>();
+
+        for (int i = 0; i < entries.Count; i++)
+        {
+            var entry = entries[i];
+            var isFirst = i == 0;
+            var isCurrent = entry.EndedAt == null;
+            var periodStart = entry.StartedAt;
+            var periodEnd = entry.EndedAt ?? DateTime.MaxValue;
+
+            bool InPeriod(DateTime dt)
+            {
+                if (singlePeriod) return true;
+                if (isFirst && dt < periodStart) return true;
+                return dt >= periodStart && dt < periodEnd;
+            }
+
+            var periodLessons = lessons.Where(l => InPeriod(l.ScheduledAt)).ToList();
+            var completedLessons = periodLessons.Count(l => l.Status == "completed");
+            var cancelledLessons = periodLessons.Count(l => l.Status == "cancelled");
+            var countedLessons = completedLessons + cancelledLessons;
+            var attendanceRate = countedLessons > 0
+                ? (int)Math.Round((double)completedLessons / countedLessons * 100)
+                : 100;
+
+            var periodAssessments = allAssessments
+                .Where(a => InPeriod(a.EffectiveDate))
+                .OrderByDescending(a => a.Dto.ScheduledAt)
+                .Select(a => a.Dto)
+                .ToList();
+
+            var graded = periodAssessments
+                .Where(a => a.Grade.HasValue)
+                .Select(a =>
+                {
+                    var max = a.MaxGrade > 0 ? (double)a.MaxGrade : 10.0;
+                    return ((double)a.Grade!.Value / max) * 10.0;
+                })
+                .ToList();
+
+            double? avgGrade = graded.Count > 0 ? Math.Round(graded.Average(), 1) : null;
+
+            result.Add(new StudentLevelHistoryItemDto
+            {
+                Id = entry.Id,
+                StudentId = entry.StudentId,
+                SubjectId = entry.SubjectId,
+                SubjectName = entry.SubjectName,
+                LevelId = entry.LevelId,
+                LevelName = entry.LevelName,
+                StartedAt = entry.StartedAt,
+                EndedAt = entry.EndedAt,
+                IsCurrent = isCurrent,
+                Notes = entry.Notes,
+                TotalLessons = periodLessons.Count,
+                CompletedLessons = completedLessons,
+                CancelledLessons = cancelledLessons,
+                AttendanceRate = attendanceRate,
+                AssessmentsCount = periodAssessments.Count,
+                AverageGrade = avgGrade,
+                Assessments = periodAssessments
+            });
+        }
+
+        return result
+            .OrderByDescending(r => r.IsCurrent)
+            .ThenByDescending(r => r.StartedAt)
+            .ToList();
+    }
+
+    public async Task<List<StudentLevelHistoryItemDto>> GetLevelHistoryAsync(Guid studentId, Guid professorId)
+    {
+        var student = await _studentRepo.GetByIdAsync(studentId)
+            ?? throw new KeyNotFoundException("Aluno não encontrado.");
+        if (student.ProfessorId != professorId)
+            throw new UnauthorizedAccessException("Acesso negado.");
+
+        return await BuildLevelHistoryAsync(studentId);
+    }
+
+    public async Task<List<StudentLevelHistoryItemDto>> GetLevelHistoryPublicAsync(Guid studentId)
+    {
+        return await BuildLevelHistoryAsync(studentId);
+    }
+
+    public async Task<StudentLevelHistoryItemDto> AddLevelHistoryAsync(Guid studentId, Guid professorId, CreateStudentLevelHistoryDto dto)
+    {
+        var student = await _studentRepo.GetByIdAsync(studentId)
+            ?? throw new KeyNotFoundException("Aluno não encontrado.");
+        if (student.ProfessorId != professorId)
+            throw new UnauthorizedAccessException("Acesso negado.");
+
+        var subject = await _subjectRepo.GetByIdAsync(dto.SubjectId)
+            ?? throw new KeyNotFoundException("Matéria não encontrada.");
+        var level = await _levelRepo.GetByIdAsync(dto.LevelId)
+            ?? throw new KeyNotFoundException("Nível não encontrado.");
+
+        var entry = new StudentLevelHistory
+        {
+            StudentId = studentId,
+            SubjectId = subject.Id,
+            SubjectName = subject.Name,
+            LevelId = level.Id,
+            LevelName = level.Name,
+            StartedAt = dto.StartedAt,
+            EndedAt = dto.EndedAt,
+            Notes = string.IsNullOrWhiteSpace(dto.Notes) ? null : dto.Notes.Trim()
+        };
+
+        _context.StudentLevelHistories.Add(entry);
+        await _context.SaveChangesAsync();
+
+        var all = await BuildLevelHistoryAsync(studentId);
+        return all.First(h => h.Id == entry.Id);
+    }
+
+    public async Task<StudentLevelHistoryItemDto> UpdateLevelHistoryAsync(Guid studentId, Guid historyId, Guid professorId, UpdateStudentLevelHistoryDto dto)
+    {
+        var student = await _studentRepo.GetByIdAsync(studentId)
+            ?? throw new KeyNotFoundException("Aluno não encontrado.");
+        if (student.ProfessorId != professorId)
+            throw new UnauthorizedAccessException("Acesso negado.");
+
+        var entry = await _context.StudentLevelHistories
+            .FirstOrDefaultAsync(h => h.Id == historyId && h.StudentId == studentId && !h.IsDeleted)
+            ?? throw new KeyNotFoundException("Registro de histórico não encontrado.");
+
+        if (dto.SubjectId.HasValue && dto.SubjectId.Value != Guid.Empty)
+        {
+            var subject = await _subjectRepo.GetByIdAsync(dto.SubjectId.Value);
+            if (subject != null)
+            {
+                entry.SubjectId = subject.Id;
+                entry.SubjectName = subject.Name;
+            }
+        }
+        if (dto.LevelId.HasValue && dto.LevelId.Value != Guid.Empty)
+        {
+            var level = await _levelRepo.GetByIdAsync(dto.LevelId.Value);
+            if (level != null)
+            {
+                entry.LevelId = level.Id;
+                entry.LevelName = level.Name;
+            }
+        }
+        if (dto.StartedAt.HasValue) entry.StartedAt = dto.StartedAt.Value;
+        if (dto.EndedAt.HasValue) entry.EndedAt = dto.EndedAt.Value;
+        if (dto.Notes != null) entry.Notes = string.IsNullOrWhiteSpace(dto.Notes) ? null : dto.Notes.Trim();
+
+        await _context.SaveChangesAsync();
+
+        var all = await BuildLevelHistoryAsync(studentId);
+        return all.First(h => h.Id == entry.Id);
+    }
+
+    public async Task DeleteLevelHistoryAsync(Guid studentId, Guid historyId, Guid professorId)
+    {
+        var student = await _studentRepo.GetByIdAsync(studentId)
+            ?? throw new KeyNotFoundException("Aluno não encontrado.");
+        if (student.ProfessorId != professorId)
+            throw new UnauthorizedAccessException("Acesso negado.");
+
+        var entry = await _context.StudentLevelHistories
+            .FirstOrDefaultAsync(h => h.Id == historyId && h.StudentId == studentId && !h.IsDeleted)
+            ?? throw new KeyNotFoundException("Registro de histórico não encontrado.");
+
+        entry.IsDeleted = true;
+        await _context.SaveChangesAsync();
     }
 }

@@ -5,11 +5,13 @@ import {
   MdDateRange, MdNotes, MdAccessTime, MdOpenInNew, MdExpandMore, MdExpandLess,
   MdCameraAlt, MdZoomIn, MdZoomOut, MdCheck, MdEventAvailable, MdEmojiEvents,
   MdCardMembership, MdDownload, MdChat, MdLightMode, MdDarkMode, MdPlayArrow, MdDelete,
-  MdCropSquare, MdRadioButtonUnchecked, MdTune, MdRefresh
+  MdCropSquare, MdRadioButtonUnchecked, MdTune, MdRefresh, MdHistory
 } from 'react-icons/md';
 import { publicStudentService } from '../../services/dataServices';
 import type { ClassSheet, Certificate, ChatMessage } from '../../types';
 import ChatWindow from '../../components/chat/ChatWindow';
+import LevelHistoryTimeline from '../../components/students/LevelHistoryTimeline';
+import type { StudentLevelHistoryItem } from '../../types';
 import Card from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import Button from '../../components/ui/Button';
@@ -29,6 +31,9 @@ interface StudentProfile {
   levelName: string;
   professorName?: string;
   professorPhotoUrl?: string | null;
+  currentLevelStartedAt?: string | null;
+  currentLevelAverageGrade?: number | null;
+  currentLevelAssessmentsCount?: number;
   createdAt?: string;
   firstClassDate?: string;
   isActive?: boolean;
@@ -88,8 +93,9 @@ export default function StudentPortalPage() {
   const [assessments, setAssessments] = useState<AssessmentItem[]>([]);
   const [sheets, setSheets] = useState<ClassSheet[]>([]);
   const [certificates, setCertificates] = useState<Certificate[]>([]);
+  const [levelHistory, setLevelHistory] = useState<StudentLevelHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'sheets' | 'assessments' | 'certificates' | 'messages' | 'options'>('sheets');
+  const [activeTab, setActiveTab] = useState<'sheets' | 'assessments' | 'certificates' | 'history' | 'messages' | 'options'>('sheets');
   const [assessmentFilter, setAssessmentFilter] = useState<'all' | 'exam' | 'exercise'>('all');
   const [selectedCertificate, setSelectedCertificate] = useState<Certificate | null>(null);
 
@@ -436,9 +442,10 @@ export default function StudentPortalPage() {
       publicStudentService.getProfile(studentId),
       publicStudentService.getExamsAndExercises(studentId),
       publicStudentService.getClassSheets(studentId),
-      publicStudentService.getCertificates(studentId)
+      publicStudentService.getCertificates(studentId),
+      publicStudentService.getLevelHistory(studentId).catch(() => ({ data: [] }))
     ])
-      .then(([profileRes, assessmentsRes, sheetsRes, certsRes]) => {
+      .then(([profileRes, assessmentsRes, sheetsRes, certsRes, historyRes]) => {
         clearTimeout(timer1);
         clearTimeout(timer2);
         clearTimeout(timer3);
@@ -448,6 +455,7 @@ export default function StudentPortalPage() {
         setAssessments(assessmentsRes.data);
         setSheets(sheetsRes.data);
         setCertificates(certsRes.data);
+        setLevelHistory(historyRes.data || []);
         setTimeout(() => {
           setLoading(false);
         }, 220);
@@ -556,13 +564,14 @@ export default function StudentPortalPage() {
       ? `${activeMonths} ${activeMonths === 1 ? 'mês' : 'meses'}${activeRemDays > 0 ? ` e ${activeRemDays} ${activeRemDays === 1 ? 'dia' : 'dias'}` : ''}`
       : `${totalActiveDays} ${totalActiveDays === 1 ? 'dia' : 'dias'}`;
 
-  // Média Geral de Notas (normalizada de 0 a 10)
-  const gradedAssessments = assessments
-    .filter(a => a.grade !== null && a.grade !== undefined)
-    .map(a => ((a.grade || 0) / (a.maxGrade || 10)) * 10);
-  const averageGradeNum = gradedAssessments.length > 0
-    ? gradedAssessments.reduce((sum, val) => sum + val, 0) / gradedAssessments.length
-    : null;
+  // Média de Notas do Nível Atual (zera automaticamente ao mudar de nível; níveis anteriores ficam na aba Histórico)
+  const currentLevelEntry = levelHistory.find(h => h.isCurrent) ?? levelHistory[0] ?? null;
+  const averageGradeNum: number | null = currentLevelEntry
+    ? (currentLevelEntry.averageGrade ?? null)
+    : (profile?.currentLevelAverageGrade ?? null);
+  const currentLevelGradedCount = currentLevelEntry
+    ? currentLevelEntry.assessments.filter(a => a.grade !== null && a.grade !== undefined).length
+    : (profile?.currentLevelAssessmentsCount ?? 0);
   const averageGradeDisplay = averageGradeNum !== null ? averageGradeNum.toFixed(1) : '--';
   const gradePerfTier = averageGradeNum === null
     ? 'grade-perf-none'
@@ -574,7 +583,7 @@ export default function StudentPortalPage() {
           ? 'grade-perf-orange'
           : 'grade-perf-red';
   const gradePerfLabel = averageGradeNum === null
-    ? 'Sem avaliações'
+    ? 'Sem avaliações neste nível'
     : averageGradeNum >= 8
       ? 'Excelente desempenho'
       : averageGradeNum >= 6
@@ -653,11 +662,11 @@ export default function StudentPortalPage() {
                   </div>
                   <span className="metric-dial-counter">{averageGradeDisplay}</span>
                   <div className="metric-dial-tooltip">
-                    <strong>Média de Notas ({gradePerfLabel})</strong>
+                    <strong>Média do Nível Atual ({gradePerfLabel})</strong>
                     <span>
-                      {gradedAssessments.length > 0
-                        ? `Nota média ${averageGradeDisplay} / 10 em ${gradedAssessments.length} ${gradedAssessments.length === 1 ? 'atividade avaliada' : 'atividades avaliadas'}`
-                        : 'Nenhuma prova ou exercício avaliado ainda'}
+                      {averageGradeNum !== null
+                        ? `Nota média ${averageGradeDisplay} / 10 em ${currentLevelGradedCount} ${currentLevelGradedCount === 1 ? 'atividade avaliada' : 'atividades avaliadas'} neste nível`
+                        : 'Nenhuma prova ou exercício avaliado no nível atual ainda'}
                     </span>
                   </div>
                 </div>
@@ -696,6 +705,15 @@ export default function StudentPortalPage() {
           >
             <MdCardMembership className="portal-tab-icon" /> <span className="portal-tab-label">Certificados</span>
             <span className="portal-tab-badge">{certificates.length}</span>
+          </button>
+          <button
+            className={`portal-tab-btn ${activeTab === 'history' ? 'active' : ''}`}
+            onClick={() => setActiveTab('history')}
+            title="Histórico"
+            aria-label="Histórico"
+          >
+            <MdHistory className="portal-tab-icon" /> <span className="portal-tab-label">Histórico</span>
+            <span className="portal-tab-badge">{levelHistory.length}</span>
           </button>
           <button
             className={`portal-tab-btn ${activeTab === 'messages' ? 'active' : ''}`}
@@ -1072,6 +1090,12 @@ export default function StudentPortalPage() {
                   })}
                 </div>
               )}
+            </div>
+          )}
+
+          {activeTab === 'history' && (
+            <div className="portal-history-section animate-fadeIn">
+              <LevelHistoryTimeline items={levelHistory} />
             </div>
           )}
 
