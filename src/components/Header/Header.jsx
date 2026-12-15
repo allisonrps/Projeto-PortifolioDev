@@ -69,8 +69,12 @@ export default function Header({ lang, setLang }) {
     <header className={styles.header}>
       <div className={styles.headerInner}>
         <svg className={styles.glowRing} aria-hidden="true">
-          {['glowBlur', 'glowTail', 'glowHead'].map((c) => (
-            <rect key={c} className={styles[c]} x="1" y="1" rx="17" ry="17" pathLength="100"
+          {[
+            { c: styles.glowBlur },
+            ...Array.from({ length: 10 }, (_, i) => ({ c: styles.glowSeg, seg: 24 - i * 2.4 })),
+          ].map((l, i) => (
+            <rect key={i} className={l.c} x="1" y="1" rx="17" ry="17" pathLength="100"
+              strokeDasharray={l.seg ? `${l.seg} ${100 - l.seg}` : undefined}
               style={{ width: 'calc(100% - 2px)', height: 'calc(100% - 2px)' }} />
           ))}
         </svg>

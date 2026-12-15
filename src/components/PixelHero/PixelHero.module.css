@@ -9,16 +9,17 @@
   isolation: isolate;
 }
 
-/* 16:9 stage that always COVERS the viewport, anchored right
-   so the character stays visible on narrow screens. */
+/* 16:9 stage that always COVERS the hero without cropping the art itself
+   (so every overlay in % stays glued to the painting), anchored right. */
 .stage {
   container-type: inline-size;
   position: absolute;
   top: 0;
   right: 0;
-  height: 100%;
-  width: max(100%, calc(100svh * 1.7917));
+  width: max(100%, calc(max(100svh, 520px) * 1.7917));
   aspect-ratio: 1376 / 768;
+  /* if the stage ends up taller than the hero, crop mostly the bottom */
+  transform: translateY(min(0px, calc((max(100svh, 520px) - 100%) * 0.4)));
 }
 
 .art {
@@ -26,7 +27,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: fill;
   image-rendering: pixelated;
   user-select: none;
 }
@@ -263,21 +264,22 @@
 }
 .frame:hover .frameIcon { filter: drop-shadow(0 0 10px #fff); }
 
-/* hover speech bubble */
+/* hover speech bubble — small, placed BELOW the frame so it never goes under the header */
 .tip {
   position: absolute;
-  bottom: calc(100% + 14px);
+  top: calc(100% + 9px);
   left: 50%;
-  transform: translate(-50%, 6px);
+  transform: translate(-50%, -4px);
   white-space: nowrap;
-  padding: 7px 11px;
+  padding: 4px 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.2px;
+  line-height: 1.2;
   color: #12203f;
   background: #e8eefc;
-  box-shadow: 0 0 0 2px #b8c6e8, 0 8px 20px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 1.5px #b8c6e8, 0 6px 16px rgba(0, 0, 0, 0.45);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.18s ease, transform 0.18s ease;
@@ -285,11 +287,11 @@
 .tip::after {
   content: '';
   position: absolute;
-  top: 100%;
+  bottom: 100%;
   left: 50%;
-  margin-left: -5px;
-  border: 5px solid transparent;
-  border-top-color: #e8eefc;
+  margin-left: -4px;
+  border: 4px solid transparent;
+  border-bottom-color: #e8eefc;
 }
 .frame:hover .tip,
 .frame:focus-visible .tip {
