@@ -3,20 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/logo-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- SEO Principal -->
-    <title>Aura — Sistema de Gestão para Professores Particulares | Alunos, Agenda e Mensalidades</title>
+    <title>Aura — Sistema de Gestão para Professores Particulares | Alunos, Turmas, Agenda e Mensalidades</title>
     <meta
       name="description"
-      content="Plataforma completa de gestão para professores particulares: controle de alunos, agenda de aulas, mensalidades, portal do aluno, provas online e relatórios em PDF. Teste grátis 14 dias."
+      content="Plataforma completa de gestão para professores particulares: carteira de alunos, gestão de turmas com chamada, agenda recorrente, mensalidades, portal do aluno, provas online e relatórios em PDF. Teste grátis 14 dias."
     />
     <meta
       name="keywords"
-      content="sistema para professor particular, gestão professor particular, controle de alunos particulares, agenda de aulas particulares, controle de mensalidades professor, portal do aluno, professor de inglês particular, professor de música, reforço escolar, plataforma pedagógica, Aura"
+      content="sistema para professor particular, gestão professor particular, controle de alunos e mensalidades, agenda de aulas particulares, gestão de turmas aulas particulares, portal do aluno, planilha para professor particular, professor de inglês particular, professor de música, reforço escolar, Aura"
     />
     <meta name="author" content="Aura Educação — Allison Rodrigues" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="https://aura-teacher.vercel.app/" />
 
     <!-- Open Graph / WhatsApp / Facebook / LinkedIn -->
@@ -24,10 +26,10 @@
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:url" content="https://aura-teacher.vercel.app/" />
     <meta property="og:site_name" content="Aura" />
-    <meta property="og:title" content="Aura — Gestão Pedagógica e Financeira para Professores Particulares" />
+    <meta property="og:title" content="Aura — Sistema de Gestão para Professores Particulares | Alunos, Turmas e Mensalidades" />
     <meta
       property="og:description"
-      content="Organize alunos, agenda recorrente, mensalidades, fichas de estudo, provas online, relatórios em PDF e um Portal exclusivo do Aluno em um só lugar. Teste grátis por 14 dias."
+      content="Organize alunos, turmas com lista de chamada, agenda recorrente, mensalidades, fichas de estudo, provas online, relatórios em PDF e Portal exclusivo do Aluno. Teste grátis por 14 dias."
     />
     <meta property="og:image" content="https://aura-teacher.vercel.app/og-image.png" />
     <meta property="og:image:type" content="image/png" />
@@ -40,20 +42,43 @@
     <meta name="twitter:title" content="Aura — Sistema de Gestão para Professores Particulares" />
     <meta
       name="twitter:description"
-      content="Controle alunos, agenda, mensalidades, provas online e ofereça um Portal do Aluno exclusivo. Teste grátis por 14 dias."
+      content="Controle alunos, turmas, agenda, mensalidades, provas online e ofereça um Portal do Aluno exclusivo. Teste grátis por 14 dias."
     />
     <meta name="twitter:image" content="https://aura-teacher.vercel.app/og-image.png" />
 
     <!-- Theme color for mobile browsers & link previews -->
-    <meta name="theme-color" content="#0a0a0f" />
+    <meta name="theme-color" content="#6D28D9" />
 
     <!-- Dados Estruturados JSON-LD (Google Rich Results) -->
-    <script type="application/ld+json">
+    <script id="aura-jsonld" type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "Organization",
+            "@id": "https://aura-teacher.vercel.app/#organization",
+            "name": "Aura",
+            "alternateName": "Aura Gestão para Professores Particulares",
+            "url": "https://aura-teacher.vercel.app/",
+            "logo": "https://aura-teacher.vercel.app/logo.png",
+            "founder": {
+              "@type": "Person",
+              "name": "Allison Rodrigues"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://aura-teacher.vercel.app/#website",
+            "url": "https://aura-teacher.vercel.app/",
+            "name": "Aura — Sistema para Professores Particulares",
+            "inLanguage": "pt-BR",
+            "publisher": {
+              "@id": "https://aura-teacher.vercel.app/#organization"
+            }
+          },
+          {
             "@type": "SoftwareApplication",
+            "@id": "https://aura-teacher.vercel.app/#software",
             "name": "Aura",
             "alternateName": "Aura Gestão Pedagógica e Financeira",
             "url": "https://aura-teacher.vercel.app/",
@@ -62,14 +87,24 @@
             "applicationCategory": "EducationalApplication, BusinessApplication",
             "operatingSystem": "Web, Android, iOS, Windows, macOS",
             "inLanguage": "pt-BR",
-            "description": "Sistema completo de gestão para professores particulares de idiomas, música, reforço escolar e mentorias. Reúne gestão de alunos, agenda recorrente, controle de mensalidades, provas online, fichas pedagógicas, chat, relatórios em PDF/Word e Portal do Aluno.",
+            "provider": {
+              "@id": "https://aura-teacher.vercel.app/#organization"
+            },
+            "audience": {
+              "@type": "EducationalAudience",
+              "educationalRole": "teacher",
+              "audienceType": "Professores particulares de idiomas, música, reforço escolar, exatas, redação e mentores"
+            },
+            "description": "Sistema completo de gestão para professores particulares de idiomas, música, reforço escolar e mentorias. Reúne gestão de alunos, turmas com lista de chamada, histórico de evolução por níveis, agenda recorrente, controle de mensalidades, provas online, fichas pedagógicas, chat, relatórios em PDF/Word e Portal do Aluno.",
             "featureList": [
               "Gestão completa de carteira de alunos ativos e arquivados",
+              "Gestão de turmas com lista de chamada rápida e médias individuais",
+              "Histórico automático de evolução de níveis por aluno",
               "Agenda inteligente com horários recorrentes e controle de feriados",
-              "Controle financeiro de mensalidades e receitas",
-              "Portal Público exclusivo do Aluno com tema claro e escuro",
-              "Criação de provas e exercícios online com correção",
-              "Emissão de certificados e fichas pedagógicas",
+              "Controle financeiro de mensalidades e lançamentos avulsos",
+              "Portal Público exclusivo do Aluno sem senha com tema claro e escuro",
+              "Criação de provas e exercícios online com correção automática",
+              "Emissão permanente de certificados e fichas pedagógicas",
               "Exportação de relatórios de desempenho e frequência em PDF e Word",
               "Chat integrado entre professor e aluno"
             ],
@@ -99,13 +134,22 @@
           },
           {
             "@type": "FAQPage",
+            "@id": "https://aura-teacher.vercel.app/#faq",
             "mainEntity": [
               {
                 "@type": "Question",
                 "name": "Para quais professores particulares o Aura foi feito?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "O Aura foi desenvolvido para qualquer professor particular ou educador autônomo: professores de inglês e outros idiomas, professores de música (violão, piano, canto), reforço escolar, matemática, redação, preparatórios para concursos/vestibulares e mentores individuais."
+                  "text": "O Aura foi desenvolvido para qualquer professor particular ou educador autônomo: professores de inglês e outros idiomas, professores de música (violão, piano, canto), reforço escolar, matemática, redação, preparatórios para concursos/vestibulares e mentores individuais ou de pequenas turmas."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Consigo gerenciar turmas e fazer lista de chamada além de alunos individuais?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sim! Você pode criar Turmas adicionando seus alunos cadastrados. Os horários e anotações da aula da turma são replicados automaticamente com lista de chamada rápida, enquanto as atividades geram entregas e médias individuais para cada estudante."
                 }
               },
               {
@@ -113,7 +157,7 @@
                 "name": "O aluno precisa criar conta ou senha para acessar o Portal do Aluno?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Não. Cada aluno possui um link exclusivo do Portal do Aluno para acessar diretamente pelo celular ou computador suas fichas de estudo, atividades online, notas, certificados e chat com o professor — inclusive podendo escolher entre tema claro ou escuro."
+                  "text": "Não. Cada aluno possui um link exclusivo do Portal do Aluno para acessar diretamente pelo celular ou computador suas fichas de estudo, atividades online, notas, histórico de níveis, certificados e chat com o professor — podendo escolher tema claro ou escuro."
                 }
               },
               {
@@ -126,6 +170,14 @@
               },
               {
                 "@type": "Question",
+                "name": "O sistema guarda o histórico quando o aluno muda de nível ou série?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sim. Sempre que o estudante avança de nível (por exemplo, de Inglês A2 para B1 ou do 7º para o 8º ano), o Aura salva automaticamente o período, as atividades e a média do nível anterior na aba Histórico tanto para o professor quanto no Portal do Aluno."
+                }
+              },
+              {
+                "@type": "Question",
                 "name": "Preciso cadastrar cartão de crédito para testar o Aura grátis?",
                 "acceptedAnswer": {
                   "@type": "Answer",
@@ -134,7 +186,7 @@
               },
               {
                 "@type": "Question",
-                "name": "O Aura funciona no celular e no computador?",
+                "name": "O Aura funciona no celular, tablet e computador?",
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "Sim. O Aura é uma plataforma web moderna e responsiva que funciona direto no navegador do computador, tablet ou celular (Android e iPhone), com sincronização em tempo real na nuvem e modo Claro ou Escuro."

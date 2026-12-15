@@ -1,0 +1,22 @@
+{
+  "name": "Aura — Sistema de Gestão para Professores Particulares",
+  "short_name": "Aura",
+  "description": "Gestão completa de alunos, turmas, agenda recorrente, mensalidades, provas online e Portal do Aluno para professores particulares.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9FE",
+  "theme_color": "#6D28D9",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/logo-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,7 +1,16 @@
 User-agent: *
 Allow: /
+Allow: /prints/
+Allow: /sistema-para-professor-de-ingles-e-idiomas
+Allow: /sistema-para-professor-de-musica
+Allow: /plataforma-para-reforco-escolar
+Allow: /controle-de-aulas-e-mensalidades-professor-particular
+Allow: /gestao-de-turmas-e-portal-do-aluno
+
+Disallow: /login
 Disallow: /dashboard
 Disallow: /students
+Disallow: /classes
 Disallow: /subjects
 Disallow: /schedule
 Disallow: /finance

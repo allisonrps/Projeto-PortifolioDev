@@ -1,9 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
   <url>
     <loc>https://aura-teacher.vercel.app/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://aura-teacher.vercel.app/og-image.png</image:loc>
+      <image:title>Aura — Sistema de Gestão para Professores Particulares</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://aura-teacher.vercel.app/prints/dashboard.png</image:loc>
+      <image:title>Dashboard Geral do Professor Particular no Aura</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://aura-teacher.vercel.app/sistema-para-professor-de-ingles-e-idiomas</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://aura-teacher.vercel.app/prints/materias_fichas.png</image:loc>
+      <image:title>Sistema para Professor de Inglês e Idiomas Particular — Aura</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://aura-teacher.vercel.app/sistema-para-professor-de-musica</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://aura-teacher.vercel.app/prints/agenda.png</image:loc>
+      <image:title>Sistema e Agenda para Professor de Música Particular — Aura</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://aura-teacher.vercel.app/plataforma-para-reforco-escolar</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://aura-teacher.vercel.app/prints/aluno_atividades.png</image:loc>
+      <image:title>Plataforma para Reforço Escolar e Relatórios em PDF para Pais — Aura</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://aura-teacher.vercel.app/controle-de-aulas-e-mensalidades-professor-particular</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://aura-teacher.vercel.app/prints/financeiro.png</image:loc>
+      <image:title>Controle de Aulas e Mensalidades para Professor Particular — Aura</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://aura-teacher.vercel.app/gestao-de-turmas-e-portal-do-aluno</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://aura-teacher.vercel.app/prints/aluno_fichas.png</image:loc>
+      <image:title>Gestão de Turmas, Chamada Online e Portal do Aluno — Aura</image:title>
+    </image:image>
   </url>
 </urlset>

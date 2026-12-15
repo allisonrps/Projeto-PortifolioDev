@@ -8,12 +8,44 @@
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
       ]
+    },
+    {
+      "source": "/prints/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/(login|dashboard|students.*|classes.*|subjects.*|schedule.*|finance.*|statistics.*|settings.*|activities.*|ops/.*|student-portal/.*|quiz/.*|sheet/.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
     }
   ],
   "rewrites": [
     {
+      "source": "/sistema-para-professor-de-ingles-e-idiomas",
+      "destination": "/sistema-para-professor-de-ingles-e-idiomas/index.html"
+    },
+    {
+      "source": "/sistema-para-professor-de-musica",
+      "destination": "/sistema-para-professor-de-musica/index.html"
+    },
+    {
+      "source": "/plataforma-para-reforco-escolar",
+      "destination": "/plataforma-para-reforco-escolar/index.html"
+    },
+    {
+      "source": "/controle-de-aulas-e-mensalidades-professor-particular",
+      "destination": "/controle-de-aulas-e-mensalidades-professor-particular/index.html"
+    },
+    {
+      "source": "/gestao-de-turmas-e-portal-do-aluno",
+      "destination": "/gestao-de-turmas-e-portal-do-aluno/index.html"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/spa.html"
     }
   ]
 }

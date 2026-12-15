@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   MdArrowForward,
   MdCheckCircle,
@@ -16,6 +16,7 @@ import {
 } from 'react-icons/md';
 import { useAuth } from '../../contexts/AuthContext';
 import Logo from '../../components/ui/Logo';
+import { NICHE_SEO_PAGES } from '../../data/seoNiches';
 import './Landing.css';
 
 interface ShowcaseTab {
@@ -85,12 +86,17 @@ const FAQ_ITEMS = [
   {
     question: 'Para quais professores particulares o Aura foi feito?',
     answer:
-      'O Aura foi desenvolvido para qualquer professor particular ou educador autônomo: professores de inglês e outros idiomas, professores de música (violão, piano, canto), reforço escolar, matemática, redação, preparatórios para concursos/vestibulares e mentores individuais.'
+      'O Aura foi desenvolvido para qualquer professor particular ou educador autônomo: professores de inglês e outros idiomas, professores de música (violão, piano, canto), reforço escolar, matemática, redação, preparatórios para concursos/vestibulares e mentores individuais ou de pequenas turmas.'
+  },
+  {
+    question: 'Consigo gerenciar turmas e fazer lista de chamada além de alunos individuais?',
+    answer:
+      'Sim! Você pode criar Turmas adicionando seus alunos cadastrados. Os horários e anotações da aula da turma são replicados automaticamente com lista de chamada rápida, enquanto as atividades geram entregas e médias individuais para cada estudante.'
   },
   {
     question: 'O aluno precisa criar conta ou senha para acessar o Portal do Aluno?',
     answer:
-      'Não. Cada aluno possui um link exclusivo do Portal do Aluno para acessar diretamente pelo celular ou computador suas fichas de estudo, atividades online, notas, certificados e chat com o professor — inclusive podendo escolher entre tema claro ou escuro.'
+      'Não. Cada aluno possui um link exclusivo do Portal do Aluno para acessar diretamente pelo celular ou computador suas fichas de estudo, atividades online, notas, histórico de níveis, certificados e chat com o professor — podendo escolher tema claro ou escuro.'
   },
   {
     question: 'Consigo controlar mensalidades, faltas e gerar relatórios em PDF para os pais?',
@@ -98,12 +104,17 @@ const FAQ_ITEMS = [
       'Sim. O Aura controla mensalidades pagas e pendentes mês a mês, calcula automaticamente a taxa de presença, carga horária e média de notas, e permite gerar relatórios profissionais em PDF ou Word (.doc) com um clique, filtrando por mês, ano ou período personalizado.'
   },
   {
+    question: 'O sistema guarda o histórico quando o aluno muda de nível ou série?',
+    answer:
+      'Sim. Sempre que o estudante avança de nível (por exemplo, de Inglês A2 para B1 ou do 7º para o 8º ano), o Aura salva automaticamente o período, as atividades e a média do nível anterior na aba Histórico tanto para o professor quanto no Portal do Aluno.'
+  },
+  {
     question: 'Preciso cadastrar cartão de crédito para testar o Aura grátis?',
     answer:
       'Não. Você cria sua conta em segundos e ganha 14 dias grátis com todos os recursos Pro liberados, sem precisar informar cartão de crédito. Depois do período de teste, pode escolher o plano mensal (R$ 29,90/mês) ou anual (R$ 299/ano).'
   },
   {
-    question: 'O Aura funciona no celular e no computador?',
+    question: 'O Aura funciona no celular, tablet e computador?',
     answer:
       'Sim. O Aura é uma plataforma web moderna e responsiva que funciona direto no navegador do computador, tablet ou celular (Android e iPhone), com sincronização em tempo real na nuvem e modo Claro ou Escuro.'
   }
@@ -175,11 +186,11 @@ export default function LandingPage() {
             <Logo size="sm" href="/" />
           </div>
 
-          <nav className="landing-nav">
+          <nav className="landing-nav" aria-label="Navegação principal">
             <a href="#vitrine">Vitrine</a>
             <a href="#recursos">Recursos</a>
-            <a href="#temas">Identidades Visuais</a>
-            <a href="#como-funciona">Como Funciona</a>
+            <a href="#nichos">Para Quem É</a>
+            <a href="#temas">Temas</a>
             <a href="#planos">Planos</a>
             <a href="#faq">Dúvidas</a>
           </nav>
@@ -203,14 +214,16 @@ export default function LandingPage() {
         </div>
       </header>
 
+      <main>
       {/* ==================== FAIXA 1: HERO (PROFESSORA + DEGRADÊ PARCIAL ESQUERDA->DIREITA) ==================== */}
       <section className="lp-band lp-band-hero">
         {/* Background da Professora com Degradê Suave da Esquerda para a Direita */}
         <div className="hero-photo-backdrop" aria-hidden="true">
           <img
             src="/prints/hero-teacher.jpg"
-            alt="Professora sorridente utilizando a plataforma Aura"
+            alt="Professora particular utilizando o sistema de gestão Aura"
             className="hero-teacher-bg-img"
+            fetchPriority="high"
           />
           <div className="hero-gradient-veil" />
         </div>
@@ -222,7 +235,7 @@ export default function LandingPage() {
           <div className="hero-content reveal-on-scroll is-visible">
             <div className="hero-pill">
               <span className="hero-pill-dot" />
-              <span>Plataforma Pedagógica & Financeira para Professores</span>
+              <span>Sistema de Gestão Pedagógica &amp; Financeira para Professores</span>
             </div>
 
             <h1>
@@ -231,8 +244,8 @@ export default function LandingPage() {
             </h1>
 
             <p className="hero-subtitle">
-              O <strong>Aura</strong> reúne carteira de alunos, agenda recorrente, controle de mensalidades,
-              fichas de estudo e atividades online em uma experiência fluida, moderna e feita sob medida para educadores.
+              O <strong>Aura</strong> reúne carteira de alunos, gestão de turmas com lista de chamada, agenda recorrente,
+              controle de mensalidades, portal do aluno, provas online e relatórios em PDF em um único lugar.
             </p>
 
             <div className="hero-actions">
@@ -442,20 +455,20 @@ export default function LandingPage() {
           <div className="lp-feature-block reveal-on-scroll">
             <div className="lp-feature-copy">
               <div className="lp-feature-icon-pill pill-blue">
-                <MdPeople /> <span>Gestão de Alunos</span>
+                <MdPeople /> <span>Gestão de Alunos &amp; Turmas</span>
               </div>
-              <h3>Carteira de alunos organizada com prontuário completo</h3>
+              <h3>Prontuário individual completo e turmas com chamada rápida</h3>
               <p>
-                Visualize rapidamente matérias, níveis, contatos diretos para WhatsApp, valor de mensalidade e histórico de presença de cada estudante.
+                Organize aulas VIP ou grupos: acompanhe matérias, histórico automático de evolução por níveis, lista de chamada nas turmas, presença, média de notas e relatórios em PDF ou Word.
               </p>
               <ul className="lp-feature-checklist">
-                <li><MdCheckCircle /> Esquema visual de cores para notas (0–5, 6–7, 8–10)</li>
-                <li><MdCheckCircle /> Compartilhamento rápido do link público do Portal do Aluno</li>
-                <li><MdCheckCircle /> Filtro por matéria, busca instantânea e controle de ativos/arquivados</li>
+                <li><MdCheckCircle /> Turmas com chamada inteligente e médias individuais por grupo</li>
+                <li><MdCheckCircle /> Histórico automático de notas e período a cada mudança de nível</li>
+                <li><MdCheckCircle /> Relatório completo do aluno em PDF ou Word (.doc) para pais e empresas</li>
               </ul>
             </div>
             <div className="lp-feature-visual accent-glow-blue">
-              <img src="/prints/alunos.png" alt="Gestão de Alunos no Aura" className="lp-feature-img" />
+              <img src="/prints/alunos.png" alt="Sistema de gestão de alunos e turmas para professor particular no Aura" className="lp-feature-img" loading="lazy" decoding="async" />
             </div>
           </div>
 
@@ -467,7 +480,7 @@ export default function LandingPage() {
               </div>
               <h3>Horários semanais recorrentes e controle de feriados</h3>
               <p>
-                Configure a grade fixa do aluno uma única vez e deixe o Aura gerar as aulas automaticamente, respeitando períodos de férias e feriados.
+                Configure a grade fixa do aluno ou da turma uma única vez e deixe o Aura gerar as aulas automaticamente, respeitando períodos de férias e feriados.
               </p>
               <ul className="lp-feature-checklist">
                 <li><MdCheckCircle /> Replicação automática da grade semanal sem conflitos</li>
@@ -476,7 +489,7 @@ export default function LandingPage() {
               </ul>
             </div>
             <div className="lp-feature-visual accent-glow-emerald">
-              <img src="/prints/agenda.png" alt="Agenda Semanal do Aura" className="lp-feature-img" />
+              <img src="/prints/agenda.png" alt="Agenda semanal recorrente de aulas particulares no Aura" className="lp-feature-img" loading="lazy" decoding="async" />
             </div>
           </div>
 
@@ -497,7 +510,7 @@ export default function LandingPage() {
               </ul>
             </div>
             <div className="lp-feature-visual accent-glow-amber">
-              <img src="/prints/financeiro.png" alt="Financeiro do Aura" className="lp-feature-img" />
+              <img src="/prints/financeiro.png" alt="Controle financeiro e de mensalidades para professor particular no Aura" className="lp-feature-img" loading="lazy" decoding="async" />
             </div>
           </div>
 
@@ -505,20 +518,20 @@ export default function LandingPage() {
           <div className="lp-feature-block reverse reveal-on-scroll">
             <div className="lp-feature-copy">
               <div className="lp-feature-icon-pill pill-purple">
-                <MdMenuBook /> <span>Material Didático & Avaliações</span>
+                <MdMenuBook /> <span>Portal do Aluno, Fichas &amp; Provas</span>
               </div>
-              <h3>Fichas pedagógicas ricas e atividades interativas</h3>
+              <h3>Fichas pedagógicas ricas, quizzes online e chat integrado</h3>
               <p>
-                Elabore resumos de aula com editor rico, organize por matéria e nível, libere para alunos específicos e exporte avaliações em PDF ou Word.
+                Compartilhe o link exclusivo do Portal do Aluno (sem exigir senha), envie resumos formatados, aplique provas online com correção automática e emita certificados permanentes.
               </p>
               <ul className="lp-feature-checklist">
-                <li><MdCheckCircle /> Editor visual com tamanhos de fonte, cores e emojis</li>
-                <li><MdCheckCircle /> Questões de múltipla escolha com correção automática</li>
-                <li><MdCheckCircle /> Exportação em PDF ou Word (.doc) com um clique</li>
+                <li><MdCheckCircle /> Portal do Aluno com tema Claro/Escuro e chat com o professor</li>
+                <li><MdCheckCircle /> Questões de múltipla escolha e abertas com notas em círculos coloridos</li>
+                <li><MdCheckCircle /> Exportação de provas e fichas em PDF ou Word (.doc) em um clique</li>
               </ul>
             </div>
             <div className="lp-feature-visual accent-glow-purple">
-              <img src="/prints/materias_fichas.png" alt="Fichas e Matérias do Aura" className="lp-feature-img" />
+              <img src="/prints/materias_fichas.png" alt="Portal do aluno, fichas pedagógicas e provas online no Aura" className="lp-feature-img" loading="lazy" decoding="async" />
             </div>
           </div>
         </div>
@@ -685,6 +698,37 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ==================== FAIXA 6.3: SOLUÇÕES POR NICHO DE ENSINO (INTERNAL SEO HUB) ==================== */}
+      <section id="nichos" className="lp-band lp-band-white">
+        <div className="landing-container">
+          <div className="lp-section-header reveal-on-scroll">
+            <span className="lp-eyebrow eyebrow-blue">Para Quem É o Aura</span>
+            <h2>Soluções sob medida para a sua área de ensino</h2>
+            <p>
+              Seja para aulas individuais ou pequenas turmas, descubra como o Aura resolve os desafios específicos do seu nicho.
+            </p>
+          </div>
+
+          <div className="lp-niches-grid reveal-on-scroll">
+            {NICHE_SEO_PAGES.map(item => (
+              <Link key={item.slug} to={`/${item.slug}`} className="lp-niche-card">
+                <span
+                  className="lp-niche-pill"
+                  style={{ color: item.accentColor, background: `${item.accentColor}15` }}
+                >
+                  {item.shortLabel}
+                </span>
+                <h3>{item.navTitle}</h3>
+                <p>{item.cardSummary}</p>
+                <span className="lp-niche-link-cta">
+                  Ver como funciona <MdArrowForward />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ==================== FAIXA 6.5: PERGUNTAS FREQUENTES (SEO & CONFIANÇA) ==================== */}
       <section id="faq" className="lp-band lp-band-faq">
         <div className="landing-container">
@@ -730,19 +774,20 @@ export default function LandingPage() {
               </div>
             </div>
             <div className="lp-cta-preview">
-              <img src="/prints/configuracoes.png" alt="Personalização do Aura" />
+              <img src="/prints/configuracoes.png" alt="Personalização de cores e temas do sistema Aura" loading="lazy" decoding="async" />
             </div>
           </div>
         </div>
       </section>
+      </main>
 
       {/* ==================== FOOTER CLARO ELEGANTE ==================== */}
       <footer className="landing-footer">
-        <div className="landing-container footer-container">
+        <div className="landing-container footer-container footer-container-four">
           <div className="footer-brand-col">
             <Logo size="sm" href="/" />
             <p>
-              Plataforma inteligente para gestão pedagógica, agenda e controle financeiro de professores particulares.
+              Plataforma brasileira de gestão pedagógica, turmas, agenda, portal do aluno e controle financeiro para professores particulares.
             </p>
           </div>
 
@@ -750,9 +795,18 @@ export default function LandingPage() {
             <h5>Navegação</h5>
             <a href="#vitrine">Vitrine Interativa</a>
             <a href="#recursos">Funcionalidades</a>
-            <a href="#temas">Temas Visuais</a>
+            <a href="#nichos">Para Quem É</a>
             <a href="#planos">Planos e Preços</a>
             <a href="#faq">Perguntas Frequentes</a>
+          </div>
+
+          <div className="footer-links-col">
+            <h5>Soluções por Área</h5>
+            {NICHE_SEO_PAGES.map(item => (
+              <Link key={item.slug} to={`/${item.slug}`}>
+                {item.navTitle}
+              </Link>
+            ))}
           </div>
 
           <div className="footer-credits-col">
