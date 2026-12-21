@@ -8,72 +8,368 @@
 }
 
 .servicesInner {
-  max-width: var(--max-width, 1200px);
+  max-width: 1320px;
   margin: 0 auto;
   padding: 0 24px;
 }
 
-.grid {
+/* ── Showcase: scene (left) + sliding text panel (right) ── */
+.showcase {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: stretch;
+  margin-top: 8px;
 }
 
-.card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-bottom: 4px solid var(--border);
-  border-radius: 0;
-  padding: 32px 24px;
-  transition: all var(--transition-normal);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.sceneWrap {
+  position: relative;
 }
 
-.card:hover {
-  border-color: var(--accent);
-  border-bottom-color: var(--accent);
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(94, 234, 212, 0.15);
+.scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(148, 184, 255, 0.14);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  background: #0a0d17;
 }
 
-.iconBox {
-  width: 48px;
-  height: 48px;
-  border-radius: 0;
-  background: var(--accent-glow);
-  border: 1px solid rgba(94, 234, 212, 0.25);
+.sceneImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+/* ── Hotspots over the desk items ── */
+.spot {
+  position: absolute;
+  display: block;
+  padding: 0;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  z-index: 2;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.spot:hover,
+.spot:focus-visible {
+  background: rgba(89, 147, 255, 0.1);
+  border-color: rgba(148, 184, 255, 0.55);
+  box-shadow: 0 0 26px rgba(89, 147, 255, 0.35), inset 0 0 22px rgba(89, 147, 255, 0.12);
+  outline: none;
+}
+
+.spotActive {
+  background: rgba(89, 147, 255, 0.13);
+  border-color: #94b8ff;
+  box-shadow: 0 0 34px rgba(89, 147, 255, 0.5), inset 0 0 26px rgba(89, 147, 255, 0.16);
+}
+
+/* pulsing ring that invites the click (only when not active) */
+.spotPulse {
+  position: absolute;
+  inset: -2px;
+  border-radius: 14px;
+  border: 2px solid rgba(148, 184, 255, 0.6);
+  animation: spotPulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+.spotActive .spotPulse { display: none; }
+
+@keyframes spotPulse {
+  0% { transform: scale(0.96); opacity: 0.9; }
+  70%, 100% { transform: scale(1.12); opacity: 0; }
+}
+
+.spotPin {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 13px;
+  color: #dbe7ff;
+  background: rgba(10, 14, 28, 0.82);
+  border: 1px solid rgba(148, 184, 255, 0.5);
+  border-radius: 50%;
+  box-shadow: 0 0 14px rgba(89, 147, 255, 0.6);
+  backdrop-filter: blur(4px);
+  transition: all 0.25s ease;
+  animation: pinFloat 3s ease-in-out infinite;
 }
 
-.iconBox svg {
-  font-size: 22px;
-  color: var(--accent);
+.spotActive .spotPin,
+.spot:hover .spotPin {
+  background: var(--accent-gradient);
+  color: #fff;
+  border-color: #fff;
 }
 
-.card h3 {
-  font-size: 17px;
+@keyframes pinFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.spotTip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translate(-50%, 4px);
+  white-space: nowrap;
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   font-weight: 600;
+  color: #12203f;
+  background: #e8eefc;
+  box-shadow: 0 0 0 2px #b8c6e8, 0 8px 18px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.spotTip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border: 5px solid transparent;
+  border-top-color: #e8eefc;
+}
+.spot:hover .spotTip,
+.spot:focus-visible .spotTip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.sceneHint {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: rgba(10, 14, 28, 0.6);
+  border: 1px solid rgba(148, 184, 255, 0.16);
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.hintDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: hintBlink 1.6s ease-in-out infinite;
+}
+@keyframes hintBlink { 50% { opacity: 0.25; } }
+
+/* ── Text panel ── */
+.panelWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 30px 30px 26px;
+  border-radius: 18px;
+  border: 1px solid rgba(148, 184, 255, 0.14);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.panelTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panelIcon {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: #fff;
+  background: var(--accent-gradient);
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(89, 147, 255, 0.4);
+}
+
+.panelCount {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--accent-light);
+}
+
+.panelTitle {
+  margin: 4px 0 0;
+  font-size: clamp(24px, 2.3vw, 32px);
+  font-weight: 800;
+  line-height: 1.15;
   color: var(--white);
 }
 
-.card p {
-  font-size: 14px;
+.panelTagline {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent-light);
+}
+
+.panelDesc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.75;
   color: var(--text-secondary);
-  line-height: 1.6;
 }
 
-@media (max-width: 960px) {
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.panelPoints {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
 }
 
-@media (max-width: 480px) {
-  .grid {
+.panelPoints li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.panelPoints li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  transform: rotate(45deg);
+}
+
+.panelTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 5px 11px;
+  color: var(--accent-light);
+  background: rgba(89, 147, 255, 0.1);
+  border: 1px solid rgba(89, 147, 255, 0.3);
+  border-radius: 20px;
+}
+
+/* ── Tabs with 20s progress ── */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tab {
+  position: relative;
+  flex: 1;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.tab:hover {
+  color: var(--white);
+  border-color: rgba(148, 184, 255, 0.4);
+}
+
+.tabActive {
+  color: #fff;
+  background: rgba(89, 147, 255, 0.16);
+  border-color: var(--accent);
+}
+
+.tabBar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-dark), var(--accent-light));
+  box-shadow: 0 0 10px var(--accent);
+  transition: width 0.1s linear;
+}
+
+.pausedTag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+@media (max-width: 1000px) {
+  .showcase {
     grid-template-columns: 1fr;
   }
+  .panel {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .spotPin { width: 24px; height: 24px; font-size: 11px; top: 5px; right: 5px; }
+  .sceneHint { font-size: 9px; left: 8px; bottom: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotPulse, .spotPin, .hintDot { animation: none; }
 }
