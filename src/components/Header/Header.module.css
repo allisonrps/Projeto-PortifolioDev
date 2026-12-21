@@ -218,37 +218,37 @@
 
 .langToggleWrapper {
   display: flex;
-  background: rgba(8, 10, 18, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 2px;
-  border-radius: 11px;
-  overflow: hidden;
+  align-items: center;
+  gap: 8px;
 }
 
 .langBtn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-secondary);
-  background: transparent;
-  border: none;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(8, 10, 18, 0.35);
+  border: 2px solid transparent;
   cursor: pointer;
+  opacity: 0.55;
+  filter: grayscale(0.55);
   transition: all var(--transition-fast);
-  border-radius: 0;
-  font-family: var(--font-mono);
+}
+
+.langBtn:hover {
+  opacity: 0.9;
+  filter: grayscale(0);
+  transform: translateY(-1px);
 }
 
 .langBtnActive {
-  background: var(--accent-gradient);
-  color: var(--bg-primary);
-  border-bottom: 2px solid var(--accent-dark);
-}
-
-.langLabel {
-  font-size: 10px;
+  opacity: 1;
+  filter: none;
+  border-color: var(--accent-light);
+  box-shadow: 0 0 0 2px rgba(89, 147, 255, 0.25), 0 0 14px rgba(89, 147, 255, 0.55);
 }
 
 @media (max-width: 768px) {
@@ -258,8 +258,5 @@
   }
   .mobileToggle {
     display: flex;
-  }
-  .langLabel {
-    display: none; /* Hide text label on mobile to save space */
   }
 }

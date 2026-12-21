@@ -24,6 +24,27 @@ function App() {
     return () => clearTimeout(timer)
   }, [])
 
+  // Keep <html lang>, title and meta description in sync with the chosen language (SEO + a11y)
+  useEffect(() => {
+    const seo = {
+      pt: {
+        htmlLang: 'pt-BR',
+        title: 'Allison Rodrigues | Desenvolvedor Full Stack .NET, React & Azure — Franca/SP',
+        description: 'Allison Rodrigues, desenvolvedor Full Stack, Back-end (C# .NET, Node.js), Front-end (React, TypeScript), Mobile (React Native) e Cloud Azure em Franca/SP. Disponível para trabalho remoto e presencial.',
+      },
+      en: {
+        htmlLang: 'en',
+        title: 'Allison Rodrigues | Full Stack .NET, React & Azure Developer — Franca, Brazil',
+        description: 'Allison Rodrigues, Full Stack, Back-end (C# .NET, Node.js), Front-end (React, TypeScript), Mobile (React Native) and Azure Cloud developer based in Franca, SP, Brazil. Available for remote and on-site work.',
+      },
+    }[lang]
+    document.documentElement.lang = seo.htmlLang
+    document.title = seo.title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', seo.description)
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', seo.title)
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', seo.description)
+  }, [lang])
+
   return (
     <div className="app">
       <AnimatePresence mode="wait">

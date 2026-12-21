@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import Logo from './Logo';
+import { FlagBR, FlagUS } from './Flags';
 import styles from './Header.module.css';
 
 const NAV_ITEMS = [
@@ -94,23 +95,27 @@ export default function Header({ lang, setLang }) {
         </nav>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          {/* Language Selector Toggle */}
-          <div className={styles.langToggleWrapper}>
+          {/* Language selector: round flags */}
+          <div className={styles.langToggleWrapper} role="group" aria-label="Idioma / Language">
             <button
               className={`${styles.langBtn} ${lang === 'pt' ? styles.langBtnActive : ''}`}
               onClick={() => setLang('pt')}
-              title="Português"
+              title="Português (Brasil)"
+              aria-label="Português (Brasil)"
+              aria-pressed={lang === 'pt'}
               type="button"
             >
-              🇧🇷 <span className={styles.langLabel}>PT</span>
+              <FlagBR size={26} />
             </button>
             <button
               className={`${styles.langBtn} ${lang === 'en' ? styles.langBtnActive : ''}`}
               onClick={() => setLang('en')}
-              title="English"
+              title="English (US)"
+              aria-label="English (US)"
+              aria-pressed={lang === 'en'}
               type="button"
             >
-              🇺🇸 <span className={styles.langLabel}>EN</span>
+              <FlagUS size={26} />
             </button>
           </div>
 

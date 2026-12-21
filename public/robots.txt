@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /linkedin-banner-generator.html
+
+Sitemap: https://www.allisonrodrigues.dev/sitemap.xml
+
