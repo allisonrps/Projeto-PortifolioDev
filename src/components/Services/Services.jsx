@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import AnimatedSection from '../common/AnimatedSection';
-import SectionTitle from '../common/SectionTitle';
 import { specialties } from '../../data/specialties';
 import { translations } from '../../data/translations';
 import styles from './Services.module.css';
@@ -9,14 +7,23 @@ import styles from './Services.module.css';
 const SLIDE_MS = 20000; // 20s per specialty
 const TICK_MS = 100;
 
-const hint = {
-  pt: { click: 'Clique nos itens da mesa', of: 'de', pause: 'pausado' },
-  en: { click: 'Click the items on the desk', of: 'of', pause: 'paused' },
+/* text transition: lines rise in with blur, staggered; leaves by fading up */
+const group = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
+  exit: { opacity: 0, y: -14, filter: 'blur(6px)', transition: { duration: 0.28 } },
+};
+const line = {
+  hidden: { opacity: 0, y: 26, filter: 'blur(10px)' },
+  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } },
+};
+const word = {
+  hidden: { opacity: 0, y: '0.6em', filter: 'blur(12px)' },
+  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } },
 };
 
 export default function Services({ lang }) {
   const t = translations[lang] || translations.pt;
-  const h = hint[lang] || hint.pt;
 
   const [active, setActive] = useState(0);
   const [elapsed, setElapsed] = useState(0);
@@ -48,117 +55,84 @@ export default function Services({ lang }) {
   const item = specialties[active];
   const content = item[lang] || item.pt;
   const Icon = item.icon;
-  const progress = Math.min(100, (elapsed / SLIDE_MS) * 100);
 
   return (
-    <AnimatedSection id="services" className={styles.services}>
-      <div className={styles.servicesInner}>
-        <SectionTitle
-          label={t.servicesLabel}
-          title={t.servicesTitle}
-          highlightText={t.servicesHighlight}
-          subtitle={t.servicesSub}
-        />
+    <section
+      id="services"
+      className={styles.services}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      {/* Full-bleed painted scene (same sizing logic as the hero) */}
+      <div className={styles.stage}>
+        <img className={styles.sceneImg} src="/specialties-scene.jpg" alt="" draggable="false" />
 
-        <div
-          className={styles.showcase}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-        >
-          {/* ── Interactive painted scene ── */}
-          <div className={styles.sceneWrap}>
-            <div className={styles.scene}>
-              <img className={styles.sceneImg} src="/specialties-scene.jpg" alt="" draggable="false" />
+        {specialties.map((s, i) => {
+          const c = s[lang] || s.pt;
+          const SIcon = s.icon;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              className={`${styles.spot} ${i === active ? styles.spotActive : ''}`}
+              style={{ left: `${s.spot.x}%`, top: `${s.spot.y}%`, width: `${s.spot.w}%`, height: `${s.spot.h}%` }}
+              onClick={() => select(i)}
+              aria-label={c.title}
+              aria-pressed={i === active}
+            >
+              <span className={styles.spotPulse} />
+              <span className={styles.spotPin}><SIcon /></span>
+              <span className={styles.spotTip}>{c.title}</span>
+            </button>
+          );
+        })}
+      </div>
 
-              {specialties.map((s, i) => {
-                const c = s[lang] || s.pt;
-                const SIcon = s.icon;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    className={`${styles.spot} ${i === active ? styles.spotActive : ''}`}
-                    style={{ left: `${s.spot.x}%`, top: `${s.spot.y}%`, width: `${s.spot.w}%`, height: `${s.spot.h}%` }}
-                    onClick={() => select(i)}
-                    aria-label={c.title}
-                    aria-pressed={i === active}
-                  >
-                    <span className={styles.spotPulse} />
-                    <span className={styles.spotPin}><SIcon /></span>
-                    <span className={styles.spotTip}>{c.title}</span>
-                  </button>
-                );
-              })}
+      <div className={styles.shade} aria-hidden="true" />
+      <div className={styles.fadeTop} aria-hidden="true" />
+      <div className={styles.fadeBottom} aria-hidden="true" />
 
-              <div className={styles.sceneHint}>
-                <span className={styles.hintDot} />
-                {h.click}
-              </div>
-            </div>
-          </div>
+      {/* Text laid directly over the art — no boxes, just type */}
+      <div className={styles.copy}>
+        <p className={styles.eyebrow}>
+          <span className={styles.eyebrowDot} />
+          {t.servicesLabel}
+        </p>
+        <h2 className={styles.sectionTitle}>
+          {t.servicesTitle} <span>{t.servicesHighlight}</span>
+        </h2>
 
-          {/* ── Text panel (slides in from the right) ── */}
-          <div className={styles.panelWrap}>
-            <AnimatePresence mode="wait">
-              <motion.article
-                key={item.id + lang}
-                className={styles.panel}
-                initial={{ opacity: 0, x: 70 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -40 }}
-                transition={{ duration: 0.45, ease: 'easeOut' }}
-              >
-                <div className={styles.panelTop}>
-                  <span className={styles.panelIcon}><Icon /></span>
-                  <span className={styles.panelCount}>
-                    {String(active + 1).padStart(2, '0')} / {String(specialties.length).padStart(2, '0')}
-                  </span>
-                </div>
+        <div className={styles.slideArea}>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={item.id + lang}
+              className={styles.slide}
+              variants={group}
+              initial="hidden"
+              animate="show"
+              exit="exit"
+            >
+              <motion.div className={styles.slideTop} variants={line}>
+                <span className={styles.slideIcon}><Icon /></span>
+              </motion.div>
 
-                <h3 className={styles.panelTitle}>{content.title}</h3>
-                <p className={styles.panelTagline}>{content.tagline}</p>
-                <p className={styles.panelDesc}>{content.description}</p>
+              <h3 className={styles.slideTitle} aria-label={content.title}>
+                {content.title.split(' ').map((w, i) => (
+                  <motion.span key={i} className={styles.word} variants={word} aria-hidden="true">
+                    {w}&nbsp;
+                  </motion.span>
+                ))}
+              </h3>
 
-                <ul className={styles.panelPoints}>
-                  {content.points.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-
-                <div className={styles.panelTags}>
-                  {content.tags.map((tag) => (
-                    <span key={tag} className={styles.tag}>{tag}</span>
-                  ))}
-                </div>
-              </motion.article>
-            </AnimatePresence>
-
-            {/* tabs + 20s progress */}
-            <div className={styles.controls}>
-              {specialties.map((s, i) => {
-                const TIcon = s.icon;
-                const c = s[lang] || s.pt;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    className={`${styles.tab} ${i === active ? styles.tabActive : ''}`}
-                    onClick={() => select(i)}
-                    aria-label={c.title}
-                    title={c.title}
-                  >
-                    <TIcon />
-                    {i === active && (
-                      <span className={styles.tabBar} style={{ width: `${progress}%` }} />
-                    )}
-                  </button>
-                );
-              })}
-              {paused && <span className={styles.pausedTag}>{h.pause}</span>}
-            </div>
-          </div>
+              <ul className={styles.slidePoints}>
+                {content.points.map((p) => (
+                  <motion.li key={p} variants={line}>{p}</motion.li>
+                ))}
+              </ul>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
-    </AnimatedSection>
+    </section>
   );
 }
