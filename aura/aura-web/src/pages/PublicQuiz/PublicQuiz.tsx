@@ -4,6 +4,8 @@ import { MdAssignment, MdAssignmentTurnedIn } from 'react-icons/md';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
+import AudioPlayerBar from '../../components/audio/AudioPlayerBar';
+import AudioRecorderField from '../../components/audio/AudioRecorderField';
 import { activityService } from '../../services/activityService';
 import type { StudentActivity } from '../../types';
 import toast from 'react-hot-toast';
@@ -13,7 +15,13 @@ import './PublicQuiz.css';
 export default function PublicQuiz() {
   const { activityId } = useParams<{ activityId: string }>();
   const [activity, setActivity] = useState<StudentActivity | null>(null);
-  const [answers, setAnswers] = useState<{ [questionId: string]: { selectedOption?: string; writtenAnswer?: string } }>({});
+  const [answers, setAnswers] = useState<{
+    [questionId: string]: {
+      selectedOption?: string;
+      writtenAnswer?: string;
+      studentAudioUrl?: string | null;
+    };
+  }>({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [submittedActivity, setSubmittedActivity] = useState<StudentActivity | null>(null);
@@ -30,7 +38,6 @@ export default function PublicQuiz() {
       const pageTitle = `${activity.title} (${typeLabel}) - Aura`;
       document.title = pageTitle;
 
-      // Update Open Graph tags dynamically in the DOM
       const updateMeta = (attr: string, key: string, content: string) => {
         let el = document.querySelector(`meta[${attr}="${key}"]`);
         if (!el) {
@@ -61,13 +68,11 @@ export default function PublicQuiz() {
 
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
-      // Browsers modernos requerem returnValue definido para exibir o diálogo de confirmação
       const message = 'Atenção: Você está realizando uma prova! Se sair ou recarregar a página agora, todo o seu progresso será perdido.';
       e.returnValue = message;
       return message;
     };
 
-    // Prevenir navegação acidental pelo histórico / botão voltar
     window.history.pushState(null, '', window.location.href);
     const handlePopState = () => {
       const confirmLeave = window.confirm(
@@ -103,28 +108,52 @@ export default function PublicQuiz() {
   };
 
   const handleSelectOption = (questionId: string, option: string) => {
-    setAnswers({
-      ...answers,
+    setAnswers(prev => ({
+      ...prev,
       [questionId]: {
         selectedOption: option,
-        writtenAnswer: undefined
+        writtenAnswer: undefined,
+        studentAudioUrl: undefined
       }
-    });
+    }));
   };
 
   const handleWriteAnswer = (questionId: string, text: string) => {
-    setAnswers({
-      ...answers,
+    setAnswers(prev => ({
+      ...prev,
       [questionId]: {
+        ...prev[questionId],
         selectedOption: undefined,
         writtenAnswer: text
       }
-    });
+    }));
+  };
+
+  const handleAudioAnswer = (questionId: string, audioUrl: string | null) => {
+    setAnswers(prev => ({
+      ...prev,
+      [questionId]: {
+        ...prev[questionId],
+        selectedOption: undefined,
+        studentAudioUrl: audioUrl
+      }
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activity || !activityId) return;
+
+    // Verifica se alguma questão exige áudio obrigatório e ainda não possui gravação
+    let qNumCheck = 0;
+    for (const q of activity.answers) {
+      if (q.questionType === 'text_block') continue;
+      qNumCheck++;
+      if (q.questionType === 'writing' && q.audioAnswerMode === 'required' && !answers[q.id]?.studentAudioUrl) {
+        toast.error(`A Questão ${qNumCheck} exige uma resposta em áudio. Grave ou envie seu áudio antes de finalizar.`);
+        return;
+      }
+    }
 
     // Check if all evaluative questions are answered
     let answeredCount = 0;
@@ -133,7 +162,9 @@ export default function PublicQuiz() {
     evaluativeQuestions.forEach(q => {
       const ans = answers[q.id];
       if (q.questionType === 'writing') {
-        if (ans?.writtenAnswer && ans.writtenAnswer.trim().length > 0) {
+        const hasText = !!(ans?.writtenAnswer && ans.writtenAnswer.trim().length > 0);
+        const hasAudio = !!ans?.studentAudioUrl;
+        if (hasText || hasAudio) {
           answeredCount++;
         }
       } else {
@@ -156,7 +187,8 @@ export default function PublicQuiz() {
         return {
           questionId: q.id,
           selectedOption: q.questionType === 'multiple_choice' ? (ans?.selectedOption || null) : null,
-          writtenAnswer: q.questionType === 'writing' ? (ans?.writtenAnswer || null) : null
+          writtenAnswer: q.questionType === 'writing' ? (ans?.writtenAnswer || null) : null,
+          studentAudioUrl: q.questionType === 'writing' ? (ans?.studentAudioUrl || null) : null
         };
       });
 
@@ -190,7 +222,7 @@ export default function PublicQuiz() {
                 <span style={{ fontSize: '28px' }}>⏳</span>
                 <strong style={{ fontSize: '16px' }}>Status: A Corrigir</strong>
                 <span style={{ fontSize: '13px', color: 'var(--text-secondary)', textAlign: 'center' }}>
-                  O professor corrigirá as questões abertas e atribuirá sua nota final em breve.
+                  O professor corrigirá suas respostas e atribuirá sua nota final em breve.
                 </span>
               </div>
             </>
@@ -277,7 +309,7 @@ export default function PublicQuiz() {
           <span style={{ fontSize: '20px' }}>ℹ️</span>
           <div style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: '1.5' }}>
             {isAwaitingCorrection ? (
-              <span>Você já enviou esta atividade! Ela está salva no sistema e o seu professor está corrigindo as questões discursivas. Assim que ele terminar, sua nota final aparecerá aqui neste mesmo link.</span>
+              <span>Você já enviou esta atividade! Ela está salva no sistema e o seu professor está corrigindo suas respostas. Assim que ele terminar, sua nota final aparecerá aqui neste mesmo link.</span>
             ) : (
               <span>Seu professor corrigiu sua atividade! Veja abaixo a revisão detalhada</span>
             )}
@@ -344,6 +376,12 @@ export default function PublicQuiz() {
                   </div>
                 )}
 
+                {q.audioUrl && (
+                  <div style={{ marginBottom: '14px' }}>
+                    <AudioPlayerBar src={q.audioUrl} label="🎧 Áudio do enunciado" />
+                  </div>
+                )}
+
                 {isTextBlock ? null : q.questionType === 'multiple_choice' ? (
                   <div className="quiz-options-list">
                     {[
@@ -357,7 +395,6 @@ export default function PublicQuiz() {
                       const wasSelected = q.selectedOption === opt.label;
                       const isCorrect = q.correctOption === opt.label;
                       
-                      // Inline styles para garantir visual incrível na revisão
                       let borderStyle = '1px solid var(--border-color)';
                       let backgroundStyle = 'var(--bg-tertiary)';
                       let badgeBg = 'var(--bg-secondary)';
@@ -435,12 +472,18 @@ export default function PublicQuiz() {
                     })}
                   </div>
                 ) : (
-                  // Questão Discursiva (Writing)
+                  // Questão Discursiva / Oral (Writing)
                   <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)', background: 'var(--bg-tertiary)', fontSize: '13px', color: 'var(--text-primary)', minHeight: '80px', whiteSpace: 'pre-wrap' }}>
-                      <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Sua resposta escrita:</span>
-                      {q.writtenAnswer || <em style={{ color: 'var(--text-muted)' }}>(Sem resposta enviada)</em>}
-                    </div>
+                    {q.studentAudioUrl && (
+                      <AudioPlayerBar src={q.studentAudioUrl} label="🎙️ Sua resposta em áudio:" />
+                    )}
+
+                    {(q.writtenAnswer || !q.studentAudioUrl) && (
+                      <div style={{ padding: '12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)', background: 'var(--bg-tertiary)', fontSize: '13px', color: 'var(--text-primary)', minHeight: '60px', whiteSpace: 'pre-wrap' }}>
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Sua resposta escrita:</span>
+                        {q.writtenAnswer || <em style={{ color: 'var(--text-muted)' }}>(Sem resposta enviada)</em>}
+                      </div>
+                    )}
 
                     {isAwaitingCorrection ? (
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--warning)', background: 'var(--warning-light)', padding: '8px 12px', borderRadius: '6px', width: 'fit-content' }}>
@@ -517,6 +560,7 @@ export default function PublicQuiz() {
             if (!isTextBlock) {
               questionNumber++;
             }
+            const audioMode = q.audioAnswerMode || 'none';
 
             return (
               <Card key={q.id} variant="elevated" className={`question-card animate-slideUp ${isTextBlock ? 'text-block-card' : ''}`} style={{ animationDelay: `${(idx + 1) * 0.05}s` }}>
@@ -538,6 +582,12 @@ export default function PublicQuiz() {
                     </span>
                   )}
                 </p>
+
+                {q.audioUrl && (
+                  <div style={{ margin: '10px 0 14px 0' }}>
+                    <AudioPlayerBar src={q.audioUrl} label="🎧 Ouça o áudio do enunciado:" />
+                  </div>
+                )}
 
                 {isTextBlock ? null : q.questionType === 'multiple_choice' ? (
                   <div className="quiz-options-list">
@@ -564,14 +614,36 @@ export default function PublicQuiz() {
                     })}
                   </div>
                 ) : (
-                  <div style={{ marginTop: '12px' }}>
+                  <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {(audioMode === 'optional' || audioMode === 'required') && (
+                      <AudioRecorderField
+                        mode="student"
+                        activityId={activityId}
+                        value={answers[q.id]?.studentAudioUrl || null}
+                        onChange={url => handleAudioAnswer(q.id, url)}
+                        title={
+                          audioMode === 'required'
+                            ? 'Grave ou envie sua resposta em áudio (Obrigatório)'
+                            : 'Grave ou envie uma resposta em áudio (Opcional)'
+                        }
+                        maxDurationSeconds={90}
+                        requiredHint={audioMode === 'required'}
+                      />
+                    )}
+
                     <textarea
                       className="select-field"
-                      placeholder="Escreva sua resposta discursiva aqui..."
+                      placeholder={
+                        audioMode === 'required'
+                          ? 'Observação ou resposta escrita complementar (opcional)...'
+                          : audioMode === 'optional'
+                            ? 'Escreva sua resposta aqui (ou envie em áudio acima)...'
+                            : 'Escreva sua resposta discursiva aqui...'
+                      }
                       value={answers[q.id]?.writtenAnswer || ''}
                       onChange={e => handleWriteAnswer(q.id, e.target.value)}
-                      rows={5}
-                      required
+                      rows={audioMode === 'required' ? 3 : 5}
+                      required={audioMode === 'none'}
                       style={{
                         width: '100%',
                         padding: '12px',
@@ -585,7 +657,7 @@ export default function PublicQuiz() {
                         resize: 'vertical',
                         fontFamily: 'inherit',
                         height: 'auto',
-                        minHeight: '120px'
+                        minHeight: audioMode === 'required' ? '76px' : '120px'
                       }}
                     />
                   </div>

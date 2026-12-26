@@ -57,3 +57,65 @@ th, td {
   border-bottom: 1px solid var(--border-color);
 }
 
+/* Blocos de Áudio inseridos nas Fichas Pedagógicas */
+.aura-sheet-audio-block {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--accent-primary);
+  background: var(--bg-tertiary);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 480px;
+}
+
+.aura-sheet-audio-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.aura-sheet-audio-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.aura-sheet-audio-block audio {
+  width: 100%;
+  height: 36px;
+  outline: none;
+}
+
+/* O botão de remover só aparece dentro do editor de fichas do professor */
+.aura-sheet-audio-remove {
+  display: none;
+}
+
+#sheet-rich-editor .aura-sheet-audio-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#sheet-rich-editor .aura-sheet-audio-remove:hover {
+  background: var(--danger);
+  color: #ffffff;
+  border-color: var(--danger);
+}
+

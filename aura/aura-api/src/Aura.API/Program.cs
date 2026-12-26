@@ -334,6 +334,33 @@ using (var scope = app.Services.CreateScope())
                   SELECT 1 FROM aura.""StudentLevelHistories"" h
                   WHERE h.""StudentId"" = s.""Id"" AND h.""IsDeleted"" = false
               );
+
+            -- Áudios comprimidos sob demanda (Fichas, Questões e Respostas de Alunos)
+            CREATE TABLE IF NOT EXISTS aura.""AudioAssets"" (
+                ""Id"" uuid NOT NULL,
+                ""ProfessorId"" uuid NOT NULL,
+                ""StudentId"" uuid NULL,
+                ""StudentActivityId"" uuid NULL,
+                ""ContextType"" character varying(30) NOT NULL DEFAULT 'sheet',
+                ""ContentType"" character varying(80) NOT NULL DEFAULT 'audio/webm',
+                ""FileName"" character varying(255) NULL,
+                ""DurationSeconds"" integer NOT NULL DEFAULT 0,
+                ""SizeBytes"" integer NOT NULL DEFAULT 0,
+                ""Data"" bytea NOT NULL,
+                ""CreatedAt"" timestamp without time zone NOT NULL,
+                ""UpdatedAt"" timestamp without time zone NULL,
+                ""IsDeleted"" boolean NOT NULL DEFAULT false,
+                CONSTRAINT ""PK_AudioAssets"" PRIMARY KEY (""Id""),
+                CONSTRAINT ""FK_AudioAssets_Professors_ProfessorId"" FOREIGN KEY (""ProfessorId"") REFERENCES aura.""Professors"" (""Id"") ON DELETE CASCADE
+            );
+            CREATE INDEX IF NOT EXISTS ""IX_AudioAssets_ProfessorId_IsDeleted"" ON aura.""AudioAssets"" (""ProfessorId"", ""IsDeleted"");
+            CREATE INDEX IF NOT EXISTS ""IX_AudioAssets_StudentActivityId"" ON aura.""AudioAssets"" (""StudentActivityId"");
+
+            ALTER TABLE aura.""TemplateQuestions"" ADD COLUMN IF NOT EXISTS ""AudioUrl"" character varying(500) NULL;
+            ALTER TABLE aura.""TemplateQuestions"" ADD COLUMN IF NOT EXISTS ""AudioAnswerMode"" character varying(20) NOT NULL DEFAULT 'none';
+            ALTER TABLE aura.""StudentAnswers"" ADD COLUMN IF NOT EXISTS ""AudioUrl"" character varying(500) NULL;
+            ALTER TABLE aura.""StudentAnswers"" ADD COLUMN IF NOT EXISTS ""AudioAnswerMode"" character varying(20) NOT NULL DEFAULT 'none';
+            ALTER TABLE aura.""StudentAnswers"" ADD COLUMN IF NOT EXISTS ""StudentAudioUrl"" character varying(500) NULL;
         ");
 
         // Garantir que a conta exclusiva do desenvolvedor (allison_rps@hotmail.com) exista e esteja ativa
@@ -412,7 +439,7 @@ app.Use(async (context, next) =>
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     context.Response.Headers["X-Frame-Options"] = "DENY";
     context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
-    context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+    context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=()";
     await next();
 });
 

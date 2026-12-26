@@ -11,6 +11,8 @@ public class TemplateQuestion : BaseEntity
     public string? OptionD { get; set; }
     public char? CorrectOption { get; set; } // 'A', 'B', 'C', 'D'
     public decimal Weight { get; set; } = 1.0m;
+    public string? AudioUrl { get; set; }
+    public string AudioAnswerMode { get; set; } = "none"; // "none" | "optional" | "required"
 
     public virtual TemplateActivity TemplateActivity { get; set; } = null!;
 }

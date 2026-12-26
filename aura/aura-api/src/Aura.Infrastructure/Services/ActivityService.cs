@@ -41,6 +41,9 @@ public class ActivityService : IActivityService
         foreach (var q in dto.Questions)
         {
             var isTextBlock = q.QuestionType == "text_block";
+            var normalizedAudioMode = q.QuestionType == "writing" && (q.AudioAnswerMode == "optional" || q.AudioAnswerMode == "required")
+                ? q.AudioAnswerMode
+                : "none";
             template.Questions.Add(new TemplateQuestion
             {
                 CreatedAt = baseTime.AddMilliseconds(index++ * 10),
@@ -51,7 +54,9 @@ public class ActivityService : IActivityService
                 OptionC = isTextBlock ? null : q.OptionC,
                 OptionD = isTextBlock ? null : q.OptionD,
                 CorrectOption = isTextBlock ? null : (q.CorrectOption.HasValue ? char.ToUpper(q.CorrectOption.Value) : null),
-                Weight = isTextBlock ? 0m : q.Weight
+                Weight = isTextBlock ? 0m : q.Weight,
+                AudioUrl = string.IsNullOrWhiteSpace(q.AudioUrl) ? null : q.AudioUrl.Trim(),
+                AudioAnswerMode = normalizedAudioMode
             });
         }
 
@@ -110,6 +115,9 @@ public class ActivityService : IActivityService
         foreach (var q in dto.Questions)
         {
             var isTextBlock = q.QuestionType == "text_block";
+            var normalizedAudioMode = q.QuestionType == "writing" && (q.AudioAnswerMode == "optional" || q.AudioAnswerMode == "required")
+                ? q.AudioAnswerMode
+                : "none";
             var newQuestion = new TemplateQuestion
             {
                 TemplateActivityId = template.Id,
@@ -121,7 +129,9 @@ public class ActivityService : IActivityService
                 OptionC = isTextBlock ? null : q.OptionC,
                 OptionD = isTextBlock ? null : q.OptionD,
                 CorrectOption = isTextBlock ? null : (q.CorrectOption.HasValue ? char.ToUpper(q.CorrectOption.Value) : null),
-                Weight = isTextBlock ? 0m : q.Weight
+                Weight = isTextBlock ? 0m : q.Weight,
+                AudioUrl = string.IsNullOrWhiteSpace(q.AudioUrl) ? null : q.AudioUrl.Trim(),
+                AudioAnswerMode = normalizedAudioMode
             };
 
             _context.Entry(newQuestion).State = EntityState.Added;
@@ -184,6 +194,8 @@ public class ActivityService : IActivityService
                 OptionD = q.OptionD,
                 CorrectOption = q.CorrectOption,
                 Weight = q.Weight,
+                AudioUrl = q.AudioUrl,
+                AudioAnswerMode = q.AudioAnswerMode ?? "none",
                 SelectedOption = null
             });
         }
@@ -258,12 +270,14 @@ public class ActivityService : IActivityService
                 if (dbAnswer.QuestionType == "writing")
                 {
                     dbAnswer.WrittenAnswer = subAns.WrittenAnswer;
+                    dbAnswer.StudentAudioUrl = string.IsNullOrWhiteSpace(subAns.StudentAudioUrl) ? null : subAns.StudentAudioUrl.Trim();
                     dbAnswer.SelectedOption = null;
                 }
                 else
                 {
                     dbAnswer.SelectedOption = subAns.SelectedOption.HasValue ? char.ToUpper(subAns.SelectedOption.Value) : null;
                     dbAnswer.WrittenAnswer = null;
+                    dbAnswer.StudentAudioUrl = null;
                 }
             }
         }
@@ -397,6 +411,14 @@ public class ActivityService : IActivityService
             .Include(sa => sa.Answers)
             .Where(sa => sa.Id == activityId && sa.Student.ProfessorId == professorId)
             .FirstOrDefaultAsync() ?? throw new KeyNotFoundException("Atividade não encontrada ou sem permissão.");
+
+        var answerAudios = await _context.AudioAssets
+            .Where(a => a.StudentActivityId == activityId)
+            .ToListAsync();
+        if (answerAudios.Count > 0)
+        {
+            _context.AudioAssets.RemoveRange(answerAudios);
+        }
 
         _context.StudentAnswers.RemoveRange(activity.Answers);
         _context.StudentActivities.Remove(activity);

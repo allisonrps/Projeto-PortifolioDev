@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { MdAdd as MdAddIcon, MdDelete as MdDeleteIcon, MdAssignment as MdAssignmentIcon, MdAssignmentTurnedIn as MdAssignmentTurnedInIcon, MdEdit as MdEditIcon, MdFilterList as MdFilterListIcon, MdFileDownload as MdDownloadIcon, MdHelpOutline as MdHelpIcon } from 'react-icons/md';
+import { MdAdd as MdAddIcon, MdDelete as MdDeleteIcon, MdAssignment as MdAssignmentIcon, MdAssignmentTurnedIn as MdAssignmentTurnedInIcon, MdEdit as MdEditIcon, MdFilterList as MdFilterListIcon, MdFileDownload as MdDownloadIcon, MdHelpOutline as MdHelpIcon, MdMic as MdMicIcon } from 'react-icons/md';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Badge from '../../components/ui/Badge';
+import AudioRecorderField from '../../components/audio/AudioRecorderField';
 import { activityService } from '../../services/activityService';
 import { subjectService } from '../../services/dataServices';
 import type { TemplateActivity, Subject, Level } from '../../types';
@@ -23,6 +24,9 @@ interface NewQuestion {
   showOptionC: boolean;
   showOptionD: boolean;
   weight: number;
+  audioUrl?: string | null;
+  audioAnswerMode: 'none' | 'optional' | 'required';
+  showAudioPrompt?: boolean;
 }
 
 export default function ActivityTemplates() {
@@ -46,7 +50,7 @@ export default function ActivityTemplates() {
   const [levelId, setLevelId] = useState('');
   const [maxGrade, setMaxGrade] = useState<number>(10);
   const [questions, setQuestions] = useState<NewQuestion[]>([
-    { questionText: '', questionType: 'multiple_choice', optionA: '', optionB: '', optionC: '', optionD: '', correctOption: 'A', showOptionC: true, showOptionD: true, weight: 1 }
+    { questionText: '', questionType: 'multiple_choice', optionA: '', optionB: '', optionC: '', optionD: '', correctOption: 'A', showOptionC: true, showOptionD: true, weight: 1, audioUrl: null, audioAnswerMode: 'none', showAudioPrompt: false }
   ]);
   const [saving, setSaving] = useState(false);
 
@@ -97,7 +101,7 @@ export default function ActivityTemplates() {
   };
 
   const handleAddQuestion = () => {
-    setQuestions([...questions, { questionText: '', questionType: 'multiple_choice', optionA: '', optionB: '', optionC: '', optionD: '', correctOption: 'A', showOptionC: true, showOptionD: true, weight: 1 }]);
+    setQuestions([...questions, { questionText: '', questionType: 'multiple_choice', optionA: '', optionB: '', optionC: '', optionD: '', correctOption: 'A', showOptionC: true, showOptionD: true, weight: 1, audioUrl: null, audioAnswerMode: 'none', showAudioPrompt: false }]);
   };
 
   const handleRemoveQuestion = (index: number) => {
@@ -154,7 +158,10 @@ export default function ActivityTemplates() {
         correctOption: (q.correctOption as any) || 'A',
         showOptionC: hasC,
         showOptionD: hasD,
-        weight: q.weight !== undefined ? q.weight : 1
+        weight: q.weight !== undefined ? q.weight : 1,
+        audioUrl: q.audioUrl || null,
+        audioAnswerMode: (q.audioAnswerMode as 'none' | 'optional' | 'required') || 'none',
+        showAudioPrompt: !!q.audioUrl
       };
     }));
     setIsCreating(true);
@@ -168,7 +175,7 @@ export default function ActivityTemplates() {
     setSubjectId('');
     setLevelId('');
     setMaxGrade(10);
-    setQuestions([{ questionText: '', questionType: 'multiple_choice', optionA: '', optionB: '', optionC: '', optionD: '', correctOption: 'A', showOptionC: true, showOptionD: true, weight: 1 }]);
+    setQuestions([{ questionText: '', questionType: 'multiple_choice', optionA: '', optionB: '', optionC: '', optionD: '', correctOption: 'A', showOptionC: true, showOptionD: true, weight: 1, audioUrl: null, audioAnswerMode: 'none', showAudioPrompt: false }]);
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -213,7 +220,9 @@ export default function ActivityTemplates() {
             optionC: null,
             optionD: null,
             correctOption: null,
-            weight: 0
+            weight: 0,
+            audioUrl: q.audioUrl || null,
+            audioAnswerMode: 'none'
           };
         } else if (q.questionType === 'writing') {
           return {
@@ -224,7 +233,9 @@ export default function ActivityTemplates() {
             optionC: null,
             optionD: null,
             correctOption: null,
-            weight: q.weight
+            weight: q.weight,
+            audioUrl: q.audioUrl || null,
+            audioAnswerMode: q.audioAnswerMode || 'none'
           };
         } else {
           return {
@@ -235,7 +246,9 @@ export default function ActivityTemplates() {
             optionC: q.showOptionC ? q.optionC : null,
             optionD: q.showOptionD ? q.optionD : null,
             correctOption: q.correctOption,
-            weight: q.weight
+            weight: q.weight,
+            audioUrl: q.audioUrl || null,
+            audioAnswerMode: 'none'
           };
         }
       });
@@ -814,6 +827,41 @@ export default function ActivityTemplates() {
                     />
                   </div>
 
+                  {/* Áudio do Enunciado / Listening (Opcional em qualquer tipo de questão) */}
+                  <div style={{ marginTop: '10px' }}>
+                    {q.showAudioPrompt || q.audioUrl ? (
+                      <AudioRecorderField
+                        mode="professor"
+                        contextType="question"
+                        value={q.audioUrl}
+                        onChange={url => handleQuestionMultipleFieldsChange(idx, { audioUrl: url, showAudioPrompt: !!url })}
+                        title={q.questionType === 'text_block' ? 'Áudio de Apoio / Listening' : 'Áudio do Enunciado (Listening)'}
+                        maxDurationSeconds={150}
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleQuestionChange(idx, 'showAudioPrompt', true)}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '6px 12px',
+                          borderRadius: 'var(--radius-md)',
+                          border: '1px dashed var(--border-color)',
+                          background: 'var(--bg-tertiary)',
+                          color: 'var(--text-secondary)',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <MdMicIcon size={15} style={{ color: 'var(--accent-primary)' }} />
+                        Adicionar ou Gravar Áudio no Enunciado
+                      </button>
+                    )}
+                  </div>
+
                   {/* Multiple Choice specific inputs */}
                   {q.questionType === 'multiple_choice' && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '12px' }}>
@@ -977,8 +1025,47 @@ export default function ActivityTemplates() {
                   )}
 
                   {q.questionType === 'writing' && (
-                    <div style={{ padding: '8px 12px', background: 'rgba(var(--accent-primary-rgb), 0.05)', borderLeft: '3px solid var(--accent-primary)', borderRadius: 'var(--radius-sm)', fontSize: '12px', color: 'var(--text-secondary)', marginTop: '8px' }}>
-                      📝 <strong>Questão Aberta:</strong> O estudante terá uma caixa de digitação para responder esta pergunta por escrito. Você corrigirá e dará a menção de nota posteriormente.
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '12px' }}>
+                      <label className="input-label" style={{ marginBottom: 0 }}>Formato da Resposta do Aluno</label>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                        {[
+                          { value: 'none' as const, label: '📝 Somente Texto' },
+                          { value: 'optional' as const, label: '🎙️ Permitir Áudio (Opcional)' },
+                          { value: 'required' as const, label: '🎙️ Exigir Áudio (Oral)' }
+                        ].map(opt => {
+                          const active = (q.audioAnswerMode || 'none') === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => handleQuestionChange(idx, 'audioAnswerMode', opt.value)}
+                              style={{
+                                padding: '7px 12px',
+                                borderRadius: 'var(--radius-md)',
+                                border: active ? '1.5px solid var(--accent-primary)' : '1px solid var(--border-color)',
+                                background: active ? 'rgba(var(--accent-primary-rgb), 0.14)' : 'var(--bg-tertiary)',
+                                color: active ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                                fontSize: '12.5px',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                transition: 'all 0.15s ease'
+                              }}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div style={{ padding: '8px 12px', background: 'rgba(var(--accent-primary-rgb), 0.05)', borderLeft: '3px solid var(--accent-primary)', borderRadius: 'var(--radius-sm)', fontSize: '12px', color: 'var(--text-secondary)' }}>
+                        {q.audioAnswerMode === 'required' ? (
+                          <>🎙️ <strong>Resposta Oral Obrigatória:</strong> O aluno deverá gravar (ou enviar) um áudio pelo navegador para entregar esta questão, podendo também acrescentar texto opcional.</>
+                        ) : q.audioAnswerMode === 'optional' ? (
+                          <>🎙️ <strong>Texto + Áudio Opcional:</strong> O aluno poderá responder por escrito, gravar um áudio ou enviar ambos.</>
+                        ) : (
+                          <>📝 <strong>Questão Aberta:</strong> O estudante terá uma caixa de digitação para responder por escrito. Você corrigirá e atribuirá a nota posteriormente.</>
+                        )}
+                      </div>
                     </div>
                   )}
 

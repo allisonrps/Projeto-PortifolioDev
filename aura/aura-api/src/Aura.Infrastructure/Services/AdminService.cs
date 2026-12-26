@@ -205,6 +205,9 @@ public class AdminService : IAdminService
                             UNION ALL
                             SELECT cm.""ProfessorId"", pg_column_size(cm.*)::bigint, 0::bigint, pg_column_size(cm.*)::bigint
                             FROM aura.""ChatMessages"" cm
+                            UNION ALL
+                            SELECT aa.""ProfessorId"", pg_column_size(aa.*)::bigint, COALESCE(octet_length(aa.""Data""), 0)::bigint, 0::bigint
+                            FROM aura.""AudioAssets"" aa
                         ) t
                         GROUP BY professor_id;";
 

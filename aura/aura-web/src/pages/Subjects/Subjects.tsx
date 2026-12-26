@@ -1,14 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { MdAdd, MdDelete, MdEdit, MdExpandMore, MdExpandLess, MdOpenInNew, MdFormatBold, MdFormatItalic, MdFormatUnderlined, MdFormatColorText, MdInsertEmoticon } from 'react-icons/md';
+import { MdAdd, MdDelete, MdEdit, MdExpandMore, MdExpandLess, MdOpenInNew, MdFormatBold, MdFormatItalic, MdFormatUnderlined, MdFormatColorText, MdInsertEmoticon, MdMic } from 'react-icons/md';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Modal from '../../components/ui/Modal';
 import Badge from '../../components/ui/Badge';
+import AudioRecorderField from '../../components/audio/AudioRecorderField';
 import { subjectService, levelService, classSheetService } from '../../services/dataServices';
+import { audioService } from '../../services/audioService';
+import { normalizeRelativeAudioHtml, resolveAudioUrl } from '../../utils/audioCompressor';
 import type { Subject, Level, ClassSheet } from '../../types';
 import toast from 'react-hot-toast';
-import { sanitizeHtml } from '../../utils/sanitizeHtml';
+import { escapeHtml, sanitizeHtml } from '../../utils/sanitizeHtml';
 import './Subjects.css';
 
 export default function SubjectsPage() {
@@ -33,6 +36,9 @@ export default function SubjectsPage() {
   const [activeLevelId, setActiveLevelId] = useState('');
   const [savingSheet, setSavingSheet] = useState(false);
   const [showEmojiMenu, setShowEmojiMenu] = useState(false);
+  const [showAudioPanel, setShowAudioPanel] = useState(false);
+  const [sheetAudioLabel, setSheetAudioLabel] = useState('');
+  const [pendingSheetAudioUrl, setPendingSheetAudioUrl] = useState<string | null>(null);
 
   const EMOJI_LIST = [
     '📖', '💡', '🧠', '📝', '✏️', '🎓', '📐', '🧪', '🧬', '🎨', '🎵', '🏫', '📚', '🎒', '🧩',
@@ -62,6 +68,9 @@ export default function SubjectsPage() {
     setActiveLevelId(levelId);
     setSheetModal(true);
     setShowEmojiMenu(false);
+    setShowAudioPanel(false);
+    setSheetAudioLabel('');
+    setPendingSheetAudioUrl(null);
     setTimeout(() => {
       const editor = document.getElementById('sheet-rich-editor');
       if (editor) editor.innerHTML = '';
@@ -74,10 +83,63 @@ export default function SubjectsPage() {
     setActiveLevelId(sheet.levelId);
     setSheetModal(true);
     setShowEmojiMenu(false);
+    setShowAudioPanel(false);
+    setSheetAudioLabel('');
+    setPendingSheetAudioUrl(null);
     setTimeout(() => {
       const editor = document.getElementById('sheet-rich-editor');
       if (editor) editor.innerHTML = sanitizeHtml(sheet.content);
     }, 100);
+  };
+
+  const handleInsertAudioIntoSheet = () => {
+    if (!pendingSheetAudioUrl) return;
+    const editor = document.getElementById('sheet-rich-editor');
+    if (!editor) return;
+
+    const cleanLabel = escapeHtml(sheetAudioLabel.trim() || 'Áudio de Aula');
+    const resolvedSrc = escapeHtml(resolveAudioUrl(pendingSheetAudioUrl) || pendingSheetAudioUrl);
+    const audioBlockHtml = `
+      <div class="aura-sheet-audio-block" contenteditable="false" data-audio-url="${escapeHtml(pendingSheetAudioUrl)}">
+        <div class="aura-sheet-audio-top">
+          <span class="aura-sheet-audio-label">🎧 ${cleanLabel}</span>
+          <button type="button" class="aura-sheet-audio-remove" data-remove-audio="true" title="Remover este áudio da ficha">✕</button>
+        </div>
+        <audio controls preload="none" src="${resolvedSrc}"></audio>
+      </div>
+      <p><br></p>
+    `;
+
+    editor.focus();
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
+      document.execCommand('insertHTML', false, audioBlockHtml);
+    } else {
+      editor.innerHTML += audioBlockHtml;
+    }
+
+    setPendingSheetAudioUrl(null);
+    setSheetAudioLabel('');
+    setShowAudioPanel(false);
+    toast.success('Player de áudio inserido na ficha!');
+  };
+
+  const handleEditorClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    const removeBtn = target.closest('[data-remove-audio="true"]') as HTMLElement | null;
+    if (removeBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const block = removeBtn.closest('.aura-sheet-audio-block') as HTMLElement | null;
+      if (block) {
+        const audioUrl = block.getAttribute('data-audio-url') || block.querySelector('audio')?.getAttribute('src');
+        if (audioUrl) {
+          audioService.deleteAudioByUrlOrId(audioUrl).catch(() => {});
+        }
+        block.remove();
+        toast.success('Áudio removido da ficha.');
+      }
+    }
   };
 
   const handleSaveSheet = async (e: FormEvent) => {
@@ -87,7 +149,8 @@ export default function SubjectsPage() {
       return;
     }
     const editor = document.getElementById('sheet-rich-editor');
-    const contentHtml = editor ? editor.innerHTML : '';
+    const rawHtml = editor ? editor.innerHTML : '';
+    const contentHtml = normalizeRelativeAudioHtml(rawHtml);
     if (!contentHtml.trim() || contentHtml === '<br>') {
       toast.error('Preencha o conteúdo da ficha de aula.');
       return;
@@ -142,13 +205,12 @@ export default function SubjectsPage() {
     const textNode = document.createTextNode(emoji);
     range.insertNode(textNode);
     
-    // Mover cursor
     range.setStartAfter(textNode);
     range.setEndAfter(textNode);
     selection.removeAllRanges();
     selection.addRange(range);
     
-        setShowEmojiMenu(false);
+    setShowEmojiMenu(false);
   };
 
   const handlePasteEditor = (e: React.ClipboardEvent<HTMLDivElement>) => {
@@ -361,10 +423,66 @@ export default function SubjectsPage() {
                   </div>
                 )}
               </div>
+
+              <div style={{ width: '1px', height: '20px', background: 'var(--border-color)' }} />
+
+              {/* Inserir ou Gravar Áudio */}
+              <button
+                type="button"
+                className="toolbar-btn"
+                onClick={() => {
+                  setShowAudioPanel(!showAudioPanel);
+                  setShowEmojiMenu(false);
+                }}
+                title="Gravar ou enviar áudio para a ficha"
+                style={{
+                  padding: '6px 10px',
+                  fontSize: '18px',
+                  background: showAudioPanel ? 'var(--accent-primary-light)' : 'none',
+                  border: 'none',
+                  color: showAudioPanel ? 'var(--accent-primary)' : 'var(--text-primary)',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px'
+                }}
+              >
+                <MdMic />
+                <span style={{ fontSize: '11px', fontWeight: 600 }}>Áudio</span>
+              </button>
             </div>
 
+            {showAudioPanel && (
+              <div style={{ padding: '12px', background: 'var(--bg-primary)', borderBottom: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <input
+                  type="text"
+                  className="input-field"
+                  placeholder="Título opcional do áudio (ex: Pronúncia, Diálogo 1, Ritmo...)"
+                  value={sheetAudioLabel}
+                  onChange={e => setSheetAudioLabel(e.target.value)}
+                  style={{ height: '34px', fontSize: '12.5px', padding: '0 10px' }}
+                />
+                <AudioRecorderField
+                  mode="professor"
+                  contextType="sheet"
+                  value={pendingSheetAudioUrl}
+                  onChange={url => setPendingSheetAudioUrl(url)}
+                  title="Gravar na hora ou enviar arquivo de áudio"
+                  maxDurationSeconds={150}
+                />
+                {pendingSheetAudioUrl && (
+                  <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    <Button type="button" size="sm" onClick={handleInsertAudioIntoSheet}>
+                      Inserir Áudio na Ficha
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Área do Editor */}
-            <div id="sheet-rich-editor" contentEditable={true} onPaste={handlePasteEditor} style={{ minHeight: '300px', maxHeight: '450px', overflowY: 'auto', padding: '16px', outline: 'none', color: 'var(--text-primary)', lineHeight: '1.6', fontSize: '14px', background: 'var(--bg-secondary)' }} data-placeholder="Escreva a ficha de aula aqui..." />
+            <div id="sheet-rich-editor" contentEditable={true} onClick={handleEditorClick} onPaste={handlePasteEditor} style={{ minHeight: '300px', maxHeight: '450px', overflowY: 'auto', padding: '16px', outline: 'none', color: 'var(--text-primary)', lineHeight: '1.6', fontSize: '14px', background: 'var(--bg-secondary)' }} data-placeholder="Escreva a ficha de aula aqui..." />
           </div>
         </form>
       </Modal>

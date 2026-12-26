@@ -382,6 +382,8 @@ export interface TemplateQuestion {
   optionD?: string | null;
   correctOption?: string | null;
   weight: number;
+  audioUrl?: string | null;
+  audioAnswerMode?: 'none' | 'optional' | 'required';
   createdAt?: string;
 }
 
@@ -413,6 +415,9 @@ export interface StudentAnswer {
   evaluationScore?: number | null;
   weight: number;
   evaluationNotes?: string | null;
+  audioUrl?: string | null;
+  audioAnswerMode?: 'none' | 'optional' | 'required';
+  studentAudioUrl?: string | null;
   createdAt?: string;
 }
 

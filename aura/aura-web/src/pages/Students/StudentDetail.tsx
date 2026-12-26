@@ -16,10 +16,12 @@ import Avatar, { getAbsoluteAvatarUrl } from '../../components/ui/Avatar';
 import Modal from '../../components/ui/Modal';
 import Input from '../../components/ui/Input';
 import GradeCircle from '../../components/ui/GradeCircle';
+import AudioPlayerBar from '../../components/audio/AudioPlayerBar';
 import LevelHistoryTimeline from '../../components/students/LevelHistoryTimeline';
 import StudentReportModal from './StudentReportModal';
 import { studentService } from '../../services/studentService';
 import { activityService } from '../../services/activityService';
+import { audioService } from '../../services/audioService';
 import { scheduleService, lessonService, paymentService, examService, exerciseService, subjectService, levelService, classSheetService, certificateService, chatService } from '../../services/dataServices';
 import type { StudentDetail, ScheduleEntry, Lesson, Subject, Level, StudentActivity, TemplateActivity, ClassSheet, Certificate, ChatMessage, StudentLevelHistoryItem } from '../../types';
 import { format } from 'date-fns';
@@ -3284,12 +3286,49 @@ export default function StudentDetailPage() {
                       </div>
                       <p style={{ fontWeight: 600, fontSize: '14px', color: 'var(--text-primary)', marginBottom: '12px' }}>{q.questionText}</p>
 
-                      <div style={{ background: 'var(--bg-tertiary)', padding: '12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)', marginBottom: '14px' }}>
-                        <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Resposta escrita pelo aluno:</span>
-                        <p style={{ fontSize: '13px', color: 'var(--text-primary)', whiteSpace: 'pre-wrap', fontStyle: 'italic' }}>
-                          "{q.writtenAnswer || 'O estudante não respondeu.'}"
-                        </p>
-                      </div>
+                      {q.audioUrl && (
+                        <div style={{ marginBottom: '12px' }}>
+                          <AudioPlayerBar src={q.audioUrl} label="🎧 Áudio do enunciado:" />
+                        </div>
+                      )}
+
+                      {q.studentAudioUrl && (
+                        <div style={{ marginBottom: '14px' }}>
+                          <AudioPlayerBar
+                            src={q.studentAudioUrl}
+                            label="🎙️ Resposta em áudio enviada pelo aluno:"
+                            onRemove={async () => {
+                              if (!window.confirm('Deseja apagar este arquivo de áudio do servidor para liberar espaço? A nota e as observações continuarão salvas.')) return;
+                              try {
+                                await audioService.deleteAudioByUrlOrId(q.studentAudioUrl!);
+                                setActivityToCorrect(prev =>
+                                  prev
+                                    ? {
+                                        ...prev,
+                                        answers: prev.answers.map(a =>
+                                          a.id === q.id ? { ...a, studentAudioUrl: null } : a
+                                        )
+                                      }
+                                    : prev
+                                );
+                                toast.success('Arquivo de áudio removido para liberar espaço.');
+                              } catch {
+                                toast.error('Erro ao remover áudio.');
+                              }
+                            }}
+                            removeTitle="Apagar áudio do servidor para economizar espaço (mantém a nota)"
+                          />
+                        </div>
+                      )}
+
+                      {(q.writtenAnswer || !q.studentAudioUrl) && (
+                        <div style={{ background: 'var(--bg-tertiary)', padding: '12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)', marginBottom: '14px' }}>
+                          <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>Resposta escrita pelo aluno:</span>
+                          <p style={{ fontSize: '13px', color: 'var(--text-primary)', whiteSpace: 'pre-wrap', fontStyle: 'italic' }}>
+                            "{q.writtenAnswer || 'O estudante não respondeu.'}"
+                          </p>
+                        </div>
+                      )}
 
                       {(() => {
                         const scoreVal = parseFloat(String(correctionScores[q.id] || '').replace(',', '.')) || 0;

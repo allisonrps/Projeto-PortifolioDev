@@ -16,6 +16,9 @@ public class StudentAnswer : BaseEntity
     public decimal? EvaluationScore { get; set; } // 0.25 | 0.50 | 0.75 | 1.00
     public decimal Weight { get; set; } = 1.0m;
     public string? EvaluationNotes { get; set; }
+    public string? AudioUrl { get; set; }
+    public string AudioAnswerMode { get; set; } = "none"; // "none" | "optional" | "required"
+    public string? StudentAudioUrl { get; set; }
 
     public virtual StudentActivity StudentActivity { get; set; } = null!;
 }

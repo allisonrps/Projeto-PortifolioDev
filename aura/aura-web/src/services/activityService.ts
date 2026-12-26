@@ -22,6 +22,9 @@ export const activityService = {
   // Public/Student endpoints
   getPublicActivity: (activityId: string) => 
     api.get<StudentActivity>(`/activities/public/${activityId}`),
-  submitPublicActivity: (activityId: string, answers: { questionId: string; selectedOption?: string | null; writtenAnswer?: string | null }[]) => 
+  submitPublicActivity: (
+    activityId: string,
+    answers: { questionId: string; selectedOption?: string | null; writtenAnswer?: string | null; studentAudioUrl?: string | null }[]
+  ) => 
     api.post<StudentActivity>(`/activities/public/${activityId}/submit`, { answers }),
 };

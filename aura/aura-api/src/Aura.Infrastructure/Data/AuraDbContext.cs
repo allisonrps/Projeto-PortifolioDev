@@ -31,6 +31,7 @@ public class AuraDbContext : DbContext
     public DbSet<ClassGroup> ClassGroups => Set<ClassGroup>();
     public DbSet<ClassGroupStudent> ClassGroupStudents => Set<ClassGroupStudent>();
     public DbSet<StudentLevelHistory> StudentLevelHistories => Set<StudentLevelHistory>();
+    public DbSet<AudioAsset> AudioAssets => Set<AudioAsset>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -61,6 +62,7 @@ public class AuraDbContext : DbContext
         modelBuilder.Entity<ChatMessage>().HasQueryFilter(e => !e.IsDeleted);
         modelBuilder.Entity<ClassGroup>().HasQueryFilter(e => !e.IsDeleted);
         modelBuilder.Entity<StudentLevelHistory>().HasQueryFilter(e => !e.IsDeleted);
+        modelBuilder.Entity<AudioAsset>().HasQueryFilter(e => !e.IsDeleted);
 
         // Professor
         modelBuilder.Entity<Professor>(e =>
@@ -316,6 +318,17 @@ public class AuraDbContext : DbContext
             e.Property(h => h.Notes).HasMaxLength(1000);
             e.HasIndex(h => new { h.StudentId, h.IsDeleted, h.StartedAt });
             e.HasOne(h => h.Student).WithMany().HasForeignKey(h => h.StudentId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // AudioAsset (Áudios comprimidos sob demanda para Fichas, Provas e Respostas)
+        modelBuilder.Entity<AudioAsset>(e =>
+        {
+            e.Property(a => a.ContextType).HasMaxLength(30).IsRequired();
+            e.Property(a => a.ContentType).HasMaxLength(80).IsRequired();
+            e.Property(a => a.FileName).HasMaxLength(255);
+            e.Property(a => a.Data).IsRequired();
+            e.HasIndex(a => new { a.ProfessorId, a.IsDeleted });
+            e.HasIndex(a => a.StudentActivityId);
         });
     }
 

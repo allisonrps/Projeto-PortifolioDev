@@ -1192,6 +1192,8 @@ public class ClassGroupService : IClassGroupService
                     OptionD = q.OptionD,
                     CorrectOption = q.CorrectOption,
                     Weight = q.Weight,
+                    AudioUrl = q.AudioUrl,
+                    AudioAnswerMode = q.AudioAnswerMode ?? "none",
                     SelectedOption = null
                 });
             }

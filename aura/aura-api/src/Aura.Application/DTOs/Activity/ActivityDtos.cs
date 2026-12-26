@@ -40,6 +40,8 @@ public class CreateQuestionDto
 
     public char? CorrectOption { get; set; } // 'A', 'B', 'C', 'D'
     public decimal Weight { get; set; } = 1.0m;
+    public string? AudioUrl { get; set; }
+    public string? AudioAnswerMode { get; set; } = "none";
 }
 
 public class TemplateResponseDto
@@ -67,6 +69,8 @@ public class QuestionResponseDto
     public string? OptionD { get; set; }
     public char? CorrectOption { get; set; }
     public decimal Weight { get; set; } = 1.0m;
+    public string? AudioUrl { get; set; }
+    public string AudioAnswerMode { get; set; } = "none";
 }
 
 public class AssignActivityDto
@@ -110,6 +114,9 @@ public class StudentAnswerResponseDto
     public decimal? EvaluationScore { get; set; }
     public decimal Weight { get; set; } = 1.0m;
     public string? EvaluationNotes { get; set; }
+    public string? AudioUrl { get; set; }
+    public string AudioAnswerMode { get; set; } = "none";
+    public string? StudentAudioUrl { get; set; }
 }
 
 public class SubmitActivityDto
@@ -125,6 +132,7 @@ public class SubmitAnswerDto
 
     public char? SelectedOption { get; set; } // 'A', 'B', 'C', 'D' (nulo se discursiva)
     public string? WrittenAnswer { get; set; } // preenchido se discursiva
+    public string? StudentAudioUrl { get; set; } // preenchido se resposta com áudio
 }
 
 public class CorrectActivityDto
