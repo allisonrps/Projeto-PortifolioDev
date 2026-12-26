@@ -5,7 +5,7 @@ import {
   MdDateRange, MdNotes, MdAccessTime, MdOpenInNew, MdExpandMore, MdExpandLess,
   MdCameraAlt, MdZoomIn, MdZoomOut, MdCheck, MdEventAvailable, MdEmojiEvents,
   MdCardMembership, MdDownload, MdChat, MdLightMode, MdDarkMode, MdPlayArrow, MdDelete,
-  MdCropSquare, MdRadioButtonUnchecked, MdTune, MdRefresh, MdHistory
+  MdCropSquare, MdRadioButtonUnchecked, MdTune, MdRefresh, MdHistory, MdNotificationsNone
 } from 'react-icons/md';
 import { publicStudentService } from '../../services/dataServices';
 import type { ClassSheet, Certificate, ChatMessage } from '../../types';
@@ -23,6 +23,14 @@ import toast from 'react-hot-toast';
 import { sanitizeHtml } from '../../utils/sanitizeHtml';
 import './StudentPortal.css';
 
+interface StudentPaymentReminder {
+  isOverdue: boolean;
+  dueDay: number;
+  effectiveDueDay: number;
+  month: number;
+  year: number;
+}
+
 interface StudentProfile {
   id?: string;
   name: string;
@@ -37,7 +45,14 @@ interface StudentProfile {
   createdAt?: string;
   firstClassDate?: string;
   isActive?: boolean;
+  paymentDueDay?: number | null;
+  paymentReminder?: StudentPaymentReminder | null;
 }
+
+const PORTAL_MONTH_NAMES = [
+  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+];
 
 interface AssessmentItem {
   id: string;
@@ -469,6 +484,25 @@ export default function StudentPortalPage() {
       });
   }, [studentId]);
 
+  // Atualiza silenciosamente o perfil ao voltar para a aba (para sumir o lembrete assim que o professor marcar pago)
+  useEffect(() => {
+    if (!studentId) return;
+    const refreshProfileSilently = () => {
+      if (document.visibilityState === 'visible') {
+        publicStudentService
+          .getProfile(studentId)
+          .then(res => setProfile(res.data))
+          .catch(() => {});
+      }
+    };
+    window.addEventListener('focus', refreshProfileSilently);
+    document.addEventListener('visibilitychange', refreshProfileSilently);
+    return () => {
+      window.removeEventListener('focus', refreshProfileSilently);
+      document.removeEventListener('visibilitychange', refreshProfileSilently);
+    };
+  }, [studentId]);
+
   const openSheetReader = async (sheetId: string) => {
     // Se a ficha já está em cache em memória, abre instantaneamente (0ms de espera)
     if (sheetCacheRef.current[sheetId]) {
@@ -673,6 +707,21 @@ export default function StudentPortalPage() {
               </div>
             </div>
           </Card>
+
+          {profile.paymentReminder?.isOverdue && (
+            <div className="portal-payment-reminder animate-fadeIn" role="status">
+              <span className="portal-payment-reminder-icon" aria-hidden="true">
+                <MdNotificationsNone />
+              </span>
+              <p className="portal-payment-reminder-text">
+                <strong>Lembrete de mensalidade:</strong> a referência de{' '}
+                <strong>
+                  {PORTAL_MONTH_NAMES[(profile.paymentReminder.month || 1) - 1] || 'Mês'}/{profile.paymentReminder.year}
+                </strong>{' '}
+                (vencimento dia {String(profile.paymentReminder.dueDay).padStart(2, '0')}) consta em aberto. Caso já tenha realizado o pagamento, basta aguardar a confirmação do(a) professor(a).
+              </p>
+            </div>
+          )}
         </div>
       </section>
 

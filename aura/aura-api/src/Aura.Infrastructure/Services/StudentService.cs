@@ -231,6 +231,7 @@ public class StudentService : IStudentService
         var student = _mapper.Map<Student>(dto);
         student.ProfessorId = professorId;
         student.FirstClassDate = dto.FirstClassDate;
+        student.PaymentDueDay = dto.PaymentDueDay is >= 1 and <= 31 ? dto.PaymentDueDay : null;
         await _studentRepo.AddAsync(student);
 
         // Registra o primeiro nível do aluno no histórico automaticamente
@@ -301,6 +302,12 @@ public class StudentService : IStudentService
         if (dto.Country != null) student.Country = dto.Country;
         if (dto.Observation != null) student.Observation = dto.Observation;
         if (dto.MonthlyPrice.HasValue) student.MonthlyPrice = dto.MonthlyPrice.Value;
+        if (dto.PaymentDueDay.HasValue)
+        {
+            student.PaymentDueDay = dto.PaymentDueDay.Value is >= 1 and <= 31
+                ? dto.PaymentDueDay.Value
+                : null;
+        }
         if (dto.IsActive.HasValue) student.IsActive = dto.IsActive.Value;
         if (dto.FirstClassDate.HasValue) student.FirstClassDate = dto.FirstClassDate.Value;
 

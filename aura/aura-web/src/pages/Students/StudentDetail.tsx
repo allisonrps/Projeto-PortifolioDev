@@ -371,10 +371,13 @@ export default function StudentDetailPage() {
   // Year filter for payments
   const [paymentYear, setPaymentYear] = useState(new Date().getFullYear());
 
-  // Edit Monthly Price state
+  // Edit Monthly Price & Due Day state
   const [editingPrice, setEditingPrice] = useState(false);
   const [monthlyPriceInput, setMonthlyPriceInput] = useState('0');
   const [savingPrice, setSavingPrice] = useState(false);
+  const [editingDueDay, setEditingDueDay] = useState(false);
+  const [paymentDueDayInput, setPaymentDueDayInput] = useState('');
+  const [savingDueDay, setSavingDueDay] = useState(false);
 
   // Lesson Modal state
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
@@ -515,6 +518,7 @@ export default function StudentDetailPage() {
     ]).then(([studentRes, scheduleRes, subjectRes, activityRes, certRes]) => {
       setStudent(studentRes.data);
       setMonthlyPriceInput(String(studentRes.data.monthlyPrice || 0));
+      setPaymentDueDayInput(studentRes.data.paymentDueDay ? String(studentRes.data.paymentDueDay) : '');
       setSchedules(scheduleRes.data);
       setSubjectsList(subjectRes.data);
       setStudentActivities(activityRes.data);
@@ -902,7 +906,7 @@ export default function StudentDetailPage() {
     setSavingPrice(true);
     try {
       const price = parseFloat(monthlyPriceInput);
-      await studentService.update(student.id, { monthlyPrice: price });
+      await studentService.update(student.id, { monthlyPrice: isNaN(price) ? 0 : price });
       toast.success('Mensalidade atualizada!');
       setEditingPrice(false);
       loadData();
@@ -910,6 +914,36 @@ export default function StudentDetailPage() {
       toast.error('Erro ao atualizar mensalidade.');
     }
     setSavingPrice(false);
+  };
+
+  // Payment Due Day update handler
+  const handleSavePaymentDueDay = async (clear = false) => {
+    const trimmed = clear ? '' : paymentDueDayInput.trim();
+    let nextDueDay = 0; // 0 limpa o dia de vencimento no backend
+    if (trimmed !== '') {
+      const parsed = parseInt(trimmed, 10);
+      if (isNaN(parsed) || parsed < 1 || parsed > 31) {
+        toast.error('Informe um dia válido entre 1 e 31.');
+        return;
+      }
+      nextDueDay = parsed;
+    }
+
+    setSavingDueDay(true);
+    try {
+      await studentService.update(student.id, { paymentDueDay: nextDueDay });
+      setStudent(prev => (prev ? { ...prev, paymentDueDay: nextDueDay > 0 ? nextDueDay : null } : prev));
+      setPaymentDueDayInput(nextDueDay > 0 ? String(nextDueDay) : '');
+      setEditingDueDay(false);
+      toast.success(
+        nextDueDay > 0
+          ? `Vencimento definido para o dia ${nextDueDay}!`
+          : 'Dia de vencimento removido.'
+      );
+    } catch {
+      toast.error('Erro ao salvar o dia de vencimento.');
+    }
+    setSavingDueDay(false);
   };
 
   // Lesson handlers
@@ -1896,6 +1930,9 @@ export default function StudentDetailPage() {
                         className="input-field price-inline-input"
                         value={monthlyPriceInput}
                         onChange={e => setMonthlyPriceInput(e.target.value)}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') handleSaveMonthlyPrice();
+                        }}
                       />
                     ) : (
                       <span className="price-display">R$ {student.monthlyPrice.toFixed(2)}</span>
@@ -1908,6 +1945,115 @@ export default function StudentDetailPage() {
                     </div>
                   ) : (
                     <button type="button" className="icon-btn icon-btn-primary" onClick={() => setEditingPrice(true)} title="Editar valor da mensalidade">
+                      <MdEdit />
+                    </button>
+                  )}
+                </div>
+              </Card>
+
+              <Card variant="default" className="price-config-card due-day-config-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', justifyContent: 'space-between', width: '100%' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <MdCalendarToday style={{ fontSize: '18px', color: 'var(--accent-primary)', flexShrink: 0 }} />
+                    <strong>Vencimento:</strong>
+                    {editingDueDay ? (
+                      <input
+                        type="number"
+                        min={1}
+                        max={31}
+                        placeholder="Dia (1-31)"
+                        className="input-field due-day-inline-input"
+                        value={paymentDueDayInput}
+                        onChange={e => setPaymentDueDayInput(e.target.value)}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter') handleSavePaymentDueDay(false);
+                        }}
+                        autoFocus
+                      />
+                    ) : student.paymentDueDay ? (
+                      <>
+                        <span className="price-display">Dia {student.paymentDueDay}</span>
+                        {(() => {
+                          if (!student.isActive || student.monthlyPrice <= 0) return null;
+                          const today = new Date();
+                          const todayY = today.getFullYear();
+                          const todayM = today.getMonth() + 1;
+                          const todayD = today.getDate();
+                          const daysInCurrMonth = new Date(todayY, todayM, 0).getDate();
+                          const currEffDue = Math.min(student.paymentDueDay, daysInCurrMonth);
+                          let targetY = todayY;
+                          let targetM = todayM;
+                          if (todayD <= currEffDue) {
+                            const prev = new Date(todayY, todayM - 2, 1);
+                            targetY = prev.getFullYear();
+                            targetM = prev.getMonth() + 1;
+                          }
+                          const stDate = student.firstClassDate ? new Date(student.firstClassDate) : new Date(student.createdAt);
+                          const withinTenure =
+                            targetY > stDate.getFullYear() ||
+                            (targetY === stDate.getFullYear() && targetM >= stDate.getMonth() + 1);
+                          if (!withinTenure) return null;
+                          const isPaidTarget = student.payments.some(p => p.year === targetY && p.month === targetM && p.isPaid !== false);
+                          if (isPaidTarget) return null;
+                          const monthLabel = MONTHS.find(m => m.value === targetM)?.label || String(targetM);
+                          return (
+                            <span
+                              className="due-reminder-active-pill"
+                              title={`Lembrete discreto visível no Portal do Aluno (${monthLabel}/${targetY} em aberto)`}
+                            >
+                              Lembrete no portal ({monthLabel})
+                            </span>
+                          );
+                        })()}
+                      </>
+                    ) : (
+                      <span className="due-day-empty">Não definido</span>
+                    )}
+                  </div>
+                  {editingDueDay ? (
+                    <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
+                      {student.paymentDueDay ? (
+                        <button
+                          type="button"
+                          className="icon-btn icon-btn-danger"
+                          onClick={() => handleSavePaymentDueDay(true)}
+                          disabled={savingDueDay}
+                          title="Remover dia de vencimento"
+                        >
+                          <MdDelete />
+                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        onClick={() => {
+                          setPaymentDueDayInput(student.paymentDueDay ? String(student.paymentDueDay) : '');
+                          setEditingDueDay(false);
+                        }}
+                        title="Cancelar"
+                      >
+                        <MdClose />
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-btn icon-btn-primary"
+                        onClick={() => handleSavePaymentDueDay(false)}
+                        disabled={savingDueDay}
+                        title="Salvar dia de vencimento"
+                      >
+                        <MdCheck />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      className="icon-btn icon-btn-primary"
+                      onClick={() => {
+                        setPaymentDueDayInput(student.paymentDueDay ? String(student.paymentDueDay) : '');
+                        setEditingDueDay(true);
+                      }}
+                      title="Definir dia de vencimento da mensalidade"
+                    >
                       <MdEdit />
                     </button>
                   )}

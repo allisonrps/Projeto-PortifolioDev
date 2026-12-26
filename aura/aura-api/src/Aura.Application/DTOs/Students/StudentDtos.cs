@@ -14,6 +14,7 @@ public class CreateStudentDto
     public Guid LevelId { get; set; }
     public string? Observation { get; set; }
     public decimal MonthlyPrice { get; set; }
+    public int? PaymentDueDay { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime? FirstClassDate { get; set; }
     public DateTime? LastClassDate { get; set; }
@@ -33,6 +34,7 @@ public class UpdateStudentDto
     public Guid? LevelId { get; set; }
     public string? Observation { get; set; }
     public decimal? MonthlyPrice { get; set; }
+    public int? PaymentDueDay { get; set; }
     public bool? IsActive { get; set; }
     public DateTime? FirstClassDate { get; set; }
     public DateTime? LastClassDate { get; set; }
@@ -57,6 +59,7 @@ public class StudentResponseDto
     public string? SubjectName { get; set; }
     public string? LevelName { get; set; }
     public decimal MonthlyPrice { get; set; }
+    public int? PaymentDueDay { get; set; }
     public bool IsActive { get; set; }
     public DateTime? FirstClassDate { get; set; }
     public DateTime? LastClassDate { get; set; }

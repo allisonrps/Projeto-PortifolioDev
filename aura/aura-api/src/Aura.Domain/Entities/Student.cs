@@ -16,6 +16,7 @@ public class Student : BaseEntity
     public string? State { get; set; }
     public string? Country { get; set; }
     public decimal MonthlyPrice { get; set; } = 0;
+    public int? PaymentDueDay { get; set; }
     public bool IsActive { get; set; } = true;
     public DateTime? FirstClassDate { get; set; }
     public DateTime? LastClassDate { get; set; }

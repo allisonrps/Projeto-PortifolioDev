@@ -51,6 +51,66 @@ public class PublicStudentController : ControllerBase
         var history = await _studentService.GetLevelHistoryPublicAsync(studentId);
         var current = history.FirstOrDefault(h => h.IsCurrent) ?? history.FirstOrDefault();
 
+        object? paymentReminder = null;
+        if (student.IsActive && student.MonthlyPrice > 0 && student.PaymentDueDay is >= 1 and <= 31)
+        {
+            var dueDay = student.PaymentDueDay.Value;
+            // Horário de Brasília (UTC-3) para evitar virar o dia 3h antes
+            var brToday = DateTime.UtcNow.AddHours(-3).Date;
+            var startDate = (student.FirstClassDate ?? student.CreatedAt).Date;
+
+            int currentEffectiveDay = Math.Min(dueDay, DateTime.DaysInMonth(brToday.Year, brToday.Month));
+            var currentDueDate = new DateTime(brToday.Year, brToday.Month, currentEffectiveDay);
+
+            int targetYear;
+            int targetMonth;
+            int targetEffectiveDay;
+
+            if (brToday > currentDueDate)
+            {
+                // Já passou do dia de vencimento neste mês
+                targetYear = brToday.Year;
+                targetMonth = brToday.Month;
+                targetEffectiveDay = currentEffectiveDay;
+            }
+            else
+            {
+                // Ainda não passou do dia de vencimento deste mês: verifica o mês anterior (cujo vencimento já passou)
+                var prevMonthDate = new DateTime(brToday.Year, brToday.Month, 1).AddMonths(-1);
+                targetYear = prevMonthDate.Year;
+                targetMonth = prevMonthDate.Month;
+                targetEffectiveDay = Math.Min(dueDay, DateTime.DaysInMonth(targetYear, targetMonth));
+            }
+
+            bool isWithinStudentTenure =
+                targetYear > startDate.Year ||
+                (targetYear == startDate.Year && targetMonth >= startDate.Month);
+
+            if (isWithinStudentTenure)
+            {
+                bool isPaid = await _context.MonthlyPayments
+                    .AsNoTracking()
+                    .AnyAsync(p =>
+                        p.StudentId == student.Id &&
+                        p.Year == targetYear &&
+                        p.Month == targetMonth &&
+                        p.IsPaid &&
+                        !p.IsDeleted);
+
+                if (!isPaid)
+                {
+                    paymentReminder = new
+                    {
+                        IsOverdue = true,
+                        DueDay = dueDay,
+                        EffectiveDueDay = targetEffectiveDay,
+                        Month = targetMonth,
+                        Year = targetYear
+                    };
+                }
+            }
+        }
+
         return Ok(new
         {
             student.Id,
@@ -65,7 +125,9 @@ public class PublicStudentController : ControllerBase
             CurrentLevelAssessmentsCount = current?.AssessmentsCount ?? 0,
             student.CreatedAt,
             student.FirstClassDate,
-            student.IsActive
+            student.IsActive,
+            PaymentDueDay = student.PaymentDueDay,
+            PaymentReminder = paymentReminder
         });
     }
 

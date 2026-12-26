@@ -200,6 +200,7 @@ using (var scope = app.Services.CreateScope())
             ALTER TABLE aura.""Students"" ADD COLUMN IF NOT EXISTS ""City"" character varying(120) NULL;
             ALTER TABLE aura.""Students"" ADD COLUMN IF NOT EXISTS ""State"" character varying(60) NULL;
             ALTER TABLE aura.""Students"" ADD COLUMN IF NOT EXISTS ""Country"" character varying(120) NULL;
+            ALTER TABLE aura.""Students"" ADD COLUMN IF NOT EXISTS ""PaymentDueDay"" integer NULL;
 
             -- Limpar aulas futuras de alunos arquivados (após a data da última aula)
             UPDATE aura.""Lessons"" l

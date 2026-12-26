@@ -139,6 +139,7 @@ export interface Student {
   country?: string | null;
   observation?: string;
   monthlyPrice: number;
+  paymentDueDay?: number | null;
   isActive: boolean;
   firstClassDate?: string | null;
   lastClassDate?: string | null;
